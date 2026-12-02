@@ -1,3 +1,5 @@
-# PLC simulator
+# PLC simulator 0.36
 
-Nastavni simulator PLC panela S7-1200 G2. Otvorite [simulator u pregledniku](https://zljix.github.io/plcsimulator/). Za rad bez interneta preuzmite [Windows paket 0.35](downloads/PLC_panel_S7-1200_G2_v0.35_Windows_x64.zip). Paket sadrži upute i izvore programa.
+[Otvori simulator](https://zljix.github.io/plcsimulator/) · [Windows x64](downloads/PLC_panel_S7-1200_G2_v0.36_Windows_x64.zip) · [TIA i PLCSIM za svih 15 pokusa](downloads/PLC_TIA_PLCSIM_0.36.zip)
+
+U standardnom PLCSIM-u radi se preko SIM tablice. Windows panel razmjenjuje signale s lokalnom instancom PLCSIM Advanced V8.0.
