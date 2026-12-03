@@ -1396,11 +1396,11 @@ html.r5-wide {overflow:hidden}
       <div class="r5-controls"><button data-r5-key="LS">Pritisni polugu LS</button><label>Meta B1 <select id="r5Target"><option value="metal">Metal</option><option value="plastic">Plastika</option></select></label><label>Razmak <input id="r5Gap" type="range" min="0" max="12" value="12" step="1"></label><output id="r5GapValue" for="r5Gap"></output></div><p id="r5Field"></p><p>Tipke A i S upravljaju tipkalima START i STOP. D i F pritišću S1 i S2, a L polugu LS. Možeš držati više tipki istodobno.</p><label><input id="r5Sound" type="checkbox"> Uključi zvuk zujalice BZ</label>
     </details>
     <details id="r5Files"><summary>Programi, TIA Portal i PLCSIM</summary>
-      <p>Za TIA Portal preuzmi FB_E06.scl. U OB1 pozovi FB s instancijskim DB-om. Spoji StartPB na %I0.0, StopOK na %I0.1 i Rad na %Q0.0. U standardnom PLCSIM-u prati te tri adrese u SIM tablici.</p>
+      <p>Za E-06 preuzmi FB_E06.scl; spoji StartPB na %I0.0, StopOK na %I0.1 i Rad na %Q0.0. Za E-11–E-13 preuzmi odabrani analogni FB i CSV. U OB1 pozovi FB s instancijskim DB-om. U standardnom PLCSIM-u koristi SIM tablicu.</p>
       <div class="r5-controls"><button id="r5Scl">Preuzmi FB_E06.scl</button><button id="r5Tags">Adrese I/Q (CSV)</button><button id="r5SaveLad">Spremi lokalni LAD</button><label class="r5-file">Učitaj lokalni LAD <input type="file" id="r5Import" accept=".s7dcl,.txt"></label></div>
-      <p id="r5NativeHint"></p><div class="r5-controls" id="r5LinkTools" hidden><label>Instanca <input type="text" maxlength="80" id="r5Instance" value="PANEL_G2"></label><button id="r5Link">Poveži PLCSIM Advanced</button><button id="r5Unlink" hidden>Odspoji PLCSIM</button></div>
+      <p id="r5NativeHint"></p><p id="r5AnalogStatus" role="status" hidden></p><p id="r5AnalogGuide" hidden>SB 1231 AI · %IW64 P1, %IW66 P2, %I1.4 virtualna dozvola. U TIA konfiguriraj adrese, pozovi odabrani FB u OB1, pokreni CPU u RUN. Standardni PLCSIM: SIM tablica; Advanced: Windows 0.48. API očitanje nije potvrda izvršenja OB1. Siemens integracija nije ispitana.</p><div class="r5-controls" id="r5LinkTools" hidden><label>Instanca <input type="text" maxlength="80" id="r5Instance" value="PANEL_G2"></label><button id="r5Link">Poveži PLCSIM Advanced</button><button id="r5Unlink" hidden>Odspoji PLCSIM</button></div>
       <button type="button" data-tia-setup aria-haspopup="dialog">Upute za jedno ili dva računala</button>
-      <a href="downloads/PLC_panel_S7-1200_G2_v0.47_Windows_x64.zip" download>Preuzmi simulator za Windows x64 (ZIP)</a>
+      <a href="downloads/PLC_panel_S7-1200_G2_v0.47_Windows_x64.zip" download>Preuzmi Windows 0.47 (prethodno izdanje)</a> · <a href="https://github.com/zljix/plcsimulator/actions">Izgradnja Windows 0.48</a>
     </details>
   </div>
   <p id="r5Message" class="r5-message" role="status" aria-live="polite"></p>
@@ -2689,7 +2689,7 @@ var JSZip=function(){"use strict";var commonjsGlobal=typeof globalThis!=="undefi
 <script>
 const WINDOWS_HOST = false; /* host-switch */
 const CLASSROOM_ONLY = false;
-const PANEL_VERSION='0.47';
+const PANEL_VERSION='0.48';
 const panelIO = [
   {pin:'starttip', name:'StartTip', address:'%I0.0', kind:'in', device:'Tipkalo START'},
   {pin:'stopok', name:'StopOK', address:'%I0.1', kind:'in', device:'STOP otpušten'},
@@ -9913,6 +9913,10 @@ const TransferEvidence=(()=>{
     let wires=data.e06.wires.slice(), undo=[], firstPort=null, showWires=true, screenPage=0;
     let circuit, traceViews=[], screenCache='', drawnState='', wireVersion=0, lastTick=0, uploadVersion=0;
     let remote='local', remoteCpu='', observedInputs=null, liveQueue=[], pendingIO=Promise.resolve(), liveTimer;
+    let remoteAnalog=null;
+    const analogMode=()=>['e11','e12','e13'].includes(example);
+    const analogScl={"e11":"FUNCTION_BLOCK \"FB_E11\"\nVAR_INPUT\n    AI0_Raw : Int;\n    AI1_Raw : Int;\n    AI_Enable : Bool;\nEND_VAR\nVAR_OUTPUT\n    H1 : Bool;\n    H2 : Bool;\nEND_VAR\nBEGIN\n    #H1 := #AI_Enable AND (#AI0_Raw >= 13824);\n    #H2 := FALSE;\nEND_FUNCTION_BLOCK\n","e12":"FUNCTION_BLOCK \"FB_E12\"\nVAR_INPUT\n    AI0_Raw : Int;\n    AI1_Raw : Int;\n    AI_Enable : Bool;\nEND_VAR\nVAR_OUTPUT\n    H1 : Bool;\n    H2 : Bool;\nEND_VAR\nBEGIN\n    #H1 := #AI_Enable AND (#AI0_Raw >= #AI1_Raw);\n    #H2 := FALSE;\nEND_FUNCTION_BLOCK\n","e13":"FUNCTION_BLOCK \"FB_E13\"\nVAR_INPUT\n    AI0_Raw : Int;\n    AI1_Raw : Int;\n    AI_Enable : Bool;\nEND_VAR\nVAR_OUTPUT\n    H1 : Bool;\n    H2 : Bool;\nEND_VAR\nBEGIN\n    #H1 := #AI_Enable AND (#AI0_Raw >= 6912) AND (#AI0_Raw < 20736);\n    #H2 := #AI_Enable AND (#AI0_Raw >= 20736);\nEND_FUNCTION_BLOCK\n"};
+    const analogTags="Name;DataType;Address;Comment\nAI0_Raw;Int;%IW64;P1 (0-27648)\nAI1_Raw;Int;%IW66;P2 (0-27648)\nAI_Enable;Bool;%I1.4;Virtualna dozvola\nH1;Bool;%Q0.0;Zelena lampica\nH2;Bool;%Q0.1;Zuta lampica\n";
     let fileProgram=null, currentTemplate='e06';
     const keyDown = key => heldKeys.has(key)?heldKeys.get(key).size>0:!!physical[key];
     const branchOn = () => physical.main && physical.s0 && !physical.fuse;
@@ -10153,7 +10157,7 @@ const TransferEvidence=(()=>{
         label(root,25,248,'Naredbe izlazima',27,'#214842',650);
         out.forEach((v,i)=>tile('Q'+(i+1),v,25+i*190,264,172));
         svg('rect',{x:25,y:355,width:742,height:45,rx:6,fill:'#dae9e4'},root);
-        label(root,43,386,'Lokalni analogni ulazi     AI0  '+analogRaw(0)+'     AI1  '+analogRaw(1),23);
+        label(root,43,386,(remoteAnalog?'API analogni ulazi     AI0  '+remoteAnalog.a+'     AI1  '+remoteAnalog.b:remote==='local'?'Lokalni analogni ulazi     AI0  '+analogRaw(0)+'     AI1  '+analogRaw(1):'Analogno API očitanje: —'),23);
       }else if(screenPage===1){
         label(root,28,127,names[example],35,'#193d39',700);
         const text=example==='e06'?['I1 · START     I2 · STOP otpušten','Q1 · naredba za KQ1','H1 · '+(circuit.loads[0]?'svijetli':'ugašena')]:
@@ -10268,10 +10272,14 @@ const TransferEvidence=(()=>{
         el('r5Power').disabled=el('r5Branch').disabled=['connecting','stopping'].includes(remote);
         el('r5Link').hidden=!local;el('r5Link').disabled=!physical.main||physical.s0;el('r5Unlink').hidden=local;el('r5Unlink').disabled=!online;
         el('r5Instance').disabled=!local;setText(el('r5Task'),steps[example]);
+        el('r5AnalogGuide').hidden=!analogMode();
+        el('r5AnalogStatus').hidden=!analogMode();
+        setText(el('r5AnalogStatus'),'SB 1231 AI · Zadano P1 '+analogRaw(0)+' / P2 '+analogRaw(1)+' · '+(remoteAnalog?'API AI0 '+remoteAnalog.a+' / AI1 '+remoteAnalog.b+' / dozvola '+Number(remoteAnalog.en):'API: —'));
+        setText(el('r5Scl'),analogMode()?'Preuzmi FB_'+example.toUpperCase()+'.scl':'Preuzmi FB_E06.scl');
         setText(el('r5ViewProgram'),el('r5Example').selectedOptions[0].textContent);
         const task=lessonByKey.get(example)?.challenge||({e06:'Drži START, pritisni pa otpusti STOP. Provjeri zašto novo pokretanje traži otpuštanje tipkala START.',sensors:'Usporedi reakciju B1 na metal i plastiku. U programu zamijeni izlaze H3 i BZ.'})[example];
         el('r5Challenge').hidden=!task;setText(el('r5ChallengeText'),task||'');
-        const hsig=JSON.stringify([physical.pots,input,out,circuit,physical.main,physical.s0,physical.fuse,screenPage,example,wireVersion,remote,remoteCpu]);
+        const hsig=JSON.stringify([physical.pots,input,out,circuit,physical.main,physical.s0,physical.fuse,screenPage,example,wireVersion,remote,remoteCpu,remoteAnalog]);
         if(hsig!==screenCache){screenCache=hsig;renderScreen(el('r5SmallScreen'),input,out);renderScreen(el('r5LargeScreen'),input,out);}
       }
       updateSound();paintLad();
@@ -10294,6 +10302,9 @@ const TransferEvidence=(()=>{
       if(typeof v?.state!=='string')throw Error('Nedostaje stanje virtualne CPU.');
       remoteCpu=v.state;
       const run=remoteCpu.toLowerCase()==='run';
+      if(analogMode() && v.analogSupported!==true)throw Error('Potreban je Windows most 0.48 s analognim sučeljem.');
+      if(analogMode() && run && (!Number.isInteger(v.ai0)||!Number.isInteger(v.ai1)||typeof v.aiEnable!=='boolean'))throw Error('Nedostaje API očitanje analognih ulaza.');
+      remoteAnalog=analogMode()&&run?{a:v.ai0,b:v.ai1,en:v.aiEnable}:null;
       if(run && (!/^[01]{8}$/.test(v.inputByteBits)||!/^[01]{6}$/.test(v.outputBits)))throw Error('Za osam ulaza potreban je Windows pokretač 0.39.');
       observedInputs=run?Array.from(v.inputByteBits,b=>b==='1'):null;
       output=Object.fromEntries(coils.map((p,i)=>[p,run && v.outputBits[i]==='1']));
@@ -10307,12 +10318,12 @@ const TransferEvidence=(()=>{
       remote='stopping';clearTimeout(liveTimer);liveQueue=[];scan(0,false);
       try{await pendingIO.catch(()=>{});await api('disconnect');}
       catch(e){message+=' '+e.message;}
-      remote='local';remoteCpu='';observedInputs=null;resetKeys();resetCPU();wireVersion++;say(message);scan();
+      remote='local';remoteCpu='';observedInputs=null;remoteAnalog=null;resetKeys();resetCPU();wireVersion++;say(message);scan();
     }
     function pollRemote(){
       if(remote!=='online')return;
       const latest=circuit.inputs.map(Number).join(''),bits=liveQueue.length?liveQueue.shift():latest;
-      pendingIO=api('tick',bits);
+      pendingIO=analogMode()?api('tick-ai',JSON.stringify({bits,ai0:analogRaw(0),ai1:analogRaw(1),aiEnable:branchOn()})):api('tick',bits);
       pendingIO.then(v=>{
         if(remote!=='online')return;
         readRemote(v);liveTimer=setTimeout(pollRemote,70);
@@ -10323,7 +10334,7 @@ const TransferEvidence=(()=>{
       const name=el('r5Instance').value.trim();if(!name){say('Upiši naziv lokalne instance.');return;}
       remote='connecting';observedInputs=null;output={};scan(0,false);say('Povezivanje s instancom '+name+'…');
       try{
-        const sample=await api('connect',name);
+        const sample=await api(analogMode()?'connect-ai':'connect',name);
         remote='online';liveQueue=[];readRemote(sample);say('PLCSIM Advanced · '+name+'. Uključi S0 za pokus.');pollRemote();
       }catch(e){await disconnectRemote('Povezivanje nije uspjelo. '+e.message);}
     }
@@ -10709,9 +10720,9 @@ const TransferEvidence=(()=>{
     el('r5Clear').onclick=()=>{if(editAllowed() && wires.length)commitWires([],'Svi su vodiči odspojeni.');};
     el('r5Restore').onclick=()=>{if(editAllowed())commitWires(data[currentTemplate].wires.slice(),'Vraćen je spoj za '+names[currentTemplate]+'.');};
     el('r5ToggleWires').onclick=()=>{showWires=!showWires;el('r5ToggleWires').setAttribute('aria-pressed',showWires);setText(el('r5ToggleWires'),showWires?'Sakrij vodiče na ploči':'Prikaži vodiče na ploči');wireVersion++;paint();};
-    el('r5Scl').onclick=()=>saveText('FB_E06.scl',data.scl,'text/plain');
-    el('r5Tags').onclick=()=>saveText('PLC700_R5_PLC_oznake.csv',data.csv,'text/csv');
-    el('r5SaveLad').onclick=()=>saveText(block.name+'.s7dcl',block.source,'text/plain');
+    el('r5Scl').onclick=()=>saveText(analogMode()?'FB_'+example.toUpperCase()+'.scl':'FB_E06.scl',analogMode()?analogScl[example]:data.scl,'text/plain');
+    el('r5Tags').onclick=()=>saveText(analogMode()?'PLC_AI_oznake_referenca.csv':'PLC700_R5_PLC_oznake.csv',analogMode()?analogTags:data.csv,'text/csv');
+    el('r5SaveLad').onclick=()=>{if(analogMode()){say('Lokalni pomoćni kontakti nisu TIA analogni ulazi; za TIA preuzmi SCL primjer.');return;}saveText(block.name+'.s7dcl',block.source,'text/plain');};
     el('r5Import').onchange=async e=>{
       const f=e.target.files[0],ticket=++uploadVersion;e.target.value='';if(!f)return;
       try{

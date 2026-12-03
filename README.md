@@ -1,4 +1,4 @@
-# PLC simulator 0.47
+# PLC simulator 0.48 · eksperimentalni analogni most
 
 [Otvori simulator](https://zljix.github.io/plcsimulator/) · [Pokreni E-01 u LAD-u](https://zljix.github.io/plcsimulator/?pokus=e01&uredi=lad) · [Otvori brojilo u FBD-u](https://zljix.github.io/plcsimulator/?pokus=e07&uredi=fbd) · [Windows x64](downloads/PLC_panel_S7-1200_G2_v0.47_Windows_x64.zip)
 
@@ -20,4 +20,8 @@ U polju **Analogni ulazi** potenciometar P1 podešava AI0, a P2 podešava AI1. S
 
 Pri povlačenju preko neoznačenog donjeg dijela potenciometar ostaje na istom kraju skale. Za precizno ugađanje koriste se strelice (0,1 V) ili Page Up / Page Down (1 V).
 
-P1 i P2 imaju tri lokalna pokusa u izborniku **Pokus i program**. E-11 ispituje prag od 5 V, E-12 uspoređuje mjerenje i zadanu vrijednost, a E-13 ispituje naponski prozor. Kontakti %I1.0–%I1.3 predstavljaju rezultate usporedbi u simulatoru. Windows most za PLCSIM prenosi digitalne ulaze I0.
+P1 i P2 imaju tri lokalna pokusa u izborniku **Pokus i program**. E-11 ispituje prag od 5 V, E-12 uspoređuje mjerenje i zadanu vrijednost, a E-13 ispituje naponski prozor. Kontakti %I1.0–%I1.3 predstavljaju rezultate usporedbi u simulatoru. Windows 0.47 prenosi digitalne ulaze I0; 0.48 uvodi zasebni analogni protokol.
+
+## Analogni most 0.48
+
+[Primjeri E-11–E-13 i konfiguracija](TIA/Analog/README.md) · [Windows CI](https://github.com/zljix/plcsimulator/actions). Gornji Windows ZIP ostaje 0.47 dok CI ne izgradi i ne provjeri 0.48. Siemens integracija nije izvedena. C# zakrpa i postupak izgradnje: `tests/build-048.py`. Novi most prenosi %IW64, %IW66 i %I1.4; lokalni pomoćni kontakti %I1.0–3 nisu analogne TIA oznake.

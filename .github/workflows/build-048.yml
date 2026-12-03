@@ -1,0 +1,37 @@
+name: Build and verify 0.48
+on:
+  push:
+    paths:
+      - 'tests/build-048.py'
+      - '.github/workflows/build-048.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: python tests/analog-model.py
+      - run: python tests/build-048.py
+      - run: python -m pip install playwright==1.62.0
+      - name: Test newly built package
+        shell: pwsh
+        run: |
+          python -c "from pathlib import Path; p=Path('README.md'); p.write_text(p.read_text(encoding='utf-8').replace('PLC_panel_S7-1200_G2_v0.47_Windows_x64.zip','PLC_panel_S7-1200_G2_v0.48_Windows_x64.zip'),encoding='utf-8')"
+          python tests/windows-panel-view.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PLC-0.48
+          path: downloads/*0.48*.zip
+      - name: Publish built packages and sources
+        if: github.ref == 'refs/heads/main'
+        shell: pwsh
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python -c "from pathlib import Path; p=Path('README.md'); p.write_text(p.read_text(encoding='utf-8').replace('Gornji Windows ZIP ostaje 0.47 dok CI ne izgradi i ne provjeri 0.48.','Windows ZIP 0.48 izgradio je CI i provjerio lokalne regresije.').replace('PLC_TIA_PLCSIM_0.42.zip','PLC_TIA_PLCSIM_0.48.zip'),encoding='utf-8')"
+          git add downloads/*0.48*.zip Windows README.md
+          git commit -m "0.48 · Windows build and TIA package (Siemens integration untested)"
+          git push origin HEAD:main

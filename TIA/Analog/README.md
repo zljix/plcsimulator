@@ -1,0 +1,5 @@
+# E-11–E-13 · eksperimentalna integracija
+
+TIA V21, PLCSIM Advanced V8.0, S7-1200 G2 1212C V4.1. U konfiguraciji dodaj odgovarajući AI modul SB 1231, područje ±10 V; rezerviraj %IW64 i %IW66 za prva dva kanala, %I1.4 za zaseban virtualni DI (po potrebi DI modul). Panel koristi samo pozitivni raspon 0–10 V. Adrese nisu tvorničke, moraju biti u procesnoj slici, bez preklapanja. CSV je referenca za ručni unos.
+
+U TIA dodaj SCL kao external source, Generate blocks, pozovi FB u OB1 s instancijskim DB, spoji svih pet parametara na oznake iz CSV. U LAD/FBD ručno napravi usporedbe INT: E11 H1=AI_Enable AND AI0>=13824; E12 H1=AI_Enable AND AI0>=AI1; E13 H1=AI_Enable AND AI0>=6912 AND AI0<20736; H2=AI_Enable AND AI0>=20736. E11/E12 H2=FALSE. Standardni PLCSIM: SIM tablica. Advanced: Windows 0.48, CPU RUN, S0=0 pri povezivanju. U TIA prati I i Q, provjeri rubove i S0, STOP/RUN, odspajanje. API readback nije dokaz izvršenja OB1. Na dva računala most i Advanced na istom računalu; TIA na drugom prema postojećim uputama. Siemens integracija, kompilacija SCL i rad na dva računala nisu ispitani. Ne koristi na stvarnom stroju.

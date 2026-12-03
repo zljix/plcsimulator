@@ -1,0 +1,6 @@
+Name;DataType;Address;Comment
+AI0_Raw;Int;%IW64;P1 (0-27648)
+AI1_Raw;Int;%IW66;P2 (0-27648)
+AI_Enable;Bool;%I1.4;Virtualna dozvola
+H1;Bool;%Q0.0;Zelena lampica
+H2;Bool;%Q0.1;Zuta lampica

@@ -1,0 +1,14 @@
+FUNCTION_BLOCK "FB_E11"
+VAR_INPUT
+    AI0_Raw : Int;
+    AI1_Raw : Int;
+    AI_Enable : Bool;
+END_VAR
+VAR_OUTPUT
+    H1 : Bool;
+    H2 : Bool;
+END_VAR
+BEGIN
+    #H1 := #AI_Enable AND (#AI0_Raw >= 13824);
+    #H2 := FALSE;
+END_FUNCTION_BLOCK
