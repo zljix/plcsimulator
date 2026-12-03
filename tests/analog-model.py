@@ -14,8 +14,8 @@ class Analog(unittest.TestCase):
  def test_sources(self):
   root=Path(__file__).resolve().parents[1]
   for n in (11,12,13):
-   s=(root/'TIA'/'Analog'/f'FB_E{n}.scl').read_text()
+   s=(root/'TIA'/'Analog'/f'FB_E{n}.scl').read_text(encoding='utf-8')
    self.assertIn('#AI_Enable AND',s)
    self.assertNotIn('%I1.0',s)
-  self.assertIn("api('tick-ai'",(root/'index.html').read_text())
+  self.assertIn("api('tick-ai'",(root/'index.html').read_text(encoding='utf-8'))
 if __name__=='__main__': unittest.main()

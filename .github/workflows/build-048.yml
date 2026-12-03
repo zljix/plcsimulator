@@ -3,6 +3,9 @@ on:
   push:
     paths:
       - 'tests/build-048.py'
+      - 'tests/analog-model.py'
+      - 'TIA/Analog/**'
+      - 'index.html'
       - '.github/workflows/build-048.yml'
   workflow_dispatch:
 permissions:
