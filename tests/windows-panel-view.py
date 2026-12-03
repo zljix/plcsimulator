@@ -89,10 +89,12 @@ def check_roadworks(page):
 
 def check_potentiometers(page):
     page.locator("#r5Power").click()
+    switch = page.locator('#r5Face [data-r5-key="S0"]')
     branch = page.locator("#r5Branch")
     for lesson, dial_index in [("e11", 0), ("e12", 1)]:
         page.locator("#r5Example").select_option(lesson)
-        branch.click()
+        switch.click()
+        expect(branch).to_have_attribute("aria-pressed", "true")
         dial = page.locator(f"#potDial{dial_index}")
         dial.scroll_into_view_if_needed()
         lamp = page.locator('#r5Loads [data-lamp="H1"]')
@@ -131,7 +133,11 @@ def check_potentiometers(page):
         expect(dial).to_have_attribute("aria-valuenow", "4.9")
         dial.press("End")
         expect(dial).to_have_attribute("aria-valuenow", "10")
-        branch.click()
+        reading = page.locator(f"#potRead{dial_index}")
+        expect(reading).to_have_text("10,00 V")
+        switch.press("Space")
+        expect(branch).to_have_attribute("aria-pressed", "false")
+        expect(reading).to_have_text("0,00 V")
     page.locator("#r5Power").click()
 
 
