@@ -1398,9 +1398,9 @@ html.r5-wide {overflow:hidden}
     <details id="r5Files"><summary>Programi, TIA Portal i PLCSIM</summary>
       <p>Za E-06 preuzmi FB_E06.scl; spoji StartPB na %I0.0, StopOK na %I0.1 i Rad na %Q0.0. Za E-11–E-13 preuzmi odabrani analogni FB i CSV. U OB1 pozovi FB s instancijskim DB-om. U standardnom PLCSIM-u koristi SIM tablicu.</p>
       <div class="r5-controls"><button id="r5Scl">Preuzmi FB_E06.scl</button><button id="r5Tags">Adrese I/Q (CSV)</button><button id="r5SaveLad">Spremi lokalni LAD</button><label class="r5-file">Učitaj lokalni LAD <input type="file" id="r5Import" accept=".s7dcl,.txt"></label></div>
-      <p id="r5NativeHint"></p><p id="r5AnalogStatus" role="status" hidden></p><p id="r5AnalogGuide" hidden>SB 1231 AI · %IW64 P1, %IW66 P2, %I1.4 virtualna dozvola. U TIA konfiguriraj adrese, pozovi odabrani FB u OB1, pokreni CPU u RUN. Standardni PLCSIM: SIM tablica; Advanced: Windows 0.48. API očitanje nije potvrda izvršenja OB1. Siemens integracija nije ispitana.</p><div class="r5-controls" id="r5LinkTools" hidden><label>Instanca <input type="text" maxlength="80" id="r5Instance" value="PANEL_G2"></label><button id="r5Link">Poveži PLCSIM Advanced</button><button id="r5Unlink" hidden>Odspoji PLCSIM</button></div>
+      <p id="r5NativeHint"></p><p id="r5AnalogStatus" role="status" hidden></p><p id="r5AnalogGuide" hidden>SB 1231 AI · %IW64 P1, %IW66 P2, %I1.4 virtualna dozvola. U TIA konfiguriraj adrese, pozovi odabrani FB u OB1, pokreni CPU u RUN. Standardni PLCSIM: SIM tablica; Advanced: Windows 0.48. API očitanje nije potvrda izvršenja OB1. Siemens integracija nije ispitana. Lokalni LAD koristi pomoćne kontakte; SCL primjer koristi stvarne INT usporedbe.</p><div class="r5-controls" id="r5LinkTools" hidden><label>Instanca <input type="text" maxlength="80" id="r5Instance" value="PANEL_G2"></label><button id="r5Link">Poveži PLCSIM Advanced</button><button id="r5Unlink" hidden>Odspoji PLCSIM</button></div>
       <button type="button" data-tia-setup aria-haspopup="dialog">Upute za jedno ili dva računala</button>
-      <a href="downloads/PLC_panel_S7-1200_G2_v0.47_Windows_x64.zip" download>Preuzmi Windows 0.47 (prethodno izdanje)</a> · <a href="https://github.com/zljix/plcsimulator/actions">Izgradnja Windows 0.48</a>
+      <a href="downloads/PLC_panel_S7-1200_G2_v0.48_Windows_x64.zip" download>Preuzmi Windows 0.48 (ZIP)</a> · <a href="downloads/PLC_TIA_PLCSIM_0.48.zip" download>Preuzmi TIA paket 0.48</a>
     </details>
   </div>
   <p id="r5Message" class="r5-message" role="status" aria-live="polite"></p>
@@ -1494,7 +1494,7 @@ html.r5-wide {overflow:hidden}
 <label>Sobna temperatura (°C)<input data-house="room" type="range" min="5" max="35" step=".1"></label>
 <label>Zadana temperatura (°C)<input data-house="target" type="range" min="16" max="28" step=".5"></label><output id="tiaClimate"></output></fieldset></div></div>
 <h3>Veza s lokalnom instancom PLCSIM Advanced</h3><p class="footnote">Za očitanja uživo pokreni PLCpanel.exe na računalu s PLCSIM Advanced V8.0. Prije povezivanja učitaj blok odabranog pokusa. Za promjenu pokusa odspoji instancu.</p><button type="button" data-tia-setup aria-haspopup="dialog">Upute za jedno ili dva računala</button></section>
-<div class="line"><a href="downloads/PLC_panel_S7-1200_G2_v0.47_Windows_x64.zip" download>Preuzmi simulator za Windows x64 (ZIP)</a> <label for="instance" id="instanceLabel">Naziv lokalne instance</label><input type="text" id="instance" value="PANEL_G2" maxlength="80" autocomplete="off"><label id="instanceBLabel" hidden>PLC B · naziv instance <input id="instanceB" value="RADOVI_B" maxlength="80" autocomplete="off"></label><button id="stationProbe" hidden>Provjeri postaju</button><button id="connect">Poveži</button><button id="disconnect" hidden>Odspoji</button></div>
+<div class="line"><a href="downloads/PLC_panel_S7-1200_G2_v0.48_Windows_x64.zip" download>Preuzmi simulator za Windows x64 (ZIP)</a> <label for="instance" id="instanceLabel">Naziv lokalne instance</label><input type="text" id="instance" value="PANEL_G2" maxlength="80" autocomplete="off"><label id="instanceBLabel" hidden>PLC B · naziv instance <input id="instanceB" value="RADOVI_B" maxlength="80" autocomplete="off"></label><button id="stationProbe" hidden>Provjeri postaju</button><button id="connect">Poveži</button><button id="disconnect" hidden>Odspoji</button></div>
 <p class="footnote muted" id="stationFeedback" role="status" hidden></p>
 <section class="station-result" id="stationResult" aria-labelledby="stationTitle" hidden>
 <h3 id="stationTitle">Posljednje očitanje postaje</h3><p class="footnote muted" id="stationWhen"></p>
@@ -10722,7 +10722,7 @@ const TransferEvidence=(()=>{
     el('r5ToggleWires').onclick=()=>{showWires=!showWires;el('r5ToggleWires').setAttribute('aria-pressed',showWires);setText(el('r5ToggleWires'),showWires?'Sakrij vodiče na ploči':'Prikaži vodiče na ploči');wireVersion++;paint();};
     el('r5Scl').onclick=()=>saveText(analogMode()?'FB_'+example.toUpperCase()+'.scl':'FB_E06.scl',analogMode()?analogScl[example]:data.scl,'text/plain');
     el('r5Tags').onclick=()=>saveText(analogMode()?'PLC_AI_oznake_referenca.csv':'PLC700_R5_PLC_oznake.csv',analogMode()?analogTags:data.csv,'text/csv');
-    el('r5SaveLad').onclick=()=>{if(analogMode()){say('Lokalni pomoćni kontakti nisu TIA analogni ulazi; za TIA preuzmi SCL primjer.');return;}saveText(block.name+'.s7dcl',block.source,'text/plain');};
+    el('r5SaveLad').onclick=()=>{saveText(block.name+'.s7dcl',block.source,'text/plain');if(analogMode() || ['e11','e12','e13'].includes(currentTemplate))say('Spremljen lokalni LAD. Pomoćni kontakti nisu TIA analogni ulazi; za TIA preuzmi SCL primjer.');};
     el('r5Import').onchange=async e=>{
       const f=e.target.files[0],ticket=++uploadVersion;e.target.value='';if(!f)return;
       try{

@@ -1,4 +1,5 @@
 """Regression test for the published ZIP using Windows .NET Framework and Edge."""
+import json
 import math
 import re
 import subprocess
@@ -141,6 +142,62 @@ def check_potentiometers(page):
     page.locator("#r5Power").click()
 
 
+def check_analog_bridge_mock(page):
+    # Browser-to-host protocol test: route replies are synthetic, NOT Siemens SDK.
+    seen = []
+    def reply(route):
+        command = route.request.url.rsplit("/", 1)[-1]
+        if command == "connect-ai":
+            seen.append(("connect", route.request.post_data))
+            a = b = 0
+            en = False
+        elif command == "tick-ai":
+            q = json.loads(route.request.post_data)
+            assert len(q["bits"]) == 8
+            assert 0 <= q["ai0"] <= 27648 and 0 <= q["ai1"] <= 27648
+            a, b, en = q["ai0"], q["ai1"], q["aiEnable"]
+            seen.append(("tick", q))
+        else:
+            seen.append(("disconnect", None))
+            route.fulfill(json={"ok": True})
+            return
+        h1 = en and 6912 <= a < 20736
+        h2 = en and a >= 20736
+        route.fulfill(json={"ok": True, "state": "Run", "analogSupported": True,
+                            "inputByteBits": "00000000",
+                            "outputBits": f"{int(h1)}{int(h2)}0000",
+                            "ai0": a, "ai1": b, "aiEnable": en})
+
+    routes = ["**/api/connect-ai", "**/api/tick-ai", "**/api/disconnect"]
+    for pattern in routes:
+        page.route(pattern, reply)
+    try:
+        page.locator("#r5Example").select_option("e13")
+        page.locator("#r5Power").click()
+        page.locator("#r5Files").evaluate("(e) => e.open = true")
+        expect(page.locator("#r5Scl")).to_have_text("Preuzmi FB_E13.scl")
+        page.locator("#r5Link").click()
+        expect(page.locator("#r5AnalogStatus")).to_contain_text("API AI0 0 / AI1 0 / dozvola 0")
+        page.locator("#r5Branch").click()
+        dial = page.locator("#potDial0")
+        dial.press("Home")
+        expect(page.locator("#r5AnalogStatus")).to_contain_text("API AI0 0 /")
+        dial.press("End")
+        expect(page.locator("#r5AnalogStatus")).to_contain_text("API AI0 27648 /")
+        expect(page.locator('#r5Loads [data-lamp="H2"]')).to_have_attribute("data-on", "true")
+        page.locator("#r5Branch").click()
+        expect(page.locator("#r5AnalogStatus")).to_contain_text("API AI0 0 / AI1 0 / dozvola 0")
+        page.locator("#r5Unlink").click()
+        expect(page.locator("#r5AnalogStatus")).to_contain_text("API: —")
+        assert any(k == "connect" for k, v in seen)
+        assert any(k == "tick" and v["ai0"] == 27648 and v["aiEnable"] for k, v in seen)
+        assert any(k == "disconnect" for k, v in seen)
+        page.locator("#r5Power").click()
+    finally:
+        for pattern in routes:
+            page.unroute(pattern, reply)
+
+
 def check_restart(browser, executable, folder, run, expanded, change):
     endpoint = folder / f"address-{run}"
     process, url = launch_host(executable, endpoint)
@@ -169,6 +226,7 @@ def check_restart(browser, executable, folder, run, expanded, change):
                 expect(lamp).to_have_attribute("data-on", "false")
             if run == 3:
                 check_potentiometers(page)
+                check_analog_bridge_mock(page)
                 check_roadworks(page)
     finally:
         Path(str(endpoint) + ".stop").touch()
@@ -188,6 +246,7 @@ def main():
         with ZipFile(ROOT / archive) as package:
             package.extractall(folder)
         exe = folder / "PLC_panel_1212C" / "PLCpanel.exe"
+        subprocess.run(['powershell.exe', '-NoProfile', '-File', str(Path(__file__).with_name('windows-analog-encoding.ps1')), str(exe)], check=True)
         with driver.chromium.launch(channel="msedge") as browser:
             check_restart(browser, exe, folder, 1, expanded=False, change=True)
             check_restart(browser, exe, folder, 2, expanded=True, change=True)

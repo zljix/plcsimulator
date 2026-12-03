@@ -111,6 +111,8 @@ def main():
         shutil.copy2(root/'index.html',base/'Panel.html')
         analog=base/'PLC700_R5'/'Analog'
         shutil.copytree(root/'TIA'/'Analog',analog)
+        with (base/'POCETAK.txt').open('ab') as intro:
+            intro.write('\n\n0.48: Analogni pokusi E-11–E-13; upute u PLC700_R5/Analog/README.md. Siemens integracija nije testirana.\n'.encode('utf-8'))
         tia=dl/'PLC_TIA_PLCSIM_0.48.zip'
         with ZipFile(dl/'PLC_TIA_PLCSIM_0.42.zip') as old, ZipFile(tia,'w',ZIP_DEFLATED) as new:
             for i in old.infolist(): new.writestr(i,old.read(i))
