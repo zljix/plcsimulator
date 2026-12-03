@@ -1,6 +1,6 @@
-# PLC simulator 0.42
+# PLC simulator 0.44
 
-[Otvori simulator](https://zljix.github.io/plcsimulator/) · [Pokreni E-01 u LAD-u](https://zljix.github.io/plcsimulator/?pokus=e01&uredi=lad) · [Otvori brojilo u FBD-u](https://zljix.github.io/plcsimulator/?pokus=e07&uredi=fbd) · [Windows x64](downloads/PLC_panel_S7-1200_G2_v0.42_Windows_x64.zip)
+[Otvori simulator](https://zljix.github.io/plcsimulator/) · [Pokreni E-01 u LAD-u](https://zljix.github.io/plcsimulator/?pokus=e01&uredi=lad) · [Otvori brojilo u FBD-u](https://zljix.github.io/plcsimulator/?pokus=e07&uredi=fbd) · [Windows x64](downloads/PLC_panel_S7-1200_G2_v0.44_Windows_x64.zip)
 
 Početna postaja je PLC-700 R5 s CPU-om S7-1200 G2 1212C DC/DC/RLY, zaslonom MTP700 i 76 priključnica. Postavi S0 na 0 za izbor pokusa i prespajanje vodiča. Otvori **Programiraj · LAD / FBD** za izradu ili uređivanje mreža. Klikom na **Prenesi na panel** program se izvršava u lokalnom simulatoru. Uključi napajanje i S0. Pod **Prati sve mreže** možeš pratiti istu logiku u oba jezika.
 
@@ -15,3 +15,7 @@ U pokusu **Radovi na cesti** svaki kraj suženja ima svoj PLC i semafor. PLC A p
 U Windows izdanju za taj pokus odaberi dvije lokalne instance PLCSIM Advanced. Svaka izvršava vlastiti FB, a Windows aplikacija simulira bežični most. Upute i oba bloka nalaze se u mapi `works` TIA paketa.
 
 U izborniku su dostupni i ručni panel, transportna traka, razvrstavanje, prometni pokusi i pametna kuća. Windows izdanje podržava razmjenu I/Q s lokalnom instancom PLCSIM Advanced V8.0. [LAD programi i upute za TIA Portal i PLCSIM](downloads/PLC_TIA_PLCSIM_0.42.zip)
+
+Na prednjoj ploči klizači P1 i P2 podešavaju lokalne analogne kanale AI0 i AI1 od 0 do 10 V. Na MTP700 u prikazu U / I očitava se 0–27648. S0 uključuje napajanje potenciometara.
+
+P1 i P2 imaju tri lokalna pokusa u izborniku **Pokus i program**. E-11 ispituje prag od 5 V, E-12 uspoređuje mjerenje i zadanu vrijednost, a E-13 ispituje naponski prozor. Kontakti %I1.0–%I1.3 predstavljaju rezultate usporedbi u simulatoru. Windows most za PLCSIM prenosi digitalne ulaze I0.
