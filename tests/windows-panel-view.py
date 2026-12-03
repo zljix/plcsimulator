@@ -1,4 +1,5 @@
 """Regression test for the published ZIP using Windows .NET Framework and Edge."""
+import math
 import re
 import subprocess
 import tempfile
@@ -86,6 +87,54 @@ def check_roadworks(page):
     expect(page.locator("#instanceB")).to_have_value("RADOVI_B")
 
 
+def check_potentiometers(page):
+    page.locator("#r5Power").click()
+    branch = page.locator("#r5Branch")
+    for lesson, dial_index in [("e11", 0), ("e12", 1)]:
+        page.locator("#r5Example").select_option(lesson)
+        branch.click()
+        dial = page.locator(f"#potDial{dial_index}")
+        dial.scroll_into_view_if_needed()
+        lamp = page.locator('#r5Loads [data-lamp="H1"]')
+
+        def move_to(angle):
+            angle = math.radians(angle)
+            x, y = dial.evaluate(
+                "(dial, xy) => {const p = new DOMPoint(...xy).matrixTransform(dial.getScreenCTM()); return [p.x, p.y];}",
+                [24 * math.sin(angle), -24 * math.cos(angle)],
+            )
+            page.mouse.move(x, y)
+
+        move_to(135)
+        page.mouse.down()
+        expect(dial).to_have_attribute("aria-valuenow", "10")
+        for angle in [165, 179, -179, -135]:
+            move_to(angle)
+            expect(dial).to_have_attribute("aria-valuenow", "10")
+            if lesson == "e11":
+                expect(lamp).to_have_attribute("data-on", "true")
+        page.mouse.up()
+
+        move_to(-135)
+        page.mouse.down()
+        expect(dial).to_have_attribute("aria-valuenow", "0")
+        for angle in [-179, 179, 135]:
+            move_to(angle)
+            expect(dial).to_have_attribute("aria-valuenow", "0")
+        page.mouse.up()
+
+        move_to(0)
+        page.mouse.down()
+        page.mouse.up()
+        expect(dial).to_have_attribute("aria-valuenow", "5")
+        dial.press("ArrowDown")
+        expect(dial).to_have_attribute("aria-valuenow", "4.9")
+        dial.press("End")
+        expect(dial).to_have_attribute("aria-valuenow", "10")
+        branch.click()
+    page.locator("#r5Power").click()
+
+
 def check_restart(browser, executable, folder, run, expanded, change):
     endpoint = folder / f"address-{run}"
     process, url = launch_host(executable, endpoint)
@@ -113,6 +162,7 @@ def check_restart(browser, executable, folder, run, expanded, change):
                 page.locator("#r5Face [data-r5-key=STOP]").click()
                 expect(lamp).to_have_attribute("data-on", "false")
             if run == 3:
+                check_potentiometers(page)
                 check_roadworks(page)
     finally:
         Path(str(endpoint) + ".stop").touch()
