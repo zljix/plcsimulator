@@ -29,6 +29,63 @@ def launch_host(executable, endpoint):
     raise TimeoutError("Windows host did not open the panel")
 
 
+def check_roadworks(page):
+    page.locator("#openRoad").click()
+    page.locator('[data-road="works"]').click()
+    page.locator("#roadPause").click()
+    lamps = page.locator("#roadHeads span")
+    next_phase = page.locator("#roadNext")
+
+    def expect_lamps(a, b):
+        expect(lamps.nth(0)).to_have_text("PLC A · Smjer A · " + a)
+        expect(lamps.nth(1)).to_have_text("PLC B · Smjer B · " + b)
+
+    expect_lamps("crveno", "crveno")
+    for timestamp, a, b in [
+        ("0:12,0", "zeleno", "crveno"),
+        ("4:57,0", "žuto", "crveno"),
+        ("5:00,0", "crveno", "crveno"),
+        ("5:12,0", "crveno", "zeleno"),
+        ("9:57,0", "crveno", "žuto"),
+        ("10:00,0", "crveno", "crveno"),
+        ("10:12,0", "zeleno", "crveno"),
+    ]:
+        next_phase.click()
+        expect(page.locator("#roadTime")).to_have_text(timestamp)
+        expect_lamps(a, b)
+    page.locator("#worksMessages summary").click()
+    received = page.locator("#worksMessages tbody tr")
+    expect(received.nth(0)).to_contain_text("5:12")
+    expect(received.nth(1)).to_contain_text("10:12")
+
+    for _ in range(3):
+        next_phase.click()
+    expect_lamps("crveno", "zeleno")
+    page.locator('#roadDialog [data-reference="wire"]').click()
+    board = page.locator("#mountBoard")
+    for side, green in [("A", "0"), ("B", "1")]:
+        expect(board.locator(f'[data-address="PLC {side} · %Q0.2"] .pale')).to_have_text(green)
+    page.locator("#refLad").click()
+    for cpu, tag in [("0", "PartnerZavrsio"), ("1", "DozvolaOdA")]:
+        page.locator("#refCpu").select_option(cpu)
+        expect(page.locator("#refGrid")).to_contain_text(tag)
+    page.locator("#refClose").click()
+
+    page.locator("#worksToggle").click()
+    next_phase.click()
+    expect(next_phase).to_be_disabled()
+    expect_lamps("crveno", "crveno")
+    page.locator("#worksToggle").click()
+    expect(page.locator("#roadRemain")).to_contain_text("0:12")
+    expect_lamps("crveno", "crveno")
+    next_phase.click()
+    expect_lamps("zeleno", "crveno")
+    page.locator("#roadTia").click()
+    expect(page.locator("#tiaProfile")).to_have_value("works")
+    expect(page.locator("#instance")).to_have_value("RADOVI_A")
+    expect(page.locator("#instanceB")).to_have_value("RADOVI_B")
+
+
 def check_restart(browser, executable, folder, run, expanded, change):
     endpoint = folder / f"address-{run}"
     process, url = launch_host(executable, endpoint)
@@ -55,6 +112,8 @@ def check_restart(browser, executable, folder, run, expanded, change):
                 expect(lamp).to_have_attribute("data-on", "true")
                 page.locator("#r5Face [data-r5-key=STOP]").click()
                 expect(lamp).to_have_attribute("data-on", "false")
+            if run == 3:
+                check_roadworks(page)
     finally:
         Path(str(endpoint) + ".stop").touch()
         try:
