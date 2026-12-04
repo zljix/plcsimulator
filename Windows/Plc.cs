@@ -260,6 +260,7 @@ internal sealed class Plc : IDisposable
     }
 }
 
+#if !R5_TIA_ONLY
 // A virtual WLAN bridge for the two local PLCSIM instances in the road experiment.
 // Read both senders before updating either receiver. The lamp outputs belong to the CPUs.
 internal sealed class WorksPair : IDisposable
@@ -319,3 +320,4 @@ internal sealed class WorksPair : IDisposable
         finally { b.Dispose(); }
     }
 }
+#endif

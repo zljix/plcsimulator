@@ -1,5 +1,9 @@
 # PLC simulator 0.49 · nastavni panel
 
+[Oba Windows izdanja za preuzimanje](https://zljix.github.io/plcsimulator/windows-izdanja/)
+
+**Windows v2.0** otvara samo prednju ploču PLC-700 R5 u samostalnom prozoru. Program izrađuješ u TIA Portalu V21 i učitavaš u virtualnu CPU. Aplikacija razmjenjuje digitalne i, po izboru, analogne signale s lokalnom instancom S7-PLCSIM Advanced V8.0. Puni nastavni simulator dostupan je kao izdanje 0.49. [Windows v2.0 x64](downloads/PLC700_R5_TIA_v2.0_Windows_x64.zip) · [Upute za R5 i TIA](WindowsV2/Upute.txt)
+
 [Otvori simulator](https://zljix.github.io/plcsimulator/) · [Pokreni E-01 u LAD-u](https://zljix.github.io/plcsimulator/?pokus=e01&uredi=lad) · [Otvori brojilo u FBD-u](https://zljix.github.io/plcsimulator/?pokus=e07&uredi=fbd) · [Windows x64](downloads/PLC_panel_S7-1200_G2_v0.49_Windows_x64.zip)
 
 Početna postaja je PLC-700 R5 s CPU-om S7-1200 G2 1212C DC/DC/RLY, zaslonom MTP700 i 76 priključnica. Postavi S0 na 0 za izbor pokusa i prespajanje vodiča. Otvori **Programiraj · LAD / FBD** za izradu ili uređivanje mreža. Klikom na **Prenesi u lokalni PLC** program se izvršava u lokalnom simulatoru. Uključi napajanje i S0. Pod **Prati sve mreže** možeš pratiti istu logiku u oba jezika.

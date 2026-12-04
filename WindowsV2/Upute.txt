@@ -1,0 +1,50 @@
+PLC-700 R5 · Windows v2.0
+Programiranje u TIA Portalu
+
+Raspakiraj ZIP i pokreni PLC700_R5_TIA_v2.exe na Windowsu x64. Prednja ploča radi lokalno. Za izvršavanje vlastitog PLC programa potrebni su STEP 7 u TIA Portalu V21 i S7-PLCSIM Advanced V8.0. Panel pristupa Siemensovu lokalnom x64 API-ju koji se instalira s Advancedom. Datoteka projekta ostaje u TIA Portalu.
+
+Jedno računalo
+
+1. U TIA Portalu izradi projekt. Odaberi SIMATIC S7-1200 G2, CPU 1212C DC/DC/RLY, 6ES7212-1HG50-0XB0, firmware V4.1. U postavkama projekta omogući podršku za simulaciju pri prevođenju ako je potrebna. Postavi početne adrese za digitalne ulaze i izlaze na bajt 0.
+2. U S7-PLCSIM Advancedu odaberi lokalnu komunikaciju PLCSIM (Softbus). Pokreni instancu za S7-1200 G2 i zabilježi njezin naziv, primjerice PLC_1.
+3. U cikličkom bloku OB1 napiši program u LAD-u, FBD-u ili SCL-u. Prevedi hardver i softver. Učitaj ih naredbom Download to device u virtualnu CPU i postavi je u RUN.
+4. U aplikaciji uključi panel i ostavi S0 na 0. Upiši isti naziv instance. Za osnovno digitalno ožičenje ostavi opciju analognih ulaza isključenom. Pritisni Poveži. Kada se prikaže CPU RUN, klikni S0 na prednjoj ploči da dovedeš +24L.
+5. Za prvu provjeru stavi u OB1 jedan normalno otvoren kontakt %I0.0 i na njegov kraj zavojnicu %Q0.0. Uz početno ožičenje drži START. U TIA praćenju trebaju se uključiti %I0.0 i %Q0.0, a na panelu zelena H1. Otpusti START i provjeri da se sva tri signala ugase.
+
+Dva računala
+
+Na računalu s panelom pokreni i PLCSIM Advanced. U njemu odaberi TCP/IP Single Adapter, poveži Siemensov Virtual Switch s mrežnim adapterom prema drugom računalu i dodijeli virtualnoj CPU jedinstvenu IP adresu u toj podmreži. Na drugom računalu u TIA Portalu odaberi mrežno sučelje spojeno na istu mrežu te preuzmi program na IP adresu virtualne CPU. U aplikaciji na prvom računalu i dalje upiši lokalni naziv instance. Prijenos programa do CPU-a i razmjena signala s panelom dva su odvojena koraka.
+
+Početno ožičenje i TIA adrese
+
+%I0.0   I1   START      normalno otvoreno tipkalo
+%I0.1   I2   STOP       normalno zatvoren kontakt, 1 kada je otpušten i napajan
+%I0.2   I3   S1         normalno otvoreno tipkalo
+%I0.3   I4   S2         normalno otvoreno tipkalo
+%I0.4   I5   SW1        zadržna sklopka
+%I0.5   I6   SW2        zadržna sklopka
+%I0.6   I7   LS         krajnji prekidač, spojen na radni kontakt
+%I0.7   I8   B1         PNP senzor, klik približava ili udaljuje metalnu metu
+
+%Q0.0   Q1   H1         zelena signalizacija
+%Q0.1   Q2   H2         žuta signalizacija
+%Q0.2   Q3   H3         crvena signalizacija
+%Q0.3   Q4   BZ         zujalica sa svjetlosnim pokazivačem
+
+Na desnoj strani bitovi su poredani od .0 slijeva. Procesna slika prikazuje posljednje očitanje iz virtualne CPU. Stanje na panelu prikazuje stvarni rezultat spoja. Svaki izlaz Q zatvara vlastiti suhi kontakt. Za svijetljenje trošilu trebaju +24L preko kontakta i povrat na M. Dva pomoćna releja mogu se spojiti preko izvoda svitka A1/A2 i preklopnog kontakta 11/12/14.
+
+Potenciometri P1 i P2
+
+Za razmjenu analognih vrijednosti konfiguriraj u TIA projektu dva naponska AI kanala u procesnoj slici. Uskladi početnu adresu modula tako da prvi kanal koristi %IW64, a drugi %IW66. Zasebno rezerviraj %I1.4 za signal aktivne radne grane. Provjeri da se odabrane adrese ne preklapaju s drugim signalima. R5 koristi pozitivni raspon 0–10 V. Vrijednost tipa Int iznosi 0 pri 0 V, 13824 pri 5 V i 27648 pri 10 V.
+
+Prije povezivanja označi „Poveži i analogne ulaze”. Uključi S0 i zakreni kotačić P1 ili P2. Kotačić miša iznad potenciometra ugađa po 0,1 V. Pri S0 = 0 obje analogne riječi iznose 0, a %I1.4 je 0. U digitalnom načinu aplikacija razmjenjuje samo digitalne signale. Za promjenu načina odspoji instancu.
+
+Rukovanje prednjom pločom
+
+Tipkalo drži mišem ili tipkovnicom. A = START, S = STOP, D = S1, F = S2, L = LS. SW1 i SW2 mijenjaju položaj klikom. Pod Senzor B1 možeš odabrati metalnu ili plastičnu metu i razmak 0–12 mm. Napajani senzor detektira metal na najviše 4 mm. Za zvučni odziv na izlaz BZ označi Zvuk zujalice BZ. Tipke djeluju i istodobno. F11 otvara cijeli zaslon, a Esc ili desni klik vraća radni prikaz. Polje za naziv instance mora biti izvan fokusa za upravljanje tipkovnicom.
+
+Početni spoj uključuje osam ulaza i četiri trošila. Pritisni Prikaži vodiče za pregled. Pri S0 = 0 klikni dvije priključnice za dodavanje vodiča. Ponovni izbor istog para uklanja taj vodič. U prozoru Ožičenje možeš prespojiti, ukloniti sve vodiče ili vratiti početni spoj. Ako kratki spoj isključi F3, postavi S0 na 0, ukloni kratki spoj i pritisni Vrati F3.
+
+Glavno napajanje i S0 upravljaju panelom. Radno stanje virtualne CPU zadaje se u Siemensovu alatu. Prekid veze ili prelazak CPU-a u STOP gasi prikaz aktivnih izlaza i vraća S0 na 0. Pri odspajanju aplikacija otpušta preuzete ulaze. Zaslon MTP700 na ovoj ploči ostaje prazan. Vlastito WinCC sučelje pokreće se u odgovarajućem Siemensovu runtimeu.
+
+Ako se veza ne uspostavi, provjeri je li na računalu s panelom instaliran lokalni API verzije 8.0 x64, odgovara li naziv instance i je li CPU u RUN-u. Za analogni način provjeri i dodijeljene adrese. Istodobno poveži samo jednu aplikaciju koja upisuje iste ulaze.
