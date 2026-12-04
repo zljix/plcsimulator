@@ -93,8 +93,12 @@ internal static class PanelChecks
             var analog=Field<CheckBox>(form,"analog");
             Check(!connect.Enabled&&!m.Main&&!view.ShowWires,"real initial window");
             Check(view.Hit(new PointF(30,80))=="J:L1"&&view.Hit(new PointF(612,82))=="S0","R5 geometry");
-            power.PerformClick();analog.Checked=withAnalog;connect.PerformClick();
-            Until(()=>Field<bool>(form,"running"),"connect to adapter");
+            power.PerformClick();analog.Checked=withAnalog;
+            Check(m.Main && connect.Enabled,"powered panel must enable the connection button");
+            connect.PerformClick();
+            try{Until(()=>Field<bool>(form,"running"),"connect to adapter");}
+            catch{Console.Error.WriteLine("Panel status: "+Field<Label>(form,"state").Text+" | "+Field<Label>(form,"note").Text+
+                " | control visible="+connect.Visible+" | window handle="+form.IsHandleCreated+" | analog="+withAnalog);throw;}
             Check(m.Commands==0&&m.Loads==0,"no output program in panel");
             Press(view,612,82);
             Until(()=>cpu.InputArea.ReadByte(0)==2 && (!withAnalog || (cpu.InputArea.ReadByte(1)&16)!=0),"S0 and NC stop enabled");
@@ -143,7 +147,11 @@ internal static class PanelChecks
         try
         {
             Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);
-            Electrical();Window(false);Window(true);
+            Electrical();
+            SimulationRuntimeManager.Cpu=new VirtualCpu();
+            using(var probe=Plc.Open(new LocalRuntime(Assembly.GetExecutingAssembly().Location),"PLC_1",false))
+                Check(probe.Exchange("00000000").outputBits=="000000","direct I/Q adapter access");
+            Window(false);Window(true);
             using(var form=new PanelWindow(s=>{throw new FileNotFoundException("Lokalni API nije instaliran.");}))
             {
                 form.Show();Field<Button>(form,"power").PerformClick();Field<Button>(form,"connect").PerformClick();
