@@ -29,7 +29,8 @@ namespace Siemens.Simatic.Simulation.Runtime
     }
     public static class SimulationRuntimeManager
     {
-        public static VirtualCpu Cpu;
+        static VirtualCpu Cpu;
+        public static IInstance Reset(){return Cpu=new VirtualCpu();}
         public static IInstance CreateInterface(string name)
         {if(name!="PLC_1")throw new ArgumentException("Pogrešan naziv");return Cpu;}
     }

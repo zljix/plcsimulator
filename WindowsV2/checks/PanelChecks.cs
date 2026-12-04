@@ -6,7 +6,6 @@ using System.IO;
 using System.Reflection;
 using System.Threading;
 using System.Windows.Forms;
-using Siemens.Simatic.Simulation.Runtime;
 
 internal static class PanelChecks
 {
@@ -28,6 +27,15 @@ internal static class PanelChecks
         typeof(PanelView).GetMethod(method,Private).Invoke(view,new object[]{e});
     }
     static void Press(PanelView v,float x,float y){Mouse(v,"OnMouseDown",x,y);Mouse(v,"OnMouseUp",x,y);}
+    static LocalRuntime NewStation(out dynamic cpu)
+    {
+        var path=Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"SiemensFixture.dll");
+        var runtime=new LocalRuntime(path);
+        var manager=runtime.Api.GetType(LocalRuntime.Namespace+"SimulationRuntimeManager",true);
+        cpu=manager.GetMethod("Reset").Invoke(null,null);
+        Check(Object.ReferenceEquals((object)cpu,runtime.Create("PLC_1")),"test runtime instance identity");
+        return runtime;
+    }
     static void Electrical()
     {
         var m=new Circuit();
@@ -48,9 +56,8 @@ internal static class PanelChecks
     }
     static void Window(bool withAnalog)
     {
-        var cpu=new VirtualCpu();SimulationRuntimeManager.Cpu=cpu;
+        dynamic cpu;var runtime=NewStation(out cpu);
         cpu.InputArea.Bytes[1]=0x85;
-        var runtime=new LocalRuntime(typeof(VirtualCpu).Assembly.Location);
         using(var form=new PanelWindow(name=>Plc.Open(runtime,name,false)))
         {
             form.Show();Application.DoEvents();
@@ -114,8 +121,8 @@ internal static class PanelChecks
         {
             Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);
             Electrical();
-            SimulationRuntimeManager.Cpu=new VirtualCpu();
-            using(var probe=Plc.Open(new LocalRuntime(typeof(VirtualCpu).Assembly.Location),"PLC_1",false))
+            dynamic cpu;var runtime=NewStation(out cpu);
+            using(var probe=Plc.Open(runtime,"PLC_1",false))
                 Check(probe.Exchange("00000000").outputBits=="000000","direct I/Q adapter access");
             Window(false);Window(true);
             using(var form=new PanelWindow(s=>{throw new FileNotFoundException("Lokalni API nije instaliran.");}))

@@ -23,12 +23,12 @@ with tempfile.TemporaryDirectory() as work:
         profile = Path(os.environ.get("PLC_FRAMEWORK_REF_DIR", "/usr/lib/mono/4.0-api"))
         compiler = [os.environ.get("PLC_MCS", "mcs"), "-noconfig", "-nostdlib"]
         runner = [os.environ.get("PLC_MONO", "mono")]
-    names = ["System", "System.Core", "System.Drawing", "System.Windows.Forms"]
+    names = ["System", "System.Core", "System.Drawing", "System.Windows.Forms", "Microsoft.CSharp"]
     refs = ["/r:" + name + ".dll" for name in names] if os.name == "nt" else [
         "/r:" + str(profile / (name + ".dll")) for name in ["mscorlib", *names]]
     subprocess.run(compiler + refs + ["/target:library", "/platform:x64", "/codepage:65001",
                    "/out:SiemensFixture.dll", str(HERE / "SiemensFixture.cs")], cwd=folder, check=True)
-    subprocess.run(compiler + refs + ["/r:" + EXE, "/r:SiemensFixture.dll", "/platform:x64", "/codepage:65001",
+    subprocess.run(compiler + refs + ["/r:" + EXE, "/platform:x64", "/codepage:65001",
                    "/out:PanelChecks.exe", str(HERE / "PanelChecks.cs")], cwd=folder, check=True)
     subprocess.run(runner + [str(folder / "PanelChecks.exe")], cwd=folder, check=True, timeout=60)
     if os.name == "nt":
