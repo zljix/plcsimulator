@@ -1,0 +1,15 @@
+﻿Oznaka;Tip;Adresa u TIA;Odredište;Priključak CPU;Namjena
+I1;Bool;%I0.0;X2.1;A1.X10:1;Očitavanje digitalnog ulaza.
+I2;Bool;%I0.1;X2.2;A1.X10:3;Očitavanje digitalnog ulaza.
+I3;Bool;%I0.2;X2.3;A1.X10:5;Očitavanje digitalnog ulaza.
+I4;Bool;%I0.3;X2.4;A1.X10:7;Očitavanje digitalnog ulaza.
+I5;Bool;%I0.4;X2.5;A1.X10:9;Očitavanje digitalnog ulaza.
+I6;Bool;%I0.5;X2.6;A1.X10:2;Očitavanje digitalnog ulaza.
+I7;Bool;%I0.6;X2.7;A1.X10:4;Očitavanje digitalnog ulaza.
+I8;Bool;%I0.7;X2.8;A1.X10:6;Očitavanje digitalnog ulaza.
+Q1;Bool;%Q0.0;KQ1;A1.X11:3;Naredba svitku. Prednji kontakt odvojen od svitka.
+Q2;Bool;%Q0.1;KQ2;A1.X11:5;Naredba svitku. Prednji kontakt odvojen od svitka.
+Q3;Bool;%Q0.2;KQ3;A1.X11:7;Naredba svitku. Prednji kontakt odvojen od svitka.
+Q4;Bool;%Q0.3;KQ4;A1.X11:4;Naredba svitku. Prednji kontakt odvojen od svitka.
+Q5;Bool;%Q0.4;Rezerva;A1.X11:6;Bez prednje priključnice.
+Q6;Bool;%Q0.5;Rezerva;A1.X11:8;Bez prednje priključnice.
