@@ -26,7 +26,9 @@ with tempfile.TemporaryDirectory() as work:
     names = ["System", "System.Core", "System.Drawing", "System.Windows.Forms"]
     refs = ["/r:" + name + ".dll" for name in names] if os.name == "nt" else [
         "/r:" + str(profile / (name + ".dll")) for name in ["mscorlib", *names]]
-    subprocess.run(compiler + refs + ["/r:" + EXE, "/platform:x64", "/codepage:65001",
+    subprocess.run(compiler + refs + ["/target:library", "/platform:x64", "/codepage:65001",
+                   "/out:SiemensFixture.dll", str(HERE / "SiemensFixture.cs")], cwd=folder, check=True)
+    subprocess.run(compiler + refs + ["/r:" + EXE, "/r:SiemensFixture.dll", "/platform:x64", "/codepage:65001",
                    "/out:PanelChecks.exe", str(HERE / "PanelChecks.cs")], cwd=folder, check=True)
     subprocess.run(runner + [str(folder / "PanelChecks.exe")], cwd=folder, check=True, timeout=60)
     if os.name == "nt":

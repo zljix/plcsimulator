@@ -8,40 +8,6 @@ using System.Threading;
 using System.Windows.Forms;
 using Siemens.Simatic.Simulation.Runtime;
 
-// This test fixture is never included in the application or its ZIP.
-namespace Siemens.Simatic.Simulation.Runtime
-{
-    public sealed class ImageArea
-    {
-        public readonly byte[] Bytes=new byte[68];
-        public int AnalogWrites; public bool Fail;
-        public byte ReadByte(uint n){if(Fail)throw new IOException("test loss");lock(Bytes)return Bytes[n];}
-        public void WriteBit(uint n,byte bit,bool value)
-        {lock(Bytes){int mask=1<<bit;Bytes[n]=(byte)(value?(Bytes[n]|mask):(Bytes[n]&~mask));}}
-        public uint WriteBytes(uint start,byte[] values)
-        {lock(Bytes){Array.Copy(values,0,Bytes,start,values.Length);AnalogWrites++;return (uint)values.Length;}}
-    }
-    public interface IInstance : IDisposable
-    {
-        string OperatingState{get;} ImageArea InputArea{get;} ImageArea OutputArea{get;}
-    }
-    public sealed class VirtualCpu:IInstance
-    {
-        public volatile string Mode="Run"; public volatile bool Released;
-        readonly ImageArea ins=new ImageArea(),outs=new ImageArea();
-        public string OperatingState{get{return Mode;}}
-        public ImageArea InputArea{get{return ins;}}
-        public ImageArea OutputArea{get{return outs;}}
-        public void Dispose(){Released=true;}
-    }
-    public static class SimulationRuntimeManager
-    {
-        public static VirtualCpu Cpu;
-        public static IInstance CreateInterface(string name)
-        {if(name!="PLC_1")throw new ArgumentException("Pogrešan naziv");return Cpu;}
-    }
-}
-
 internal static class PanelChecks
 {
     static int checks;
@@ -84,7 +50,7 @@ internal static class PanelChecks
     {
         var cpu=new VirtualCpu();SimulationRuntimeManager.Cpu=cpu;
         cpu.InputArea.Bytes[1]=0x85;
-        var runtime=new LocalRuntime(Assembly.GetExecutingAssembly().Location);
+        var runtime=new LocalRuntime(typeof(VirtualCpu).Assembly.Location);
         using(var form=new PanelWindow(name=>Plc.Open(runtime,name,false)))
         {
             form.Show();Application.DoEvents();
@@ -149,7 +115,7 @@ internal static class PanelChecks
             Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);
             Electrical();
             SimulationRuntimeManager.Cpu=new VirtualCpu();
-            using(var probe=Plc.Open(new LocalRuntime(Assembly.GetExecutingAssembly().Location),"PLC_1",false))
+            using(var probe=Plc.Open(new LocalRuntime(typeof(VirtualCpu).Assembly.Location),"PLC_1",false))
                 Check(probe.Exchange("00000000").outputBits=="000000","direct I/Q adapter access");
             Window(false);Window(true);
             using(var form=new PanelWindow(s=>{throw new FileNotFoundException("Lokalni API nije instaliran.");}))
