@@ -173,9 +173,12 @@ def check_analog_bridge_mock(page):
         page.route(pattern, reply)
     try:
         page.locator("#r5Example").select_option("e13")
+        page.locator("#r5EditOpen").click()
+        page.locator("#r5EdApply").click()
+        expect(page.locator("#r5Example")).to_have_value("student")
         page.locator("#r5Power").click()
         page.locator("#r5Files").evaluate("(e) => e.open = true")
-        expect(page.locator("#r5Scl")).to_have_text("Preuzmi FB_E13.scl")
+        expect(page.locator("#r5Scl")).to_contain_text("FB_E13.scl")
         page.locator("#r5Link").click()
         expect(page.locator("#r5AnalogStatus")).to_contain_text("API AI0 0 / AI1 0 / dozvola 0")
         page.locator("#r5Branch").click()
@@ -211,6 +214,8 @@ def check_restart(browser, executable, folder, run, expanded, change):
             toggle = page.locator("#r5Full")
             expect(toggle).to_have_attribute("aria-pressed", str(expanded).lower())
             expect(page.locator("#r5Power")).to_have_attribute("aria-pressed", "false")
+            if run == 1:
+                page.locator("#r5Example").select_option("e06")
             if change:
                 with page.expect_response(lambda r: r.url.endswith("/api/panel-view")) as saved:
                     toggle.click()

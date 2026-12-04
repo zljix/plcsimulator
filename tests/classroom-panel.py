@@ -1,0 +1,329 @@
+"""User-facing regressions for the classroom layout, transfers, and offline downloads."""
+import io
+import json
+import os
+from pathlib import Path
+import tempfile
+from zipfile import ZipFile
+
+from playwright.sync_api import expect, sync_playwright
+
+ROOT = Path(__file__).resolve().parents[1]
+HTML = ROOT / "index.html"
+URL = HTML.as_uri()
+
+
+def download(page, selector):
+    with page.expect_download() as result:
+        page.locator(selector).click()
+    item = result.value
+    return item.suggested_filename, item.path().read_bytes()
+
+
+def power(page, lesson):
+    page.goto(URL + "?pokus=" + lesson)
+    page.locator("#r5Power").click()
+    page.locator("#r5Branch").click()
+
+
+def lamp(page, label, on):
+    expect(page.locator(f'#r5Loads [data-lamp="{label}"]')).to_have_attribute("data-on", str(bool(on)).lower())
+
+
+def set_dial(page, channel, tenths):
+    slider = page.locator(f"#r5Range{channel}")
+    slider.press("Home")
+    # Use the same input event a native range dispatches while dragging.
+    slider.fill(str(tenths))
+    expect(page.locator(f"#potDial{channel}")).to_have_attribute("aria-valuenow", f"{tenths / 10:g}")
+
+
+def test_digital(page):
+    page.goto(URL)
+    expect(page.locator("#r5Example")).to_have_value("e01")
+    expect(page.locator("#r5SmallScreen")).to_have_attribute("aria-label", "MTP700 bez napajanja")
+    page.locator("#r5Power").click()
+    expect(page.locator("#r5SmallScreen")).to_contain_text("Ulazi i izlazi")
+    expect(page.locator("#r5Example")).to_be_enabled()
+    page.locator("#r5Branch").click()
+    expect(page.locator("#r5Lock")).to_contain_text("S0 na 0")
+    page.keyboard.down("a")
+    lamp(page, "H1", True)
+    page.keyboard.up("a")
+    lamp(page, "H1", False)
+    power(page, "e06")
+    page.keyboard.press("a")
+    lamp(page, "H1", True)
+    expect(page.locator("#r5Inputs")).to_contain_text("%I0.0 = 0")
+    page.keyboard.down("a")
+    page.keyboard.press("s")
+    lamp(page, "H1", False)
+    page.keyboard.up("a")
+    page.keyboard.press("a")
+    lamp(page, "H1", True)
+    page.locator("#r5Branch").click()
+    page.locator("#r5Wiring summary").click()
+    page.get_by_role("button", name="Odspoji H1- – M7", exact=True).click()
+    page.locator("#r5Branch").click()
+    page.keyboard.press("a")
+    lamp(page, "H1", False)
+    expect(page.locator('[data-lamp="H1"]')).to_contain_text("%Q0.0 = 1")
+    power(page, "e07")
+    move = page.locator('.r5-side [data-r5-key="B1"]')
+    for count in range(1, 4):
+        move.click()
+        lamp(page, "H3", count == 3)
+        if count == 1:
+            page.wait_for_timeout(200)
+            lamp(page, "H3", False)
+        move.click()
+    page.locator('.r5-side [data-r5-key="S1"]').click()
+    lamp(page, "H3", False)
+
+
+def test_switches_and_sensors(page):
+    # Each record distinguishes the held contact from the state after release.
+    for lesson, key, label, after_release in [
+        ("e02", "d", "H2", False), ("e02", "f", "H2", False),
+        ("e05", "l", "H1", True), ("e09", "l", "H3", True), ("e10", "l", "H3", False),
+    ]:
+        power(page, lesson)
+        page.keyboard.down(key)
+        lamp(page, label, True)
+        page.keyboard.up(key)
+        lamp(page, label, after_release)
+        if lesson == "e05":
+            lamp(page, label, False)  # TOF expires after 3 s.
+        if lesson == "e09":
+            page.keyboard.press("f")
+            lamp(page, label, False)
+    power(page, "e03")
+    page.locator('.r5-side [data-r5-key="SW1"]').click()
+    lamp(page, "H1", True)
+    page.keyboard.down("l")
+    lamp(page, "H1", False)
+    page.keyboard.up("l")
+    lamp(page, "H1", True)
+    power(page, "e04")
+    page.locator('.r5-side [data-r5-key="B1"]').click()
+    lamp(page, "H2", False)
+    lamp(page, "H2", True)  # 2 s continuous detection.
+    page.locator("#r5DetailJump").click()
+    page.locator("#r5Target").select_option("plastic")
+    lamp(page, "H2", False)
+    power(page, "e08")
+    page.keyboard.down("a")
+    lamp(page, "H2", True)
+    lamp(page, "H2", False)  # One 800 ms pulse even with START held.
+    page.keyboard.up("a")
+
+
+def test_analog(page):
+    trials = {
+        "e11": [(49, 0, 13548, 0, 0), (50, 0, 13824, 1, 0), (51, 0, 14100, 1, 0)],
+        "e12": [(59, 60, 16312, 0, 0), (60, 60, 16589, 1, 0), (61, 60, 16865, 1, 0), (0, 0, 0, 1, 0)],
+        "e13": [(24, 0, 6636, 0, 0), (25, 0, 6912, 1, 0), (74, 0, 20460, 1, 0), (75, 0, 20736, 0, 1)]
+    }
+    for lesson, samples in trials.items():
+        power(page, lesson)
+        for dial0, dial1, raw, h1, h2 in samples:
+            if lesson == "e12":
+                set_dial(page, 1, dial1)
+            set_dial(page, 0, dial0)
+            lamp(page, "H1", h1)
+            lamp(page, "H2", h2)
+            expect(page.locator("#r5SmallScreen")).to_contain_text("AI0  " + str(raw), use_inner_text=False)
+        page.locator("#r5Branch").click()
+        expect(page.locator("#potRead0")).to_have_text("0,00 V")
+        lamp(page, "H1", False)
+        lamp(page, "H2", False)
+
+
+def test_projects(page):
+    for lesson in ("e11", "e12", "e13"):
+        page.goto(URL + f"?pokus={lesson}&uredi=lad")
+        if lesson == "e11":
+            page.locator("#r5EdAddr").select_option("%I1.3")
+            page.locator("#r5EdSet").click()
+        name, raw = download(page, "#r5EdSave")
+        bundle = json.loads(raw.decode("utf-8-sig"))
+        assert bundle["origin"] == bundle["template"] == lesson
+        assert [(s["address"], s["type"]) for s in bundle["tia"]["signals"][:2]] == [("%IW64", "Int"), ("%IW66", "Int")]
+        page.locator("#r5EdApply").click()
+        for stage in ("transferred", "reopened", "legacy"):
+            if stage != "transferred":
+                page.goto(URL + "?pokus=e01&uredi=fbd")
+                if stage == "legacy":
+                    bundle.pop("origin")
+                    bundle.pop("tia")
+                    raw = json.dumps(bundle).encode()
+                page.locator("#r5EdFile").set_input_files({"name": name, "mimeType": "application/json", "buffer": raw})
+                expect(page.locator("#r5EdMsg")).to_contain_text("Otvoreno")
+                page.locator("#r5EdApply").click()
+            expect(page.locator("#r5Example")).to_have_value("student")
+            page.locator("#r5Files summary").click()
+            expect(page.locator("#r5AnalogGuide")).to_be_visible()
+            file, scl = download(page, "#r5Scl")
+            assert file == f"FB_{lesson.upper()}.scl"
+            assert scl.decode("utf-8-sig") == (ROOT / "TIA/Analog" / file).read_text(encoding="utf-8-sig")
+            _, csv = download(page, "#r5Tags")
+            assert b"%IW64" in csv and b"%IW66" in csv
+            if lesson == "e11":
+                page.locator("#r5Power").click()
+                page.locator("#r5Branch").click()
+                set_dial(page, 0, 74)
+                lamp(page, "H1", False)
+                set_dial(page, 0, 75)
+                lamp(page, "H1", True)
+    page.goto(URL + "?pokus=e01")
+    page.locator("#r5Files summary").click()
+    expect(page.locator("#r5Scl")).to_be_hidden()
+
+
+def test_packages(page, folder):
+    import re
+    version = re.search(r"^const PANEL_VERSION='([\d.]+)'", HTML.read_text(encoding="utf-8"), re.M)[1]
+    name = f"PLC_TIA_PLCSIM_{version}.zip"
+    expected = (ROOT / "downloads" / name).read_bytes()
+    with ZipFile(ROOT / "downloads" / f"PLC_panel_S7-1200_G2_v{version}_Windows_x64.zip") as windows:
+        prefix = "PLC_panel_1212C/"
+        assert windows.testzip() is None
+        assert windows.read(prefix + name) == expected
+        assert windows.read(prefix + "Panel.html") == HTML.read_bytes()
+        assert HTML.read_bytes() in windows.read(prefix + "PLCpanel.exe")
+        intro = windows.read(prefix + "POCETAK.txt").decode("utf-8-sig")
+        assert intro.startswith("PLC PANEL " + version + " ") and name in intro
+        windows.extract(prefix + "Panel.html", folder)
+    with ZipFile(io.BytesIO(expected)) as package:
+        for i in ("11", "12", "13"):
+            f = "FB_E" + i + ".scl"
+            assert package.read("analog/" + f) == (ROOT / "TIA/Analog" / f).read_bytes()
+        assert "PLC700_R5/FB_E06.scl" in package.namelist()
+    for url in (URL, (folder / prefix / "Panel.html").as_uri()):
+        page.goto(url)
+        page.locator("#r5Files summary").click()
+        assert download(page, "#r5TiaPackage") == (name, expected)
+        page.locator("#manualStation").click()
+        page.locator("#live").click()
+        page.locator("#tiaSetup summary").click()
+        assert download(page, "#tiaAll") == (name, expected)
+
+
+def test_layout(page):
+    for width, height in ((390, 844), (768, 1024), (1366, 768), (1920, 1080)):
+        page.set_viewport_size({"width": width, "height": height})
+        page.goto(URL + "?pokus=e12")
+        if width <= 768:
+            expect(page.locator("#stationChoiceMobile")).to_be_visible()
+            for selector in ("#r5Example", "#r5Task", "#r5Range0", "#r5Range1", "#r5Loads"):
+                box = page.locator(selector).bounding_box()
+                assert 0 <= box["y"] and box["y"] + box["height"] <= height, (width, selector, box)
+            assert page.locator("#r5Dials output").first.evaluate("n=>parseFloat(getComputedStyle(n).fontSize)") >= 16
+            minus = page.get_by_role("button", name="Smanji P1 za 0,1 V").bounding_box()
+            assert min(minus["width"], minus["height"]) >= 44
+        else:
+            page.locator("#r5Fit").click()
+            rect = page.locator("#r5Face").bounding_box()
+            assert rect["y"] + rect["height"] <= height
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        assert page.locator("#r5Example").evaluate("(e)=>!!(e.compareDocumentPosition(document.querySelector('[data-jack]'))&Node.DOCUMENT_POSITION_FOLLOWING)")
+        assert not page.locator('#r5Face [data-jack][tabindex="0"]').count()
+    page.set_viewport_size({"width": 390, "height": 844})
+    power(page, "e11")
+    page.get_by_role("button", name="Povećaj P1 za 0,1 V").click()
+    page.locator("#r5Zoom").click()
+    expect(page.locator("#r5Zone")).to_have_value("analog")
+    page.locator("#potDial0").press("ArrowUp")
+    page.keyboard.press("Escape")
+    expect(page.locator("#r5Zoom")).to_be_focused()
+    expect(page.locator("#r5Range0")).to_have_value("2")
+    expect(page.locator("#r5Branch")).to_have_attribute("aria-pressed", "true")
+    page.locator("#r5NoteJump").click()
+    page.locator("#r5Prediction").fill("Predviđam 1 na pragu.")
+    page.locator("#r5Branch").click()
+    page.locator("#r5Example").select_option("e01")
+    page.locator("#r5Example").select_option("e11")
+    expect(page.locator("#r5Prediction")).to_have_value("Predviđam 1 na pragu.")
+    page.locator("#r5Wiring summary").click()
+    page.locator("#r5JackEntry").click()
+    page.keyboard.press("ArrowRight")
+    expect(page.locator("#r5Face [data-jack]").nth(1)).to_be_focused()
+    page.keyboard.press("Escape")
+    expect(page.locator("#r5JackEntry")).to_be_focused()
+    page.locator("#stationChoiceMobile").select_option("manualStation")
+    page.locator("#start").click()
+    expect(page.locator("#quickRead")).to_contain_text("%Q0.0 = 1 · H1 svijetli")
+    page.locator("#return").uncheck()
+    expect(page.locator("#quickRead")).to_contain_text("%Q0.0 = 1 · H1 ugašena")
+    expect(page.locator("#quickH2")).to_contain_text("%Q0.1")
+
+
+def test_stations(page):
+    page.set_viewport_size({"width": 1280, "height": 720})
+    page.goto(URL + "?pokus=radovi")
+    page.locator("#roadPause").click()
+    expect(page.locator("#roadHeads")).to_contain_text("PLC B")
+    expect(page.locator("#roadRemain")).to_contain_text("0:12")
+    page.locator('#roadDialog [data-reference="lad"]').click()
+    page.locator("#refProject").click()
+    for cpu in ("0", "1"):
+        page.locator("#refCpu").select_option(cpu)
+        nets = page.locator("#refGrid section")
+        assert nets.count() == 14
+        pick = nets.nth(4).locator(".net-pick")
+        pick.click()
+        expect(page.locator("#refDialog .net-detail h3")).to_contain_text("PLC " + ("A" if cpu == "0" else "B"))
+        size = page.locator("#refDialog .net-detail .lad-name").first.evaluate(
+            "n=>parseFloat(getComputedStyle(n).fontSize)*n.getScreenCTM().a")
+        assert size >= 16, (cpu, size)
+        for rect in nets.evaluate_all("ns=>ns.map(n=>n.getBoundingClientRect().toJSON())"):
+            assert rect["y"] >= 0 and rect["bottom"] <= 721
+        page.locator("#refDialog .net-detail button").click()
+        expect(pick).to_be_focused()
+    page.locator("#refClose").click()
+    page.locator("#roadNext").click()
+    expect(page.locator("#roadHeads span").first).to_contain_text("zeleno")
+    page.locator("#worksToggle").click()
+    page.locator("#roadNext").click()
+    for lamp_node in page.locator("#roadHeads span").all():
+        expect(lamp_node).to_contain_text("crveno")
+    page.locator("#worksToggle").click()
+    expect(page.locator("#roadRemain")).to_contain_text("0:12")
+    page.locator("#roadClose").click()
+    page.locator("#sortStation").click()
+    expect(page.locator("#preset")).to_have_value("A")
+    page.locator("#startSortG").click()
+    expect(page.locator("#preset")).to_have_value("G")
+    page.locator("#placeMetal").click()
+    expect(page.locator("#pieceState")).to_contain_text("Metalni")
+    page.locator("#openHouse").click()
+    expect(page.locator("#homeRoomT")).to_contain_text("zadano")
+    page.locator("#plantClose").click()
+    page.locator("#openTraffic").click()
+    page.locator("#plantPause").click()
+    expect(page.locator("#trRemaining")).to_contain_text("Čeka se")
+    page.locator("#trCall").click()
+    expect(page.locator("#trRemaining")).to_contain_text("Do promjene")
+
+
+def main():
+    with tempfile.TemporaryDirectory() as work, sync_playwright() as driver:
+        exe = os.getenv("PLC_CHROMIUM")
+        launch = {"executable_path": exe} if exe else {"channel": "msedge"} if os.name == "nt" else {}
+        with driver.chromium.launch(**launch) as browser:
+            errors = []
+            for check in (test_digital, test_switches_and_sensors, test_analog, test_projects, test_layout, test_packages, test_stations):
+                with browser.new_context(viewport={"width": 1366, "height": 768}, accept_downloads=True) as context:
+                    page = context.new_page()
+                    page.set_default_timeout(4500)
+                    page.on("pageerror", lambda e: errors.append(str(e)))
+                    if check is test_packages:
+                        check(page, Path(work))
+                    else:
+                        check(page)
+                    assert not errors, errors
+                    print(check.__name__, "OK", flush=True)
+
+
+if __name__ == "__main__":
+    main()

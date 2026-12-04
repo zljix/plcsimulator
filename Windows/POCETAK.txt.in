@@ -1,0 +1,1061 @@
+PLC PANEL {version} ZA WINDOWS x64
+
+PRVI POKUS
+U E-01 predvidi reakciju H1, uključi napajanje i S0, izvedi radnju i usporedi očitanja. Odabir dijela ploče povećava iste aktivne kontrole. Na projektoru odaberi naslov mreže za povećanje uz pregled cjeline.
+
+CIJELI ZASLON NA PLC-700 R5
+Odaberi „Cijeli zaslon”. Na prednjoj ploči ostaju dostupni napajanje, S0, tipkala, priključnice i dodirni zaslon MTP700. „Vrati radni prikaz” ili Esc vraća izbornike i čuva trenutačni pokus. Pokretač pamti odabrani raspored u korisničkom profilu. Nakon ponovnog otvaranja možeš sakriti i alatne trake preglednika gumbom „Proširi na cijeli zaslon uređaja”. Pri novom pokretanju napajanje i S0 počinju isključeni.
+
+U polju Analogni ulazi P1 podešava AI0, a P2 podešava AI1 od 0 do 10 V. Sklopka S0 u sredini polja iznad njih uključuje radnu granu +24L.
+
+TIA PORTAL NA JEDNOM ILI NA DVA RAČUNALA
+Na ploči R5 otvori „Programi, TIA Portal i PLCSIM” → „Upute za jedno ili dva računala”. Upute sadrže pripremu FB_E06 u OB1 i provjeru tipkala START, STOP i lampice H1.
+Na jednom računalu koristi PLCSIM (Softbus). Na dva računala TIA Portal na računalu A prenosi program kroz žičnu mrežu u virtualni PLC na B. Na B rade S7-PLCSIM Advanced V8.0 i PLCpanel.exe. Ime instance unosi se u panel, a mrežna adresa virtualne CPU koristi se u TIA Portalu. Obje upute dostupne su i bez interneta u datoteci Panel.html.
+
+PROGRAMIRANJE U LAD-U I FBD-U
+Odaberi pokus dok je S0 na 0. U izborniku R5 nalaze se pokusi E-01 do E-13. E-10 je postojeći pokus Senzori i signalizacija. Svaki ima vlastiti spoj i zadatak za izmjenu.
+Otvori „Programiraj · LAD / FBD”. Odaberi kontakt, ulaz ili blok na crtežu. Za dva uvjeta odaberi signal i dodaj serijski (AND) ili paralelni (OR) spoj. NOT invertira uvjet. U odjeljku „Funkcijski blok” možeš postaviti TON, TOF, TP ili CTU. PT se izražava u milisekundama. CTU broji rastuće bridove, R ga poništava, a PV je prag za izlaz Q.
+„Novi program” otvara prazan nacrt. Dodaj mrežu i odaberi odredište Q ili M. Mreže se izvršavaju odozgo prema dolje. Promjena jezika prikazuje isti program. „Prenesi u lokalni PLC” pokreće provjereni nacrt u lokalnom PLC-u i vraća memoriju, timere i brojila na početak. Za vježbu uključi panel i S0.
+„Prati sve mreže” prikazuje tok i vrijednosti u odabranom jeziku. U FBD-u vremenski blok prikazuje ET, a brojilo CV. Projektorski prikaz obuhvaća sve mreže.
+„Spremi moj lokalni projekt” izvozi .plcprog.json s programom, jezikom i vodičima. U drugim preglednicima otvori ga kroz „Otvori datoteku”. Uređivač učitava i podržane lokalne .s7dcl blokove. Za prijenos projekta s drugim vodičima postavi S0 na 0. U mapi PLC700_R5/Primjeri nalaze se dodatni primjeri za rad bez interneta.
+
+PLC-700 R5 · SAMODRŽANJE I PRESPAJANJE
+Prvi pokus je E-01. Uključi panel i S0, drži pa otpusti START. Očitaj %I0.0, %Q0.0 i H1. Za samodržanje postavi S0 na 0, odaberi E-06 i ponovno uključi S0. Pokreni START-om i zaustavi STOP-om. Na dodirnom MTP700 očitaj osam ulaza i četiri naredbe izlazima. Otvori „Prati sve mreže” za praćenje programa.
+Postavi S0 na 0 prije prespajanja. Dodirni dvije priključnice ili upotrijebi popise Od i Do. U pokusu E-06 treba sedam vodiča. U pokusu „Senzori i signalizacija” primakni metalnu ili plastičnu metu senzoru B1 i pritisni polugu LS.
+U mapi PLC700_R5 nalaze se dva lokalna LAD bloka, izvorni SCL za E-06 i popis adresa. U načinu PLCSIM Advanced učitaj svoj program u virtualnu CPU i poveži je s panela. Klasični ručni panel, traka i ostali pokusi dostupni su u izborniku Postaja.
+
+SIMATIC S7-1200 G2 · CPU 1212C DC/DC/RLY
+6ES7212-1HG50-0XB0 · firmware V4.1
+
+POKRETANJE
+
+Raspakiraj cijeli ZIP i dvoklikni PLCpanel.exe. Ako je otvoreno prethodno
+izdanje, zatvori ga kroz izbornik ikone PLC panela uz sat. Provjeri oznaku
+„panel v{version}” uz naziv CPU. Panel se otvara u prozoru Edgea ili u zadanom
+pregledniku. Pri uobičajenom otvaranju odabran je PLC-700 R5 s lokalnim pokusom E-01.
+Lokalni pokus radi bez interneta i bez instalacije Siemensovih programa.
+Isti lokalni pokus možeš otvoriti i dvoklikom na Panel.html.
+
+ZAJEDNIČKA SHEMA POKUSA
+Odaberi „Shema spajanja i ožičenje”. Napajanje, CPU, sabirnice, svi ulazi i sva trošila odabranog pokusa prikazani su na istoj ploči. Broj na PLC-u označava očitani bit. U popisu „Istakni” možeš naglasiti put pojedinog signala. Na manjem zaslonu shemu možeš povećati i ponovo uklopiti.
+„Spoji sam” počinje s odspojenim poljskim vodičima. Povezuj uređaje bilo kojim redom. Priključci iste sabirnice su električki zajednički. Broj spojenih vodiča i povijest promjena pripadaju cijelom pokusu. Gotov spoj možeš pogledati i vratiti se na svoju ploču. U načinu TIA Portal i PLCSIM ploča čita I/Q povezane instance. Vježba spajanja mijenja zaseban nastavni model.
+
+TIA PORTAL I PLCSIM · PROGRAMI I ADRESE
+U panelu odaberi „TIA Portal i PLCSIM”, zatim program ili postaju. U odjeljku pripreme preuzmi pojedinačni LAD ili paket PLC_TIA_PLCSIM_{version}.zip. Paket je priložen i ovom Windows izdanju. U digitalnim mapama nalaze se LAD, adrese i pokus. Mapa analog sadrži tri SCL izvora i tablicu adresa za E-11–E-13. Mapa PLC700_R5 sadrži izvorni FB_E06.scl. U pješačkom semaforu koristi blok iz tog paketa koji pješačko zeleno i crveno izlaže na %Q0.3 i %Q0.4.
+Standardni PLCSIM V21 koristi SIM tablicu. U lokalnoj Advanced instanci Windows panel zadaje ulaze pokusa i očitava izlaze. Kod radova na cesti most razmjenjuje signale dviju CPU. Kod jednog semafora i raskrižja panel očitava izlaze. U kući zona prisutnosti, osvijetljenost i termostat određuju četiri ulaza. Nalog grijanja i hlađenja iz izlazne slike mijenja temperaturu modela dok je dostupan virtualni sat CPU. U pokusu G B2 i Y1 sudjeluju u razvrstavanju. Mreže, memoriju i timere prenesenog programa prati online u TIA Portalu.
+Provjera na Siemensovoj instalaciji ostaje za Windows postaju sa STEP 7 i PLCSIM-om.
+
+SEMAFORI ZA VOZILA
+U lokalnom načinu odaberi „Semafori za vozila”. Odaberi jedan pokus:
+• Jedan semafor: 6 s zeleno, 2 s žuto, 6 s crveno.
+• Radovi na cesti: PLC A i PLC B imaju svaki svoj semafor. Wi-Fi prenosi
+  dozvolu A, potvrdu B, stanje crvenog i otkucaj. Nakon početnih 12 s
+  zajedničkog crvenog kreće A. Svaki prolaz traje 285 s zelenog, 3 s
+  žutog i 12 s za pražnjenje. Ispitaj prekid i povratak Wi-Fi veze.
+  Za TIA Portal uvezi Radovi_PLC_A i Radovi_PLC_B u dvije zasebne CPU.
+  Učitavanje, adrese i pokus opisani su u works/Pokus.txt u TIA ZIP-u.
+• Raskrižje: četiri prilaza S, J, I i Z. Suprotni prilazi imaju zeleno
+  zajedno i vozila idu ravno. Svaka skupina dobiva 15 s zelenog,
+  slijede 3 s žutog i 3 s zajedničkog crvenog. Cijeli ciklus traje 42 s.
+Vrijednosti vrijede za ove nastavne modele. Odaberi „60×” za ubrzani rad
+ili „Sljedeća faza” za zaustavljanje na promjeni. „Sve LAD mreže” i
+„Shema spajanja” očitavaju isti ciklus kao svjetla na sceni. Projekcija
+je dostupna u svim trima pokusima. Izvori programa nalaze se u Postaje.
+Pokus s pješačkim tipkalom otvori zasebno gumbom „Pješački semafor”.
+
+POKUS SA SENZORIMA
+Učenik mijenja okolinu, a model senzora pri očitanju određuje bit za PLC.
+U pametnoj kući senzor prisutnosti otkriva osobu do 5 m. Svjetlosni
+senzor na vanjskoj strani prozora daje 1 pri 50 lx ili manje. Doba dana
+određuje vanjsku osvijetljenost. Rasvjeta prostorije ne utječe na to mjerenje.
+Temperaturna sonda mjeri sobu. Termostat šalje PLC-u dva digitalna zahtjeva.
+Usporedi 19 °C, 22 °C i 27 °C uz zadanu temperaturu od 22 °C.
+Na ručnom panelu približi metalnu metu na 4 mm, zatim je bez pomicanja
+zamijeni plastikom. Očitaj B1. Pri razvrstavanju B2 reagira na prolazak
+obaju materijala. Semafor pamti pritisak pješačkog tipkala.
+Pragovi i ovojnice detekcije odabrani su za nastavne modele.
+
+SHEME SPAJANJA I SVE LAD MREŽE
+U lokalnom pokusu odaberi „Shema spajanja” ispod izbora postaje.
+U semaforu i pametnoj kući gumb je ispod vremena pokusa, također u
+projektorskom prikazu. Prati vezu od izvora preko kontakta do ulaza
+X10 ili od 1L preko relejnog izlaza X11 i trošila do povrata.
+Prikaz daje primjer upravljačkog kruga 24 V DC. Oznake priključaka
+prate Siemensov priručnik S7-1200 G2, CPU 1212C DC/DC/Relay, str. 250.
+Pritisnuti STOP otvara kontakt. Kada je prekinut povrat H1, nalog
+pogonu može ostati aktivan, a lampica je ugašena.
+
+„Sve LAD mreže” prikazuje cijeli učitani program u redoslijedu izvođenja.
+Zeleni tok i bitovi pripadaju istom ciklusu. Pauziraj i izvedi jedan korak
+ili odaberi kontakt odnosno blok za očitanje. „Uklopi sve” smješta mreže
+na jedan zaslon. Isključi ga za veće crteže s pomicanjem.
+„Prikaz za projektor” proširuje obje kartice. „Natrag na pokus” ili Esc
+vraća na postaju. Promjena kartice ne izvršava dodatni ciklus.
+
+PROBA U RAZREDU · 90 MINUTA
+0–10 min · Otvori Pješački semafor pa „Prikaz za projektor”. Provjeri vidi
+li se iz zadnje klupe vrijeme, naziv aktivne faze i obje vremenske trake.
+10–30 min · Učenik predvidi kada pješaci dobivaju zeleno. Pritisni tipkalo,
+pauziraj na promjeni i očitaj čekanje. Pri ponavljanju izmjeri trajanje zelenog.
+30–55 min · U Pametnoj kući ostavi zadanu vrijednost na 22 °C. U pauzi
+postavi sobu na 19 °C, očitaj zahtjev grijanja i nalog PLC-a pa nastavi pokus.
+Ponovi s 27 °C za hlađenje. Zapiši temperaturu na početku i nakon 5 s.
+Za rasvjetu postavi doba dana na 22:00 i pomakni osobu s 8 m na 2 m.
+Prati očitanja senzora i izlaz rasvjete. Ponovi u 12:00 na istom položaju.
+55–75 min · Na Transportnoj traci učitaj E. Pokreni motor i dodaj redom
+metal, plastiku, metal i metal. Nakon svakog predmeta usporedi CV i broj
+isporuka. U „Ista serija u programima E i F” odaberi posljednji ishod.
+Objasni zašto u oba programa piše CV = 3, a broj isporuka je različit.
+75–90 min · Usporedi početni i primijenjeni program u jednoj postaji,
+upiši zaključak i spremi Word izvještaj. Zabilježi gdje je učenik trebao
+pomoć i koja se vrijednost najteže čitala s projekcije.
+
+Gumb „Povratak iz projekcije” ili Esc vraća običan prikaz istog pokusa.
+Klik na uređaj ili prijelaz s pripadajućom LAD mrežom otvara tu mrežu.
+
+RADNI PRIKAZ I MJERENJA
+Na ručnom panelu pokreni motor, otpusti START pa odspoji povratni vod H1.
+Usporedi nalog %Q0.0, vrtnju motora i stanje lampice. Na telefonu dodirni
+sažetak uz tipke da otvoriš mrežu pogona. U G možeš uključiti pauzu kad
+metal napusti B1 i očitati memoriju prije dolaska na drugi senzor.
+
+Na semaforu dvije vremenske trake prikazuju očitane faze od posljednjeg
+pritiska tipkala. Odaberi prijelaz i pogledaj mrežu i vrijeme zabilježeno
+u tom ciklusu. U kući usporedi sobnu i zadanu temperaturu s pragovima i
+radom uređaja. Zapis ručnih promjena razlikuje dva pokusa pri 21,5 °C.
+
+U obje postaje odaberi „Vođeni pokus”. Predvidi ishod, izvrši korak te
+zapiši obrazloženje na temelju mreže ili očitanja. Zadnji zadatak mijenja
+LAD program u zasebnoj kopiji. Na kraju možeš spremiti izmijenjeni program.
+„Slobodni pokus” vraća te u tvoj prethodni program i stanje postaje.
+
+DIJAGNOSTIČKI POKUSI
+Otvori postaju „Pješački semafor” ili „Pametna kuća” i odaberi „Pronađi
+uzrok pogreške”. U kući odaberi rasvjetu, grijanje ili hlađenje. Postaja u pozadini
+miruje dok radiš na zasebnom primjeru s kvarom.
+1. Pročitaj očekivano ponašanje pa pokreni mjerenje. U tablici pronađi
+   dva tražena očitanja. Odaberi trenutak i LAD mrežu da pregledaš
+   stanje kontakata i izlaza. Na semaforu mjeri od pritiska tipkala.
+2. Upiši očitanja i pretpostavku. Odaberi zahvat pa ponovi mjerenje.
+   Provjeri je li popravljen cijeli ciklus, sve kombinacije rasvjete ili
+   odziv grijanja. Svaki novi zahvat ispituje istu početnu pogrešku.
+3. Potkrijepi zaključak izmjerenim vrijednostima. Spremi dijagnostički
+   izvještaj za Word prije zatvaranja simulatora. Izvještaj sadrži i
+   prethodne pokušaje, uključujući one u kojima je odstupanje ostalo.
+
+Hlađenje. Soba počinje na 27 °C, termostat je zadan na 22 °C, a vani je
+20 °C. Prati zahtjev %I0.3, nalog %Q0.2 i temperaturu. I uz isključenu
+klimu soba se postupno hladi zbog razmjene topline s okolinom. Nakon pet
+sekundi slijede dva zasebna pokusa pri 22 °C i 20 °C. Usporedi rad klime
+u sva tri uvjeta. Nakon svakog zahvata možeš pod rezultatom otvoriti LAD
+mrežu i provjeriti bitove i prolaz signala u izmijenjenom programu.
+
+SAMOSTALNA DIJAGNOSTIKA HLAĐENJA
+U pametnoj kući otvori „Pronađi uzrok pogreške” pa odaberi „Samostalna
+dijagnostika hlađenja”. U svakom od dva slučaja zabilježi zahtjev
+termostata i početni izlaz PLC-a. Usporedi ih s padom temperature,
+odaberi mjesto kvara i obrazloži zaključak prije nego što ispitaš zahvat.
+Svaki slučaj donosi jedan bod za točnu početnu dijagnozu i jedan za
+popravak uspješan u prvom pokušaju. Po potrebi ponovi popravak. Nakon
+uspješnog popravka otvori drugi slučaj. Na kraju preuzmi zajednički
+Wordov izvještaj s očitanjima, pokušajima, zaključcima i bodovima.
+Prije završetka oba slučaja možeš spremiti i dosadašnji rad.
+
+USPOREDBA LAD PROGRAMA I IZVJEŠTAJ ZA PREDAJU
+U slobodnom pokusu otvori „Usporedi programe i spremi izvještaj”. Nakon
+vođenog pokusa isti se prikaz otvara gumbom uz rezultat predviđanja.
+1. Izvedi usporedbu s početnim programom. Očitanja se trebaju podudarati.
+2. U slobodnom pokusu pod „Program i LAD mreže postaje” otvori „Promijeni
+   LAD program”. Na semaforu u mreži KrajPrijelaza promijeni PT s T#9s
+   na T#8s. U kući možeš u mreži rasvjete promijeniti Contact( #Mrak )
+   u I_Contact( #Mrak ). Klikni „Primijeni i ponovi pokus”.
+3. Vrati se u usporedbu pa klikni „Izvedi usporedbu”. Na semaforu odaberi
+   „Prikaži prvu razliku” i očitaj oba signala u istom trenutku. U kući
+   usporedi označene retke rasvjete i zatim očitanja grijanja i hlađenja.
+4. Upiši zaključak i klikni „Spremi izvještaj za Word (.docx)”. U vođenom
+   pokusu nakon posljednjeg zadatka u izvještaj se uključuju sva
+   predviđanja, očitanja i tvoja obrazloženja. Rad spremi prije zatvaranja
+   aplikacije. Izvještaj i LAD program možeš spremiti zasebno.
+
+PJEŠAČKI SEMAFOR I PAMETNA KUĆA
+U lokalnom načinu odaberi postaju u retku „Pokus”. Svaka ima vlastiti
+program, memoriju i simulacijski sat. Prethodna postaja miruje dok je
+druga otvorena. „Pauziraj” i „Korak +0,1 s” služe za točno očitanje.
+
+Pješački semafor. Vozila počinju sa zelenim, pješaci s crvenim.
+Pritisni pješačko tipkalo. Od zapamćenog zahtjeva pri 2 s vozilima
+se pali žuto, pri 4 s crveno, pri 5 s pješacima zeleno. Pri 9 s pješaci
+dobivaju crveno. Pri 10 s vozila imaju crveno i žuto, a pri 11 s zeleno.
+Otvori „Redoslijed promjena” i usporedi vrijeme promjene svjetala.
+To su skraćena vremena ovog nastavnog modela.
+
+Pametna kuća. Promijeni položaj osobe i doba dana pa provjeri rasvjetu. U početnom
+LAD programu oba uvjeta moraju biti ispunjena. Postavi zadanu temperaturu
+na 22 °C. Ručno postavi sobu na 19 °C, zatim zasebno na 25 °C i prati
+grijanje i hlađenje. Termostat šalje dva binarna zahtjeva. Grijanje
+počinje pri 21 °C ili niže i prestaje na 22 °C, a hlađenje se uključuje
+pri 23 °C ili više i prestaje na 22 °C. Kuća mijenja temperaturu prema
+uključenim uređajima i pojednostavljenoj izmjeni topline s okolinom.
+
+„Program i LAD mreže postaje” daje shemu odabrane mreže, bitove kontakata
+i vrijeme tajmera. Pod „Promijeni LAD program” možeš otvoriti izvor,
+urediti ga, primijeniti i spremiti. Za pokus promijeni uvjet Mrak
+u mreži rasvjete i ponovi istu situaciju. U semaforu usporedi vremenske
+pragove TON od početka zahtjeva. Spremi vlastiti program prije zatvaranja
+aplikacije. Početni izvori nalaze se u mapi Postaje.
+
+VOĐENI POKUS
+U lokalnom načinu odaberi „Vođeni pokus”. Za svaki korak pročitaj
+što se mijenja na ulazima i predvidi hoće li H2 svijetliti. Tek tada
+klikni „Izvedi korak”. Pokus koristi ugrađene LAD programe. Rad na
+glavnoj postaji za to je vrijeme pauziran. Zatvaranjem se vraćaš na
+postaju, a ponovnim otvaranjem možeš nastaviti vođeni pokus.
+
+U usporedbi B i A izvedi šest koraka. Pri pritisnutom START-u i slobodnom
+B1 u oba programa radi motor. B pali H2, A ostavlja H2 ugašenom. Otvori
+„Mreža 2 · H2” uz svaki program. Klikni kontakt da očitaš bit i tok.
+Nakon posljednjeg koraka vidiš broj točnih predviđanja učenika i zasebno
+broj koraka u kojima program odgovara predlošku A (B 3/6, A 6/6).
+
+U pokusu Alarm prati %M0.0 tijekom četiri koraka. Nakon SET-a memorija
+čuva alarm i kad metal napusti B1. Pritisni STOP za reset. U zadnjem
+koraku metal i pritisnuto tipkalo STOP očitavaju se u istom ciklusu.
+Otvori redom mreže 2, 3 i 4. SET zapisuje 1, RESET zatim upisuje 0,
+a završna mreža gasi H2. „Od početka” ponavlja trenutačno odabrani pokus.
+
+BROJAČI I VREMENSKE FUNKCIJE
+E i F: odaberi Transportnu traku i pokreni motor. Dodaj redom metal,
+plastiku, metal i metal. Svaki novi predmet dodaj kad prethodni stigne
+do izlaza. Prati CV (broj prebrojenih bridova) i PV (zadani prag).
+U E i F CU prati B1. Pri dolasku metala CU prijeđe s 0 na 1, a CV
+poraste jednom. Plastika prolazi i povećava samo broj na izlazu.
+U F treći metal stane pod B1. Dok miruje, CV ostaje 3. Pritisni STOP
+za reset pa START za nastavak. Isti metal ne broji se dvaput.
+Otvori „Ista serija u programima E i F” i usporedi treći metal
+pod B1 i ishod prolaska. Ta usporedba izvodi dva ugrađena primjera na
+zasebnim trakama. Brojač iznad nje prati trenutačno učitani program.
+
+D, H i I: klikni „Prati tajmer i H2” za živi prikaz. IN je ulaz tajmera,
+Q njegov izlaz, ET proteklo, a PT zadano vrijeme. Na ručnom panelu
+približi ili udalji metal na B1. Pokreni „Provjeri H” ili „Provjeri I”
+za odabrani program pa otvori vremenski dijagram te provjere.
+U H je H2 uključena pri ET = 999 ms, a ugašena pri 1000 ms.
+U I usporedi 499 i 500 ms od početka impulsa. Strelice pomiču kursor
+na susjedni uzorak. Lampica i traka ET u dijagramu prate odabrani ciklus.
+U D promijeni PT u mreži tajmera i ponovi pokus. Uoči nakon koliko se
+vremena H2 uključi kada je B1 neprekidno aktivan.
+
+PRAĆENJE RAZVRSTAVANJA U PROGRAMU G
+Odaberi G, pritisni i otpusti START pa dodaj plastiku. Otvori
+„Trag prolaska predmeta”. B1 ostaje 0, B2 registrira predmet, a pri
+90 cm skretnica ga usmjerava u ravni spremnik. Broj se povećava tek
+na 100 cm. Sljedeći predmet postavi nakon isporuke.
+Dodaj metal. Zaustavi ga tipkalom STOP nakon odlaska s B1, a prije B2.
+Usporedi B1 = 0 i %M0.0 = 1. Predvidi položaj Y1 kad metal stigne do B2.
+Pritisni START. Kad prođe skretnicu, istaknuta putanja ostaje usmjerena
+prema odabranom spremniku i nakon uvlačenja Y1. Na kraju treba biti
+jedan predmet u bočnom i jedan u ravnom spremniku. Trag ostaje dostupan
+do postavljanja sljedećeg predmeta ili učitavanja programa.
+Za pokus s pogreškom u trećoj mreži pretvori kontakt %M0.0 u negirani
+kontakt. Vrati traku na početak, pokreni motor i dodaj plastiku.
+U tragu provjeri B2 = 1, memoriju = 0 i Y1 = 1. Plastika završava u
+bočnom spremniku. Usporedi taj zapis s očekivanim razvrstavanjem.
+
+TRANSPORTNA TRAKA I PODRUČJE B1
+Odaberi „Transportna traka” u načinu Lokalni LAD. Postavi metal i pokreni
+traku programom A. Prati predmet M i oznaku B1 na 60 cm. Metal je dug
+8 cm pa aktivira B1 dok je središte predmeta između 56 i 64 cm.
+H2 svijetli tijekom detekcije, a motor nastavlja raditi do i nakon izlaza.
+Kad traka ostane prazna, odaberi C. Dodaj metal i pritisni START.
+Oznaka ispod trake pokazuje gdje predmet stane. Klikni „Otvori mrežu
+pogona” i pronađi negirani kontakt Metal. Ukloni metal. H2 se ugasi,
+a motor čeka novi START. S plastikom P isprobaj isti postupak.
+Za ponovljivu usporedbu otvori „Usporedi prolazak u programima A i C”.
+Odaberi materijal. Pokreni oba primjera, pomakni vremenski klizač ili
+odaberi trenutak dolaska pod B1. Pojedini uzorak obuhvaća jedan ciklus
+od 50 ms. Na kraju usporedi položaje, motor i H2 u oba programa.
+Usporedba ima svoje dvije trake i ne upravlja predmetom na glavnoj postaji.
+
+POKUS S MOTOROM I LAMPICOM
+U načinu Lokalni LAD odaberi program A i Ručni panel. U odjeljku
+„Pogon M1 i lampica H1” prati motor i mrežu koja upisuje %Q0.0.
+Pritisni START i otpusti ga. M1 se i dalje vrti, a povratni kontakt
+održava zavojnicu uključenom. Odspoji „Povratni vod H1 spojen”.
+Sada je %Q0.0 = 1, M1 radi, a H1 je ugašena. Spoji povratni vod
+i pritisni STOP. Ulaz StopOK prelazi na 0 i M1 staje.
+Tipke A i S upravljaju tipkalima. Za miran prikaz ukloni oznaku
+„Animacija vrtnje”. Klik na kontakt na shemi otvara ga u LAD monitoru.
+Kod vlastitih programa prikazuje se posljednja mreža koja upisuje %Q0.0.
+
+PROVJERA RAČUNALA PRIJE NASTAVE
+
+1. Na školskom računalu raspakiraj cijeli ZIP u jednu mapu. Dvaput klikni
+   Provjeri_Windows.cmd. Otvara se poseban prozor provjere, koji može raditi
+   dok je učenički rad otvoren. Za ovaj postupak dovoljna je lokalna
+   aplikacija. Internetska veza i TIA Portal nisu potrebni.
+2. Skripta pokreće PLCpanel.exe s primjerom Lokalno_G/FB_Panel.s7dcl.
+   U izvještaju provjeri verziju {version}, naziv sustava i 64-bitni proces.
+   Pod otvaranjem datoteke treba pisati FB_Panel.s7dcl i 6 učitanih
+   LAD mreža. Provjerava se i odgovara li Panel.html kopiji u EXE-u.
+3. Provjera čita deset LAD programa iz mape pokrenutog paketa.
+   Svaki blok dobiva svoju memoriju i simulacijski sat. F i G dobivaju
+   praznu probnu traku. Očekivani uspješni koraci iznose A 12, B 12,
+   C 14, D 16, E 21, F 21, Alarm 12, G 20, H 18 i I 20. Ukupno je 166 koraka.
+   Provjera zatim učitava tri JSON datoteke iz mape Provjere i izvodi
+   njihove korake na pripadnim LAD programima. Očekuje se 3/3 predloška
+   i 19/19 koraka. Zatim čita programe iz mape Postaje i provjerava
+   17 koraka semafora i 32 koraka kuće. Nova tri prometna pokusa dodaju 33 koraka. Očekuje se 5/5 postaja i 82/82 koraka.
+4. Odaberi „Spremi zapis (.txt)”. U zapisu su vrijeme, način pokretanja,
+   verzija, izvor svakog primjera i broj uspješnih koraka. Ako se program
+   ponaša pogrešno, redak navodi prvi neuspješan korak i detalje mjerenja.
+   Ako datoteka nedostaje, ispitivanje ostalih programa nastavlja se.
+   Nakon ispravka klikni „Ponovi provjeru” za novo čitanje s diska.
+5. U uobičajenom prozoru možeš otvoriti „Provjera računala prije nastave”
+   i odabrati „Pokreni provjeru”. Otvoreni blok i njegove izmjene ostaju
+   dostupni. U samostalnom Panel.html provjera izvodi primjere ugrađene
+   u taj HTML, a taj je izvor naveden i u zapisu.
+
+VLASTITA PROVJERA LAD PROGRAMA
+
+Provjera je ponovljiv slijed pritisaka tipkala i očitanja senzora.
+Za svaki korak zadaješ što ulazi rade, koliko to traje i koji bi izlazi
+trebali biti uključeni na kraju. Isti slijed možeš dati cijelom razredu.
+
+1. U načinu „Lokalni LAD” odaberi program I i klikni „Vlastita provjera”.
+   U izborniku „Predložak” odaberi „I · svjetlosni impuls” i klikni
+   „Učitaj predložak”. Iznad uređivača piše koji se LAD program ispituje.
+   Ako želiš ispitati rad učenika, učitaj njegov .s7dcl gumbom „Otvori
+   LAD datoteku”. Učitana provjera ostaje spremna za taj program.
+2. Klikni „Pokreni vlastitu provjeru”. Svih sedam koraka treba odgovarati.
+   U drugom koraku približavanje metala B1 pokreće impuls. Treći korak
+   drži metal na senzoru 50 ms, a četvrti ga udaljava i traje 449 ms.
+   Od početka impulsa prošlo je 499 ms i H2 još svijetli. Peti korak
+   traje još 1 ms. Na ukupno 500 ms H2 se gasi.
+3. U popisu odaberi četvrti korak pa za „H2 · lampica” postavi
+   „0 · isključen”. Ponovi provjeru. Dobit ćeš 6/7 podudarnih koraka.
+   „Otvori prvi korak s odstupanjem” vraća te na četvrti korak.
+   Za %Q0.1 očekuješ 0, a simulator očitava 1. Vrati očekivanje na 1
+   i ponovno pokreni isti pokus.
+4. Za svoj zadatak učitaj „Prazna provjera” i upiši naziv. Svaki redak
+   zadaje stanje svih četiriju ulaza. Označen START znači pritisnuto
+   tipkalo. Označen STOP daje 0 na %I0.1, a otpušten STOP daje 1.
+   B1 prepoznaje metal, a na B2 možeš zadati prisutnost bilo kojeg
+   predmeta. Odaberi očekivanje za H1 (motor), H2 (lampica) i Y1
+   (izbacivač). Opcija „Zanemari” preskače pojedini izlaz. Ako sva tri
+   preskočiš, korak priprema ulaze i memoriju. Za ocjenu odziva barem
+   jedan korak treba imati očekivanje. Strelice pomiču odabrani korak,
+   a „Dodaj korak” prenosi njegova stanja u novi korak iza njega.
+5. Kad korak počne, program odmah očita nove ulaze. Trajanje od 0 ms
+   izvodi jedan ciklus bez pomaka sata. Kod dužih koraka slijede ciklusi
+   po 50 ms, uz završno očitanje u točno zadanoj milisekundi. U tablici
+   je ukupno vrijeme od početka provjere. Za usporedbu na dvije granice
+   odaberi dva koraka, kao kod 499 i 500 ms u pokusu I.
+6. „Spremi provjeru (.json)” sprema slijed i očekivane izlaze. Otvori
+   datoteku u drugom prozoru gumbom „Otvori provjeru (.json)”. Nakon
+   izvođenja odaberi „Spremi rezultate (.csv)” za tablicu s nazivom
+   provjere i programa, stanjima ulaza, očekivanim i očitanim izlazima
+   te ishodom svakoga koraka. Za usporedbu radova više učenika otvori
+   sljedeći LAD blok i ponovno pokreni isti slijed.
+
+U paketu su tri datoteke koje možeš izravno otvoriti ili mijenjati.
+  Provjere/A_Samodrzanje.plctest.json — START, zadržavanje pogona i STOP
+  Provjere/I_Impuls.plctest.json — lampica H2 na 499 i 500 ms
+  Provjere/G_Izlazni_senzor.plctest.json — pamćenje B1 i izbacivač na B2
+
+Svako izvođenje počinje s ugašenim izlazima, praznom memorijom i vremenom
+0 ms. Ručni panel, položaj predmeta na traci i otvoreni uređivač nastavljaju
+svoj rad neovisno o provjeri. U vlastitoj provjeri zadaješ oba senzora.
+Za simulirano putovanje predmeta i brojanje u spremnicima pokreni
+„Provjeri G · spremnici”.
+
+OD ODSTUPANJA DO LAD MREŽE
+
+1. Odaberi lokalni LAD program B i učitaj predložak A u vlastitoj provjeri.
+   Pokreni provjeru. Program B odgovara u tri od šest koraka.
+2. Uz drugi korak klikni „Prikaži u LAD monitoru”. U pokusu je pritisnut
+   START. U tom ciklusu očekuje se H2 = 0, a očitano je H2 = 1.
+   U mreži 2 odaberi kontakt StartTip i pročitaj njegov bit te stanje toka.
+3. Klikni „Otvori mrežu u uređivaču”. U redovitom LAD monitoru odaberi
+   kontakt StartTip, promijeni signal u Metal i primijeni izmjenu.
+   Vrati se na vlastitu provjeru i ponovi je. Očekuje se šest od šest.
+4. Izbornikom izlaza pregledaj svako odstupanje u istom koraku. Ako isti
+   izlaz ima više zavojnica, vidiš sve mreže koje ga mogu upisati i koja
+   je zadnja pisala u tom ciklusu. Ako upisa nije bilo, prikaz navodi razlog.
+   Za tajmere čitaš IN, ET, PT i Q. Za CTU čitaš CU, R, CV, PV i Q.
+5. U skupnoj provjeri odaberi naziv rada i otvori isti prikaz uz željeni
+   korak. Pregled izvodi završni ciklus na spremljenoj kopiji stanja tog
+   rada. Za uređivanje učeničkog programa otvori njegovu LAD datoteku u
+   lokalnom panelu. Escape ili „Zatvori” vraćaju te u tablicu rezultata.
+
+USPOREDBA DVIJU VERZIJA PROGRAMA
+
+1. U vlastitoj provjeri pokreni program B s predloškom A. Kada dobiješ
+   3/6, otvori „Usporedi dvije verzije programa” i klikni „Zapamti
+   polazni rezultat”. Taj rezultat vrijedi dok je prozor panela otvoren.
+2. U drugoj mreži zamijeni kontakt StartTip signalom Metal. Za brzu
+   demonstraciju možeš odabrati i program A. Ponovi istu provjeru.
+3. Rezultat je 6/6. H2 se razlikuje u koracima 2, 4 i 5. U drugom
+   koraku START pokreće motor, a nakon ispravka lampica H2 ostaje ugašena.
+   Uz ranije odstupanje možeš otvoriti njegov LAD monitor i vidjeti
+   stanje prije ispravka. Kod novog odstupanja dostupan je i novi monitor.
+4. Isključi filtar za pregled svih koraka. Stupci Prije i Poslije
+   prikazuju očitanja H1, H2 i Y1 na kraju svakog koraka. Pripremni
+   koraci i izlazi izostavljeni iz ocjene također se uspoređuju.
+5. Usporedba traži jednake ulaze, trajanja i očekivanja. Ako se razlikuju,
+   učitaj slijed polazne provjere ponuđenim gumbom i ponovno pokreni
+   trenutačni program. Opisi koraka i naziv provjere mogu se razlikovati.
+6. „Spremi usporedbu (.csv)” izvozi oba rezultata po svim koracima,
+   uključujući očekivanja i očitanja svakog izlaza.
+
+SPREMANJE POLAZNOG POKUSA ZA DRUGO RAČUNALO
+
+1. U pojedinačnoj provjeri pokreni program B s predloškom A. Pod
+   „Usporedi dvije verzije programa” klikni „Zapamti polazni rezultat”
+   pa „Spremi polazni pokus”. Datoteka .plcbase.json nosi izvorni LAD,
+   naziv programa te sve ulaze, trajanja i očekivane izlaze.
+2. Na drugom računalu u istom odjeljku odaberi „Otvori polazni pokus”.
+   Simulator izvodi spremljeni LAD od početnog stanja i iznova dobiva
+   rezultat i cikluse za pregled odstupanja. Za gotov primjer odaberi
+   Provjere/Polazni_B.plcbase.json. Očekuje se 3/6.
+3. Otvori svoj izmijenjeni LAD program ili odaberi primjer A. Ako se
+   slijed razlikuje, klikni „Učitaj slijed polazne provjere”. Pokreni
+   vlastitu provjeru. Na primjeru A dobivaš 6/6 i tri ispravljena koraka.
+4. Ako tek trebaš izraditi izmjenu, odaberi „Preuzmi polazni LAD” i
+   otvori preuzetu .s7dcl datoteku gumbom „Otvori LAD datoteku”.
+   Datoteka polaznog pokusa ostaje dostupna za ponovnu usporedbu.
+5. CSV sprema tablicu za predaju. Za ponavljanje simulacije i pristup
+   ranijim odstupanjima spremi i .plcbase.json. Učitavanje dugačkog
+   pokusa možeš prekinuti. Prethodni polazni rezultat ostaje dostupan
+   dok se novi uspješno ne izvede.
+
+SKUPNA PROVJERA UČENIČKIH RADOVA
+
+Kad želiš usporediti rješenja istog zadatka, pripremi jednu provjeru.
+Simulator zatim izvodi svaki učenički LAD program sa zasebnom memorijom,
+izlazima i satom. Otvoreni pokus na glavnom panelu može ostati pauziran.
+
+1. Otvori „Vlastita provjera”, odaberi predložak „A · samodržanje motora”
+   i klikni „Učitaj predložak”. Možeš upotrijebiti i vlastiti spremljeni
+   slijed preko „Otvori provjeru (.json)”. U barem jednom koraku
+   zadaj očekivani izlaz. Koraci sa svim izlazima na „Zanemari” služe
+   za pripremu i izostavljaju se iz zbroja.
+2. Proširi „Skupna provjera učeničkih radova” ispod gumba za pojedinačnu
+   provjeru. Klikni „Učitaj primjere A i B” pa „Pokreni skupnu provjeru”.
+   Oba programa prolaze isti slijed. A odgovara u 6/6 koraka, a B u 3/6.
+   Klikni Primjer_B.s7dcl pa „Prikaži prvo odstupanje”. U drugom koraku
+   START pokreće motor. Kod B istodobno se pali i H2 na %Q0.1, dok A
+   predviđa da H2 ostane ugašena. U stupcima „Očekivani Q” i „Očitani Q”
+   možeš usporediti sve izlaze. Crtica označava izostavljen izlaz.
+3. Za svoj razred odaberi „Odaberi LAD datoteke”. U izborniku Windowsa
+   drži Ctrl za višestruki odabir. Ako su radovi složeni u podmape,
+   klikni „Odaberi mapu razreda” i odaberi njihovu zajedničku mapu.
+   Primjer rasporeda je Radovi/Ana/FB_Panel.s7dcl i
+   Radovi/Ivan/FB_Panel.s7dcl. U tablici piše Ana/FB_Panel.s7dcl,
+   odnosno Ivan/FB_Panel.s7dcl. Obrađuju se .s7dcl datoteke u toj mapi
+   i njezinim podmapama. Ostale vrste datoteka se preskaču. Ako preglednik
+   nudi samo pojedinačne datoteke, možeš ih odabrati više u istom dijalogu.
+4. Odaberi program u tablici za prikaz svih koraka. Za rad s pogreškom
+   pri čitanju ili prevođenju prikazuje se razlog i polje rezultata ostaje
+   prazno u izvozu. Obrada se nastavlja na sljedećem programu.
+5. Oznaka „Treba povezati signale” znači da program ima vlastite nazive
+   bez potpune veze s adresama panela. Klikni naziv rada. U pet izbornika
+   odaberi koji od tri BOOL ulaza i dva BOOL izlaza pripada kojoj adresi.
+   Klikni „Primijeni veze i provjeri rad”. Ažurira se nalaz toga rada.
+   Za ponovnu uporabu izvan ovog odabira klikni „Spremi LAD s vezama”.
+   Sprema se nova .s7dcl datoteka s komentarima @PLC_PANEL_IO.
+6. „Spremi sažetak skupine (.csv)” daje jedan red po radu. Na jednom
+   mjestu dobivaš naziv provjere, relativan naziv rada, naziv bloka,
+   ishod i broj uspješnih koraka. Kod odstupanja zapis sadrži broj i opis
+   prvog takvog koraka, vrijeme te očekivanu i očitanu vrijednost.
+   „Spremi korake rada (.csv)” izvozi detaljna očitanja za odabrani rad.
+   Korak je uspješan kada svaki izlaz sa zadanim očekivanjem ima traženo
+   stanje.
+7. „Zaustavi provjeru” čuva nalaze već obrađenih radova. Možeš izvesti
+   taj sažetak ili odabrati „Nastavi skupnu provjeru”. Ostali radovi imaju
+   oznaku „Na čekanju”. Prekinuti rad kreće ponovno od početnog stanja.
+   Poslije promjene slijeda pokreni cijelu skupinu za novu usporedbu.
+   Novi odabir datoteka ili „Ukloni odabrane radove” prazni prethodni
+   popis i njegove rezultate. Za kasniju uporabu prije toga spremi CSV.
+
+Ručna provjera povlačenja datoteke u Windows Exploreru
+
+Pokreni PLCpanel.exe iz ove verzije, ostavi prvi prozor otvoren i u
+Exploreru povuci svoju datoteku .s7dcl na PLCpanel.exe. U novom prozoru
+provjeri njezin naziv i LAD mreže. Zatim otvori „Provjera računala prije
+nastave” i pokreni provjeru. U nalazu traži naziv svoje datoteke i
+„Novi prozor u već pokrenutom EXE-u”. Vrati se u prvi prozor i provjeri
+svoj prethodni rad. Skripta iz prvog koraka automatski provjerava predaju
+datoteke kao argumenta EXE-u. Sam potez povlačenja provodiš u Exploreru.
+
+VLASTITI NAZIVI I OTVARANJE UČENIČKOG PROGRAMA
+
+1. U načinu „Lokalni LAD” odaberi program A i otvori „Nazivi i adrese
+   signala”. Adresa %I0.0 pripada tipkalu START, a %Q0.0 motoru M1 i
+   lampici H1. Upiši PokreniTraku za %I0.0 i PogonTrake za %Q0.0.
+2. Klikni „Primijeni nazive”. U LAD monitoru otvori prvu mrežu. Pronađi
+   novi naziv kontakta, povratne grane i zavojnice. Na ručnom panelu
+   klikni „Provjeri A”. Očekuje se svih 12 uspješnih koraka.
+3. Klikni „Spremi LAD datoteku”. U datoteci .s7dcl nalaze se stvarni
+   nazivi signala i komentari @PLC_PANEL_IO koji čuvaju pripadne adrese.
+   Nazivi mogu sadržavati hrvatska slova, znamenke i podvlaku. Prvi znak
+   mora biti slovo ili podvlaka. Svakom priključku dodijeli različit naziv.
+4. U Exploreru povuci spremljenu datoteku na raspakirani PLCpanel.exe.
+   Program se otvara u novom prozoru. Ako već uređuješ drugi blok, možeš
+   nastaviti raditi u njegovu prozoru. Datoteku možeš otvoriti i naredbom
+   PLCpanel.exe "C:\Moji pokusi\FB_Panel.s7dcl" ili preko „Otvori LAD
+   datoteku” u već otvorenom panelu. Običan dvoklik na PLCpanel.exe
+   i dalje pokreće početni primjer. Za samostalni Panel.html koristi gumb
+   „Otvori LAD datoteku”.
+5. Kada učitavaš blok s tri BOOL ulaza i dva BOOL izlaza koji ima vlastite
+   nazive bez pohranjenih veza, odaberi signale u ponuđenim izbornicima.
+   Klikni „Poveži i otvori blok” pa spremi datoteku s vezama. Poništavanje
+   ili neuspjelo učitavanje čuva prethodno otvoreni program.
+
+LOKALNI POKUSI S MEMORIJOM I RAZVRSTAVANJEM
+
+ALARM KOJI PAMTI PROLAZAK METALA
+
+1. U izborniku „LAD program” odaberi „Alarm”. Otvara se ručni panel.
+   Jednim klikom na B1 približi metal i drugim ga udalji. Lampica H2
+   ostaje uključena. Pritisni STOP pri slobodnom B1. H2 se sada gasi.
+2. U LAD monitoru odaberi mrežu „2 · %M0.0 (SET)”. Memorijski bit pamti
+   0 ili 1 između ciklusa. Aktivna zavojnica SET postavlja ga na 1.
+   U mreži 3 aktivna zavojnica RESET vraća isti bit na 0. Mreža 4
+   prenosi njegovu vrijednost na H2. Kada su B1 i STOP aktivni u istom
+   ciklusu, mreža 3 posljednja upisuje bit pa H2 ostaje ugašena.
+3. Klikni „Provjeri alarm”. U 12 koraka provjeravaš pobudu, pamćenje,
+   reset i redoslijed upisa. Izvor se nalazi u Lokalno_Alarm/FB_Panel.s7dcl.
+4. Za vlastiti primjer u uređivaču mreže odaberi zavojnicu i cilj.
+   Obična zavojnica prepisuje vrijednost mreže u svakom ciklusu.
+   SET i RESET mijenjaju cilj kada je njihov uvjet 1. Dostupni su izlazi
+   i memorijski bitovi %M0.0 do %M0.7. Memoriju vidiš pod LAD shemom.
+   Ponovno učitavanje bloka pokreće novi pokus od početnih vrijednosti.
+
+G — RAZVRSTAVANJE PREDMETA U DVA SPREMNIKA
+
+1. Odaberi program G. Otvara se postaja „Razvrstavanje”. Pritisni
+   i otpusti START. Dodaj plastični predmet. Induktivni senzor B1
+   reagira na metal. Senzor B2 (%I0.3) reagira na svaki predmet.
+   Y1 na skretnici ostaje uvučen i plastika ide u ravni spremnik.
+2. Dodaj metal. Dok je pod B1, program pamti njegov prolazak u %M0.0,
+   a H2 svijetli. Pritisni STOP kad je metal između senzora. Pritiskom
+   na START nastavljaš isti prolazak. Dok je metal na B2, izlaz
+   %Q0.2 aktivira izbacivač Y1. Na 90 cm model bilježi položaj
+   skretnice. Metal stiže u bočni spremnik. Broj predmeta u spremniku
+   povećava se tek po završetku prolaska, na 100 cm.
+3. U programu G %M0.1 čuva prethodno očitanje B2. Kad B2 prijeđe s 1
+   na 0, mreža 4 briše %M0.0. Sljedeći predmet ponovno se prepoznaje.
+   Dodaj još jedan metal pa još jednu plastiku. Na kraju su u svakom
+   spremniku po dva predmeta. Odjednom se na traku stavlja jedan predmet.
+4. Klikni „Provjeri G · spremnici”. Na zasebnoj se traci izvršava tvoj
+   trenutačni blok. U 20 koraka ispitaj pokretanje, zaustavljanje
+   između senzora, izlaze i stvarno odredište svih četiriju predmeta.
+   Četiri ulaza su START, StopOK, B1 i B2. Dva promatrana izlaza su
+   H1 (motor) i Y1 (izbacivač). Stanje za pojedini korak i sve isporuke
+   možeš spremiti gumbom „Spremi zapis provjera (.txt)”.
+5. Za pokus s pogreškom u trećoj mreži pretvori kontakt %M0.0 u negirani
+   kontakt i ponovi provjeru G. Usporedi očekivani i očitani Y1 kad dođe
+   prva plastika. Klikni „Poništi izmjenu” za povrat na ispravan blok.
+   „Vrati traku na početak” priprema praznu postaju s ugašenim motorom.
+   Gotov izvor je Lokalno_G/FB_Panel.s7dcl.
+
+PROVJERA WINDOWS POSTAJE
+
+1. Raspakiraj ZIP i pokreni PLCpanel.exe na računalu sa S7-PLCSIM Advanced.
+   Klikni „TIA Portal i PLCSIM” i „Provjeri postaju”. Za prvo očitanje
+   dovoljno je otvoriti postaju. Gumb „Poveži” kasnije uključuje ručno
+   upravljanje ulazima virtualne CPU.
+2. U „Posljednje očitanje postaje” pogledaj putanju Siemensove datoteke,
+   verziju učitanog sklopa i broj instanci koje je vratio lokalni Runtime
+   Manager. Ako nema datoteke, provjeri instalaciju V8.0 x64. Ako je popis
+   prazan, otvori Instances u S7-PLCSIM-u, uključi lokalnu Advanced
+   instancu i ponovi očitanje.
+3. Iz izbornika „Pronađene instance” odaberi svoj naziv. Odabir odmah
+   ponovno očitava postaju. Usporedi kataloški broj s uređajem iz ovog
+   pokusa, 6ES7212-1HG50-0XB0. Ako se brojevi razlikuju, provjeri koju
+   si instancu odabrao i koju CPU sadrži tvoj projekt.
+4. Redak „Radno stanje CPU” prikazuje stanje u trenutku očitanja. Za ispitivanje
+   programa uključi RUN i ponovo klikni „Provjeri postaju”. Sada možeš
+   očitati tri ulazna bita (START, StopOK, B1) i dva izlazna bita (H1, H2).
+   Zapiši rezultat preko „Spremi očitanje postaje (.txt)”. Tako možeš
+   spremiti i prvi korak u kojem je otkriven problem.
+
+Dok je panel odspojen, „Provjeri postaju” samo očitava podatke i otpušta
+sučelje. Tipkala i automatske provjere koriste ulaze tek kad klikneš
+„Poveži”. Ako veza već radi, zasebno očitanje prikazuje trenutni uzorak.
+
+PRENESENI PROGRAMI D I F NA WINDOWS POSTAJI
+
+1. U TIA Portalu prenesi primjer TIA_D/FB_Panel.s7dcl u pripremljenu
+   virtualnu CPU i uključi RUN. Postupak uvoza i mapiranje pet signala
+   nalaze se u odjeljku „Prijenos programa iz TIA Portala”.
+2. U PLCpanel.exe odaberi „TIA Portal i PLCSIM”, provjeri postaju, poveži
+   istu instancu pa odaberi „Ručni panel → Provjeri D · TON 1 s”.
+   TON odgađa uključivanje H2 dok je B1 neprekidno aktivan. Prvi, kratki
+   impuls od oko 400 ms treba završiti uz ugašenu H2. Zatim panel dvaput
+   mjeri odgodu uključenja i nakon svakog uključenja provjerava gašenje.
+3. Otvori „Odziv po koracima”. Vrijeme dolazi s virtualnog sata instance.
+   Ako je u stupcu za H2 upisano 970–1010 ms, promjena je nastupila unutar
+   tog raspona. Za pokus s PT = 1000 ms cijeli izmjereni raspon uključenja
+   treba biti između 800 i 1200 ms, a gašenja između 0 i 200 ms. To su
+   tolerancije pokusa. Vrijednost PT u samom programu i dalje je 1000 ms.
+   Preširok razmak očitanja, nedostupan sat ili preklapanje s granicom
+   daju neodređen rezultat. Provjeri neprekidni RUN i brzinu simulacije
+   pa ponovi mjerenje s panelom u prvom planu. ET možeš pratiti u TIA Portalu.
+4. Prenesi primjer TIA_F/FB_Panel.s7dcl na istu CPU, vrati je u RUN i po
+   potrebi se ponovno poveži. Klikni „Ručni panel → Provjeri F · dvije
+   serije”. B1 predstavlja dolazak metala. Prvi i drugi dolazak ostavljaju
+   motor H1 uključenim. Treći ga zaustavlja i uključuje lampicu H2.
+5. Dok treći metal drži B1, panel pokušava ponovno pokrenuti motor, a zatim
+   pritišće STOP za reset. Nakon novog START-a isti metal napušta senzor.
+   Tek treći novi dolazak smije ponovno zaustaviti motor. U oba retka za
+   kraj serije očekuje se Q = 01. Prvi bit pripada H1, a drugi H2.
+6. Spremi zapis provjera iz prozora u kojem si proveo pokus. Vanjska
+   provjera F prikazuje 24 koraka s očitanim I i Q. Za analizu pojedinog
+   ciklusa i redoslijeda mreža posluži se lokalnom provjerom F. Za uvid
+   u trenutačnu vrijednost brojila CV u virtualnoj CPU otvori nadzor u TIA
+   Portalu.
+
+POKUS F — ZAUSTAVLJANJE TRAKE NA TREĆEM METALU
+
+Na traci je B1 induktivni senzor. On otkriva metal dok prolazi ispod senzora.
+Brojilo CTU pamti koliko je puta metal stigao na B1. CV je trenutačni broj,
+PV je zadani prag. U programu F prag je 3. Mreža 1 najprije upisuje
+rezultat brojila u H2. Kada H2 postane 1, negirani kontakt H2 u mreži 2
+prekida nalog za motor H1/M1. Motor staje u istom ciklusu.
+
+1. U „Lokalnom LAD-u” odaberi „F · zaustavi traku na trećem metalu”
+   i „Transportna traka”. Pritisni pa otpusti START. Dodaj metal, plastiku,
+   metal pa metal. Svaki sljedeći predmet dodaj kad prethodni stigne
+   do izlaza. Prvi metal na B1 povećava CV na 1. Plastika prolazi trakom,
+   a CV ostaje 1.
+2. Treći metal zaustavi se ispod senzora B1. CV iznosi 3, H1 je ugašena,
+   H2 svijetli. Do izlaza su stigla tri predmeta, dva metala i plastika.
+   Pritisni pa otpusti START. Dok svijetli H2, motor ostaje zaustavljen.
+3. Pritisni pa otpusti STOP. CTU se vraća na 0 i H2 se gasi. Pritisni
+   START za novu seriju i otpusti ga. Isti se metal nastavlja kretati i
+   stigne do izlaza uz CV = 0. Sljedeći novi metal povećava CV na 1.
+
+Sastavi F iz programa E i ispitaj redoslijed mreža
+
+1. Odaberi E i otvori LAD monitor. Odaberi „2 · H2”, klikni „Uredi mrežu”
+   i primijeni „Pomakni mrežu gore”. H2 je sada prva mreža.
+2. Odaberi „2 · H1” pa „Uredi mrežu → Dodaj zajednički kontakt”.
+   Izaberi signal H2 i vrstu „Negirani kontakt”. Primijeni izmjenu.
+   Spremi svoju LAD datoteku. Gotov primjer nalazi se u mapi TIA_F.
+3. Klikni „Provjeri F · serija na traci”. Provjera izvršava trenutačni
+   blok na zasebnoj praznoj traci. Jedan simulacijski ciklus traje 50 ms.
+   U zapisu usporedi CV, broj predmeta do izlaza i Q. Dva bita Q redom
+   označavaju H1 i H2. Pri dolasku trećeg metala očekuješ 01.
+4. Odaberi mrežu H1 pa je pomakni na prvo mjesto. Ponovi provjeru.
+   U retku „Treći metal stiže na B1” usporedi 11 s očekivanim 01.
+   Mreža motora izvedena prva vidi vrijednost H2 iz prethodnog ciklusa.
+   Klikni „Poništi izmjenu” i ponovno pokreni provjeru.
+
+POKUS E — BROJANJE METALNIH PREDMETA
+
+CTU broji dolaske na senzor. CU je ulaz za brojanje, CV trenutačni broj,
+PV zadani prag, Q izlaz, a R ulaz za reset. U primjeru E prvi dolazak
+metala postavlja CV na 1, drugi na 2, a treći na 3 i uključuje H2.
+Ako četvrti metal prođe, CV naraste na 4 i H2 ostaje uključena.
+
+1. U „Lokalnom LAD-u” odaberi „E · prebroji tri metalna predmeta” i
+   „Transportna traka”. Pritisni i otpusti START. Dodaj metal, plastiku,
+   metal i metal. Nakon svakog dodavanja pričekaj da predmet stigne do kraja.
+   Kod trećeg metala, već na B1, očekuj CV = 3 i H2 uključenu. Kad i taj
+   predmet izađe, pokazivač „Prošlo do izlaza” za ovaj se pokus povećao
+   za četiri. CTU broji dolaske metala na B1, a izlaz trake sve materijale.
+2. Prijeđi na ručni panel, pritisni i otpusti STOP. U „LAD monitoru” odaberi
+   „2 · H2” i pauziraj. Označi „Metal na B1” i izvrši jedan ciklus.
+   Očekuj CU = 1, CV = 1, Q = 0. Ostavi metal prisutnim i klikni
+   „10 ciklusa (+500 ms)”. CV ostaje 1. Tek nakon ciklusa s CU = 0
+   novi prijelaz na CU = 1 povećava CV za jedan.
+3. Dok je metal prisutan, označi „STOP pritisnut” i izvrši ciklus.
+   Negirani kontakt StopOK uključi R jer StopOK sada iznosi 0.
+   CV se vraća na 0. Otpusti STOP, ostavi metal prisutnim i izvedi
+   još jedan ciklus. CV ostaje 0 dok senzor ne zabilježi novi dolazak.
+4. Odaberi ugrađeni program A i mrežu „2 · H2”. U „Uredi mrežu” odaberi
+   „Dodaj CTU”. Ostavi „Prag PV” na 3, „Signal za reset R” na StopOK
+   i „Reset kada je bit” na 0. Primijeni izmjenu. Klik na CTU ponovno
+   otvara te postavke. Pokušaj s pragovima 2 i 4 pa vrati 3. Spremi
+   svoju .s7dcl datoteku i ponovno je otvori. Novo izvođenje počinje od 0.
+5. U automatskom radu na ručnom panelu odaberi „Provjeri E · 3 metala”.
+   Lokalna provjera ima 21 korak. U svakom koraku očitava I, Q i CV
+   brojila u mreži koja posljednja upisuje H2. U načinu „TIA Portal i PLCSIM” ista provjera mjeri I i Q iz CPU.
+   Za očitanje internog CV-a nadziri drugu mrežu u TIA Portalu.
+
+POKUS H — ODGODA GAŠENJA LAMPICE H2
+
+Odaberi „H · odgođeno gašenje lampice”. U drugoj mreži senzor B1 pokreće
+vremensku funkciju TOF. IN pokazuje vidi li senzor metal, Q upravlja
+lampicom H2, PT je zadana odgoda, a ET vrijeme proteklo od odlaska metala.
+
+1. Na ručnom panelu klikni B1. H2 se uključi odmah. Klikni B1 još jednom.
+   H2 svijetli još jednu sekundu dok je senzor slobodan, a zatim se gasi.
+2. Klikni „Provjeri H · TOF 1 s”. U 18 koraka provjeravaju se izlazi i ET.
+   Odaberi „Otvori vremenski dijagram provjere H”. Označeni uzorak pokazuje
+   ET = 1000 ms, IN = 0 i Q = 0. Strelicom ulijevo vrati se za jedan uzorak.
+   Pri ET = 999 ms izlaz Q još je 1. Na ranijem uzorku očitaj ET = 400 ms.
+   Na sljedećem se metal vratio pod B1 pa je ET = 0 ms, a Q ostao 1.
+3. Klikni „Spremi mjerenja (.csv)”. Datoteka sadrži broj ciklusa, vrijeme
+   od početka simulacije u ms, IN, Q, ET i PT. Razdjelnik je točka sa zarezom.
+   Na osi dijagrama vrijeme je u sekundama. Klizačem ili strelicama možeš
+   očitati svaki uzorak, uključujući više ciklusa s istim vremenom.
+4. Odaberi „Nastavi praćenje”. Dijagram prati posljednjih deset sekundi,
+   najviše 256 uzoraka. „Zamrzni dijagram” zadržava uzorke za pregled dok
+   panel nastavlja raditi. Gumb za dijagram provjere ponovno otvara njezin
+   zapis. Isti prikaz možeš otvoriti za odgodu uključenja u programu D.
+5. U mreži „2 · H2” klikni TOF. Postavi PT na 500 ms i primijeni izmjenu.
+   Ponovi prvi korak pa usporedi vrijeme gašenja. Spremi vlastiti blok kao
+   .s7dcl. Primjer s odgodom od jedne sekunde nalazi se u mapi Lokalno_H.
+
+Lokalne provjere D, H i I pokreću simulacijski sat i LAD memoriju od početka.
+Tako se izvođenja mogu izravno usporediti i nakon ručnog rada s istim blokom.
+
+POKUS I — SVJETLOSNI IMPULS OD 500 ms
+
+Odaberi „I · svjetlosni impuls od 500 ms”. Otvara se ručni panel.
+U drugoj mreži vremenski blok TP pali lampicu H2 kada metal dođe pod B1.
+IN je stanje senzora, a Q upravlja lampicom. PT je zadano trajanje od
+500 ms. ET pokazuje koliko je vremena prošlo od pokretanja impulsa.
+
+1. Klikni B1 i ostavi metal pred senzorom. Lampica se uključi odmah,
+   a nakon pola sekunde se ugasi. Udalji pa ponovno približi metal.
+   H2 ponovi impuls.
+2. Klikni „Provjeri I · TP 500 ms” pa „Otvori vremenski dijagram provjere I”.
+   U prvom impulsu metal je udaljen nakon 50 ms i vraćen nakon 200 ms.
+   Prati IN i Q na dijagramu. Oznaka A je na uključenju Q u 100. ms pokusa,
+   a B na gašenju u 600. ms. Očitaj razliku B − A = 500 ms. Strelicom
+   ulijevo vrati B za jedan uzorak i provjeri da Q pri 499 ms još iznosi 1.
+3. Na kraju prvog impulsa senzor još vidi metal. Q se gasi, a ET ostaje na
+   500 ms do odlaska metala. U drugom impulsu metal napusti senzor nakon
+   50 ms. Q opet ostane uključen punih 500 ms. Budući da je B1 tada
+   slobodan, ET se pri isteku vraća na 0 zajedno s Q.
+4. Odaberi „Nastavi praćenje”. Ponovi pokus s metalom pa klikni „Zamrzni
+   dijagram”. Klizačem ili strelicama odaberi početni uzorak i klikni
+   „Postavi A ovdje”. Pomakni B na završni uzorak i očitaj razliku.
+   Kad je B prije A, razlika je negativna. Gumb „Idi na A” vraća klizač
+   na početni uzorak. Isti način mjerenja dostupan je u mrežama TON i TOF.
+5. U LAD monitoru klikni TP, promijeni PT na 250 ms pa spremi svoj .s7dcl.
+   Ponovi provjeru za školski primjer od 500 ms i pogledaj prvi redak
+   odstupanja. Izvorni blok ponovno učitaj iz mape Lokalno_I.
+   „Spremi mjerenja (.csv)” izvozi uzorke trenutačno prikazanog zapisa.
+   U Lokalno_I/Mjerenja_impulsa.csv nalaze se očitanja izvornog pokusa.
+
+POKUS D — ODGODA UKLJUČIVANJA LAMPICE H2
+
+TON mjeri koliko dugo njegov ulaz IN neprekidno ima vrijednost 1.
+PT je zadana odgoda, ET je trenutačno proteklo vrijeme, a Q je izlaz.
+U programu D senzor B1 pokreće TON. H2 se uključuje nakon 1000 ms.
+Kad metal napusti senzor, ET se vraća na 0 i H2 se gasi.
+
+1. Na ručnom panelu odaberi „D · metal prisutan jednu sekundu”. Klikni B1
+   i zadrži metal prisutnim. Kad protekne odgoda, H2 zasvijetli. Ponovnim
+   klikom udalji metal.
+2. Otvori „LAD monitor”, mrežu „2 · H2”, i klikni „Pauziraj”. Označi
+   „Metal na B1”. Izvrši jedan ciklus. TON prvi put očitava IN = 1,
+   pa je ET = 0 ms. Čekanje između klikova u pauzi ne povećava ET.
+3. Klikni „10 ciklusa (+500 ms)”. ET treba biti 500 ms, a Q = 0. Ponovi
+   istu radnju. ET treba biti 1000 ms, Q = 1 i H2 uključena. Pusti još
+   jedan ciklus. ET ostaje na 1000 ms dok je IN aktivan. Ukloni oznaku
+   metala, izvrši jedan ciklus i provjeri povratak ET i Q na nulu.
+4. Klikni TON na shemi, promijeni PT na 250 ms i primijeni izmjenu.
+   Nakon prvog očitanja metala potrebno je još pet ciklusa po 50 ms.
+   Zatim isprobaj prekid nakon četiri ciklusa. Pri ponovnom dolasku
+   metala mjerenje mora krenuti od nule. Spremi svoju .s7dcl datoteku.
+5. Za vlastiti blok otvori mrežu s kontaktom pa „Uredi mrežu → Dodaj vremensku funkciju”.
+   Odaberi TON za odgodu uključenja, TOF za odgodu isključenja ili TP za impuls.
+   Blok stoji ispred zavojnice i ima vlastitu statičku instancu. Upiši PT
+   u cijelim milisekundama. Izmjenu i uklanjanje bloka možeš poništiti.
+
+U automatskom radu sat prati proteklo vrijeme dok je kartica vidljiva.
+U pauzi jedan ciklus pomiče simulacijski sat za 50 ms. Kada se prag nalazi
+između dvaju ciklusa, Q se promijeni na prvom ciklusu koji dosegne prag.
+Za vremensku provjeru školskog primjera ponovno postavi PT na 1000 ms.
+
+Ispitaj i traku s programom D i odgodom od 1000 ms. Dodaj metal i pritisni
+START. Pri prolasku ispod B1 predmet se ondje zadržava oko pola sekunde i H2
+ostaje ugašena. Dodaj drugi metal. U pauzi pomiči traku do prve pojave
+„metal prisutan”. Označi „STOP pritisnut” i izvrši jedan ciklus. Kad metal
+miruje pod B1, izvrši dvaput po deset ciklusa. H2 se uključuje. Ukloni
+predmet i izvrši jedan ciklus da provjeriš gašenje H2.
+
+SASTAVI LAD PROGRAM OD POČETKA
+
+1. Odaberi „Lokalni LAD”, „Ručni panel” i „LAD monitor”. U automatskom
+   radu klikni „Novi blok”. Ostavi radni kontakt StartTip i zavojnicu H1.
+   Klikni „Stvori blok”. Pritisni i otpusti START. H1 se nakon otpuštanja gasi.
+2. Klikni StartTip na shemi. Odaberi „Umetni ispred u seriju”, signal StopOK
+   i „Radni kontakt”, pa klikni „Primijeni izmjenu”. Oba kontakta u seriji
+   moraju propuštati tok. Otpušteni fizički STOP daje ulazni bit StopOK = 1.
+3. Ponovno odaberi StartTip. Klikni „Dodaj paralelnu granu”, odaberi radni
+   kontakt H1 i primijeni izmjenu. Sada tok iza StopOK može proći i preko
+   kontakta H1. Pritisni i otpusti START. H1 ostaje upaljena. Pritisni STOP
+   i provjeri prekida li zajednički kontakt StopOK tok kroz oba puta.
+4. Odaberi „Dodaj mrežu”. Ostavi radni kontakt Metal i zavojnicu H2,
+   zatim klikni „Umetni mrežu”. Klikni senzor B1 i provjeri odziv H2.
+   Klikni „Provjeri A”. Očekuj 12 uspješnih koraka. Odaberi „Spremi LAD
+   datoteku” i spremi FB_Panel.s7dcl u mapu za program A.
+5. Za program C odaberi mrežu „1 · H1” i klikni StopOK. Ispred njega umetni
+   negirani kontakt Metal. Dok na B1 nema metala, taj kontakt propušta tok.
+   Metal prekida oba puta do zavojnice H1. Pokreni „Provjeri C” i očekuj
+   14 uspješnih koraka. Spremi blok u zasebnu mapu za program C.
+
+U „Uredi mrežu” možeš promijeniti zavojnicu, ukloniti mrežu ili dodati
+kontakt neposredno ispred zavojnice kao zajednički uvjet za sve grane.
+„Ukloni serijski kontakt” spaja vod preko njegova mjesta kad preostaje
+drugi uvjet na istom dijelu grane ili na svakom putu do zavojnice. „Ukloni granu” uklanja zaseban paralelni put sa svim
+njegovim kontaktima. Unutarnje grane povezane s tim putem ukloni prve.
+Za izmjenu posljednjeg kontakta ili posljednje mreže promijeni signal ili
+zavojnicu. Svaka izmjena ponovno izvodi blok od početnih vrijednosti.
+„Poništi izmjenu” i „Ponovi izmjenu” pamte do 30 izmjena u istom uređivanju.
+Odabirom drugog programa ili otvaranjem datoteke počinje nova povijest.
+Za nastavak rada nakon zatvaranja prozora spremi svoju LAD datoteku.
+
+LAD MONITOR I SAMODRŽANJE H1
+
+1. U načinu „Lokalni LAD” odaberi program A, „Ručni panel” i „LAD monitor”.
+   U izborniku „Mreža” prikaži „1 · H1” i klikni „Pauziraj”.
+2. Označi „START pritisnut”. Zadani ulazi sada su 110. Posljednji očitani
+   ulazi i shema čekaju sljedeći ciklus. Klikni „Izvrši jedan ciklus”.
+   Puna zelena crta vodi kroz StartTip do zavojnice H1. Izlaz H1 prije
+   mreže iznosio je 0, a poslije mreže iznosi 1.
+3. Ukloni oznaku sa START-a i izvrši još jedan ciklus. Kontakt StartTip
+   sada čita 0. Povratni kontakt H1 čita 1 i sam održava izlaz uključenim.
+   Označi „STOP pritisnut” i izvrši ciklus. StopOK pada na 0 i H1 se gasi.
+4. Odaberi „2 · H2” i klikni kontakt Metal na shemi. Pod „Signal” odaberi
+   „StartTip”. Zadrži vrstu „Radni kontakt” i odaberi „Primijeni izmjenu”.
+   Time ponovno učitavaš izmijenjeni blok u lokalni simulator. Provjeri
+   kako H2 reagira na START. Spremi blok preko „Spremi LAD datoteku”.
+5. Klikni „Nastavi automatski”, zatim „Provjeri B”. Očekuje se 12 uspješnih
+   koraka. Za kasniju uporabu otvori spremljenu datoteku preko „Otvori LAD
+   datoteku”. U izborniku istog prozora možeš se vraćati na posljednju
+   vlastitu kopiju i poslije odabira ugrađenog primjera.
+
+Broj ispod kontakta označava bit očitan u toj mreži. Radni kontakt propušta
+logički tok kada je bit 1. Negirani kontakt propušta tok kada je bit 0.
+Za prolaz kroz granu potreban je i tok do kontakta. Kad više mreža
+upisuje isti izlaz, prikaz „prije → poslije” vrijedi za odabranu mrežu.
+Panel s lampicama prikazuje izlaze poslije cijelog ciklusa.
+
+Na traci se u pauzi po koraku model pomakne za 50 ms rada uz prethodni
+nalog motora, a zatim izvede jedan LAD ciklus. Stanje B1 ovisi o položaju metala.
+Po povratku na automatski rad START i STOP su otpušteni. U načinu
+„TIA Portal i PLCSIM” panel prikazuje I/Q iz instance. Za unutarnji tok
+prenesenog bloka otvori njegov nadzor u TIA Portalu.
+
+PRVI POKUS S TRANSPORTNOM TRAKOM
+
+1. Pod „LAD program” odaberi „C · metal zaustavlja traku” i klikni
+   „Transportna traka”. Odaberi „Dodaj metalni predmet”.
+2. Pritisni i otpusti START. Izlaz %Q0.0 uključuje motor M1 i lampicu H1.
+   Motor pomiče predmet prema B1. Kada metal dođe ispod senzora, %I0.2
+   prelazi na 1, motor staje i H2 svijetli.
+3. Pritisni i otpusti START dok je metal još ispod senzora. Motor ostaje
+   zaustavljen. Klikni „Ukloni predmet”. H2 se gasi, a motor čeka novi START.
+4. Dodaj plastični predmet i ponovno pritisni START. Plastika prolazi ispod
+   B1 i dolazi do izlaza. Broj „Prošlo do izlaza” povećava se za jedan.
+   Uklonjeni predmeti ne ulaze u taj broj.
+5. Za usporedbu odaberi program A i ponovi pokus s metalom. H2 svijetli
+   za vrijeme prolaska metala ispod B1, a motor nastavlja raditi.
+
+Na traci je po jedan predmet. Signal B1 ovisi o položaju
+metalnog predmeta. Na ručnom panelu stanje B1 mijenjaš klikom. STOP zaustavlja
+motor, a položaj predmeta ostaje sačuvan. Prekidač povratnog voda H1 djeluje
+samo na lampicu. Motor i dalje prati %Q0.0. Broj na izlazu odnosi se na
+trenutno otvoreni prozor. Kretanje se prati dok je pokus s trakom vidljiv.
+U načinu PLCSIM novi položaj računa se na temelju očitanja izlaza dok je
+virtualna CPU u stanju RUN.
+
+ULAZI, IZLAZI I LAD PROGRAMI
+
+%I0.0   StartTip   1 dok držiš START (tipka A ili miš).
+%I0.1   StopOK     1 dok je STOP otpušten. Pritiskom na STOP (S) pada na 0.
+%I0.2   Metal      1 kada B1 otkriva metal.
+%Q0.0   H1         Nalog za rad motora M1 i lampicu H1.
+%Q0.1   H2         Signalna lampica. Uvjet određuje učitani LAD program.
+
+Dodatne adrese za pokuse
+%I0.3   B2         Prisutnost predmeta na izlaznom senzoru.
+%Q0.2   Y1         Izbacivač. Uključeni Y1 šalje predmet u bočni spremnik.
+%M0.0 – %M0.7     Osam bitova za pamćenje između ciklusa.
+
+Program A   TIA/FB_Panel.s7dcl      H1 ima samodržanje. H2 prati B1.
+Program B   TIA_B/FB_Panel.s7dcl    H1 ima samodržanje. H2 prati START.
+Program C   TIA_C/FB_Panel.s7dcl    B1 prekida samodržanje H1 i uključuje H2.
+Program D   TIA_D/FB_Panel.s7dcl    H1 ima samodržanje. B1 pali H2 nakon 1 s.
+Program E   TIA_E/FB_Panel.s7dcl    Treći metal pali H2. STOP resetira CTU.
+Program F   TIA_F/FB_Panel.s7dcl    Treći metal pali H2 i zaustavlja M1.
+Alarm       Lokalno_Alarm/FB_Panel.s7dcl    H2 pamti metal do pritiska na STOP.
+Program G   Lokalno_G/FB_Panel.s7dcl        Traka razvrstava metal i plastiku.
+Program H   Lokalno_H/FB_Panel.s7dcl        H2 se gasi 1 s nakon odlaska metala.
+Program I   Lokalno_I/FB_Panel.s7dcl        Dolazak metala pali H2 na 500 ms.
+
+Samodržanje znači da nakon otpuštanja tipkala START već uključeni izlaz
+H1 održava nalog za rad preko vlastitog kontakta u paralelnoj grani.
+U programu C negirani kontakt I_Contact( #Metal ) stoji ispred obje grane.
+On propušta logički tok kada Metal ima vrijednost 0. Otvaranjem kontakta
+prestaje i samodržanje. Za sve primjere naziv bloka je FB_Panel.
+
+Za svoju prvu izmjenu kopiraj datoteku iz mape TIA, u drugoj mreži zamijeni
+Contact( #Metal ) s Contact( #StartTip ) i spremi je. U lokalnom načinu
+klikni „Otvori LAD datoteku”. Učitana izmjena sada se ponaša kao program B.
+Lokalni izvršitelj povezuje tri BOOL ulaza i dva BOOL izlaza s adresama
+panela. Podržava Contact, I_Contact,
+serijske i paralelne kontakte te jednu zavojnicu po mreži. Vrste zavojnica
+su Coil, S_Coil i R_Coil. Dodatne lokalne adrese u izvornom bloku pišu se
+izravno, primjerice Contact( %I0.3 ) ili S_Coil( %M0.0 ).
+Za TON upotrijebi statičku instancu TON_TIME, za TOF instancu TOF_TIME, a za
+TP instancu TP_TIME. Sva tri bloka podržavaju i tip IEC_TIMER. Parametar PT
+zadaje se pozitivnom konstantom TIME.
+ET se može ostaviti slobodan ili pridružiti lokalnoj varijabli TIME.
+CTU koristi statičku instancu CTU_INT ili IEC_COUNTER. PV je konstanta INT
+od −32768 do 32767, a CV možeš povezati s lokalnom varijablom INT.
+Brojilo nastavlja brojiti nakon praga i na 32767 zadržava tu vrijednost.
+Pri PV ≤ 0 uvjet CV ≥ PV ispunjen je i odmah nakon reseta. Uređivač podržava
+jedan TON, TOF, TP ili CTU po mreži. U zasebnim mrežama imaju neovisne instance.
+Ako izvor sadrži nepodržanu naredbu, panel prijavljuje redak i čuva
+prethodno učitani blok.
+
+AUTOMATSKA PROVJERA
+
+Na ručnom panelu klikni „Provjeri A”, „Provjeri B” ili „Provjeri C”
+prema ponašanju koje očekuješ. Gumbi ispituju trenutačno učitani program.
+A i B imaju po 12 koraka. C ima 14, uključujući pokušaj pokretanja dok je
+metal na senzoru. U svakoj provjeri prvi korak pritišće STOP.
+
+Otvori „Odziv po koracima” za usporedbu zadanih i očitanih ulaza te
+očekivanih i očitanih izlaza. Ulazi su poredani kao START, StopOK, B1,
+a izlazi kao H1, H2. U lokalnim provjerama A, B, C i E odziv treba odgovarati
+već u prvom ciklusu i ostati stabilan najmanje 250 ms. Za provjeru
+stabilnih izlaza vanjske CPU panel traži podudarna očitanja tijekom najmanje
+250 ms uz rok od 3,5 s po koraku. Vremenske promjene u programu D provjerava
+zasebno prema virtualnom satu CPU. Prekid, odstupanje ili izlazak CPU iz RUN-a završava
+provjeru. „Spremi zapis provjera (.txt)” sprema sve
+provjere iz trenutačnog prozora, s izvorom očitanja i rezultatom po koraku.
+
+Za program D u lokalnom načinu klikni „Provjeri D · TON 1 s”. Ispituje se
+16 koraka na simulacijskom satu, uključujući impuls od 400 ms, uzorke pri
+999 i 1000 ms neprekinute pobude, gašenje i novo mjerenje. Vrijeme u tablici
+teče od početka pokusa. Nakon skraćivanja ili produljivanja PT-a usporedi
+prvi redak odstupanja. Vanjska provjera D ima 12 koraka. Zapis uključuje
+dvije zasebne odgode uključivanja i dva gašenja H2.
+
+Lokalna provjera F ima 21 korak i uključuje prolazak metala i plastike. Radi sa svih lokalnih postaja i dok je LAD monitor u pauzi.
+Za očitanje CV-a brojilo treba biti u mreži koja posljednja upisuje H2.
+Ako odziv odstupa, u zapisu se vidi prvi pogrešan ciklus. Zapis možeš
+spremiti i nakon prekida provjere. Za preneseni F gumb „Provjeri F · dvije
+serije” provjerava stabilne izlaze na ručnom panelu. Na transportnoj traci
+i dalje možeš ručno dodavati predmete i pratiti njihov prolazak.
+
+PRIJENOS PROGRAMA IZ TIA PORTALA
+
+1. Na Windows postaji sa STEP 7 Basic ili Professional V21 pripremi projekt
+   s navedenom CPU. Digitalni ulazi i izlazi u ovom pokusu počinju u bajtu 0.
+   Za rad s vanjskim panelom koristi lokalnu licenciranu ili probnu instancu
+   S7-PLCSIM Advanced V8.0. U panelu je pod „Upute za pokuse i povezivanje
+   s TIA Portalom” postupak za odabir instance i komunikacijskog sučelja.
+2. U TIA Portalu nacrtaj mreže u OB1 ili preko Version Control Interface
+   uvezi FB_Panel.s7dcl iz mape odabranog primjera u formatu SIMATIC SD.
+   U drugoj izvedbi pozovi FB iz OB1 jednom po ciklusu, pridruži instancijski
+   DB i mapiraj pet priključaka prema tablici. Pripremi projekt za simulaciju.
+3. Prevedi projekt i odaberi „Download to device” na pripremljenu Advanced
+   instancu. Postavi CPU u RUN. U PLCpanel.exe odaberi „TIA Portal i PLCSIM”,
+   odaberi „Provjeri postaju”, pronađi istu instancu i klikni „Poveži”.
+4. Najprije odaberi „Ručni panel” i odgovarajuću automatsku provjeru.
+   Panel zadaje tri ulazna bita te zasebno čita ulazni i izlazni bajt CPU.
+   Prikaz i zapis tako razlikuju zahtjev panela od vrijednosti u instanci.
+   Pri odspajanju panel pokušava postaviti korištene ulaze na 0.
+5. Za transportnu traku učitaj primjer C u istu CPU i vrati CPU u RUN.
+   Nakon „Provjeri C” odaberi „Transportna traka” i ponovi prvi pokus.
+   Način „Lokalni LAD” izvršava odabrani izvor unutar panela. Iz TIA Portala
+   program se prenosi u Siemensovu virtualnu CPU, s kojom panel razmjenjuje I/Q.
+
+Usporedba nakon prijenosa dvaju programa
+
+1. U TIA Portalu prenesi program A u željenu virtualnu CPU. U RUN-u odaberi
+   „Ručni panel → Provjeri A”. Pričekaj svih 12 koraka.
+2. U TIA Portalu učitaj B na istu instancu. U programu B H2 prati START.
+   Vrati CPU u RUN, prema potrebi ponovo se poveži i u istom prozoru
+   pokreni „Provjeri B”. Pričekaj svih 12 koraka.
+3. U odjeljku „Usporedba odziva A → B” pogledaj izmjerene vrijednosti.
+   Pri START-u i slobodnom B1 očitani I su 110. Q uz A je 10, uz B je 11.
+   Pri otpuštenom START-u i metalu na B1 očitani I su 011. Q uz A je 11,
+   uz B je 10. U oba para brojki prvo mjesto predstavlja H1, a drugo H2.
+4. Klikni „Spremi zapis provjera (.txt)”. U zapisu su vremena, očitani naziv,
+   ID i kataloški broj instance, provedeni koraci i usporedba. Za potvrdu
+   dvaju odziva panel koristi uspješne vanjske provjere u redoslijedu A pa B.
+   Time provjeravaš kako se promijenilo ponašanje virtualne CPU. Učitavanje
+   i pregled izvornog bloka provodiš u TIA Portalu.
+
+Ako se zadani i očitani I razlikuju, provjeri adrese i ostale izvore ulaza.
+Ako se I podudaraju, a Q odstupa, provjeri učitani blok, poziv u OB1 i
+mapiranje izlaza. Nakon prekida provjere ponovno poveži instancu.
+
+Ako učionica ima samo standardni S7-PLCSIM V21, program možeš isprobati
+u njegovoj SIM tablici. Redoslijed ulaza i očekivane izlaze potraži u zapisu
+lokalne provjere.
+
+IZRADA I PROVJERA IZDANJA
+
+Paket sadrži PLCpanel.exe za .NET Framework 4.x x64, ugrađeni panel,
+izvorni C# kod, deset LAD primjera, pet postaja i tri predloška provjera.
+Za ponovno prevođenje u Windowsima zatvori aplikaciju pa pokreni
+Pokreni.cmd /build u raspakiranoj mapi.
+
+U izdanju 0.17.1 ispravljena je izrada Windows programa. Ako je pri
+pokretanju prethodnog EXE-a prikazana pogreška za Queue i mscorlib,
+raspakiraj cijeli novi paket u zasebnu mapu i pokreni PLCpanel.exe.
+
+U izdanju 0.17 jedna se provjera može pokrenuti na cijeloj skupini
+učeničkih .s7dcl datoteka. Sažetak skupine i detalje pojedinog rada možeš
+spremiti u CSV. Uputa „Skupna provjera učeničkih radova” sadrži gotov
+pokus za usporedbu programa A i B, uvoz mape razreda i povezivanje signala.
+
+U izdanju 0.16 možeš izraditi vlastitu provjeru za otvoreni LAD program
+i izvesti rezultate u CSV. Uključeni su predlošci A (6 koraka), I
+(7 koraka) i G (6 koraka). Uputa „Vlastita provjera LAD programa” donosi
+pokus za čitanje prvog odstupanja. Provjeri_Windows.cmd provjerava
+i njihove datoteke u raspakiranom paketu.
+
+U izdanju 0.15 dodana je funkcija TP i pokus I s 20 koraka. Objedinjena
+lokalna provjera obuhvaća deset primjera i 166 koraka. Na dijagramu
+funkcija TON, TOF i TP oznake A i B mjere vrijeme između odabranih ciklusa.
+Primjeri iz ranijih izdanja mogu se otvoriti i uređivati u ovom izdanju.
+
+U izdanju 0.14 lokalna provjera obuhvaća devet primjera i 146 koraka.
+Pokus H provjerava TOF, uključujući povratak metala nakon 400 ms i istek
+odgode između očitanja pri 999 i 1000 ms. U LAD monitoru programa D i H
+možeš otvoriti vremenski dijagram provjere i izvesti iste uzorke u CSV.
+
+U izdanju 0.13 dodana je objedinjena provjera računala. U razvojnom
+okruženju provjerene su sve raspakirane datoteke i svih 128 koraka
+u samostalnom HTML-u te kroz Windows EXE pokrenut pod Monom na Linuxu.
+Ispitane su i kopije paketa s izmijenjenim primjerom, pogrešnom odgodom,
+neispravnim razvrstavanjem, izostavljenom datotekom te neusklađenim
+Panel.html. Provjera ponovo čita datoteke nakon ispravka. Stvarno
+pokretanje skripte i gesta povlačenja u Windows Exploreru potvrđuju
+se na Windows računalu. Za prijenos iz TIA Portala potreban je zaseban
+pokus sa Siemensovom virtualnom CPU.
+
+U izdanju 0.12 lokalna provjera obuhvaća 128 koraka. Od toga 96 pripada
+programima A–F, 12 alarmu i 20 razvrstavanju G. Provjera G uspoređuje
+očitane I/Q i odredišta na simuliranoj traci. Vanjski panel za PLCSIM
+koristi tri osnovna ulaza i dva osnovna izlaza. Dodatne adrese postaje G
+i nova dva primjera provjereni su u lokalnom načinu.
+
+U izdanju 0.11 svih 96 lokalnih koraka programa A–F provjereno je s
+izvornim blokovima i svih 96 ponovljeno je nakon preimenovanja, spremanja
+i ponovnog otvaranja. Provjereni su ručni izbor adresa, pogreške pri unosu,
+poništavanje te otvaranje različitih datoteka kroz isti Windows EXE pod
+Monom na Linuxu. Povlačenje u stvarnom Windows Exploreru ostaje za potvrdu.
+U prethodnom izdanju 0.10 provjerena je veza s testnom zamjenom Siemensova API-ja.
+U pokusima s testnom zamjenom API-ja ispitani su i vanjski programi A–F.
+Za D su provjereni kratki impuls, dvije odgode, gašenje, pogrešan PT i
+neodređen rezultat kada nedostaju pouzdana vremenska očitanja. Za F su
+provjereni prag dviju serija, zabrana START-a i reset uz aktivan B1.
+EXE za Windows x64 pokrenut je pod Monom na Linuxu. Stvarni prijenos
+iz TIA Portala treba potvrditi na Windows postaji sa S7-PLCSIM Advanced.
+
+
+Analogni pokusi E-11–E-13 opisani su u PLC700_R5/Analog/README.md. Siemens integracija čeka provjeru na licenciranoj instalaciji.

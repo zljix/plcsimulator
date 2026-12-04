@@ -14,8 +14,6 @@ using System.Windows.Forms;
 
 [assembly: AssemblyTitle("PLC panel · S7-1200 G2")]
 [assembly: AssemblyDescription("Nastavni panel za lokalni LAD i S7-PLCSIM Advanced")]
-[assembly: AssemblyVersion("0.48.0.0")]
-[assembly: AssemblyFileVersion("0.48.0.0")]
 
 internal sealed class AnalogRequest
 {
