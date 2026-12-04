@@ -2,6 +2,7 @@
 import io
 import json
 import os
+import sys
 from pathlib import Path
 import tempfile
 from zipfile import ZipFile
@@ -9,6 +10,8 @@ from zipfile import ZipFile
 from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "tools"))
+from build_release import classroom_html
 HTML = ROOT / "index.html"
 URL = HTML.as_uri()
 
@@ -189,8 +192,9 @@ def test_packages(page, folder):
         prefix = "PLC_panel_1212C/"
         assert windows.testzip() is None
         assert windows.read(prefix + name) == expected
-        assert windows.read(prefix + "Panel.html") == HTML.read_bytes()
-        assert HTML.read_bytes() in windows.read(prefix + "PLCpanel.exe")
+        portable = classroom_html(HTML.read_bytes())
+        assert windows.read(prefix + "Panel.html") == portable
+        assert portable in windows.read(prefix + "PLCpanel.exe")
         intro = windows.read(prefix + "POCETAK.txt").decode("utf-8-sig")
         assert intro.startswith("PLC PANEL " + version + " ") and name in intro
         windows.extract(prefix + "Panel.html", folder)

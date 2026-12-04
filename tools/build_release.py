@@ -16,6 +16,11 @@ DOWNLOADS = ROOT / "downloads"
 BASE = "0.48"  # Immutable classroom assets and the digital lessons from the previous release.
 
 
+def classroom_html(web_html):
+    # The relative download chooser lives on Pages, outside the portable 0.49 package.
+    return re.sub(rb' <a data-online-editions href="windows-izdanja/">[^<]*</a>', b'', web_html)
+
+
 def put(archive, name, data):
     entry = ZipInfo(name, date_time=(2026, 1, 1, 0, 0, 0))
     entry.compress_type = ZIP_DEFLATED
@@ -109,7 +114,7 @@ def main():
     with tempfile.TemporaryDirectory(dir=DOWNLOADS) as tmp:
         if not args.web_only:
             path = Path(tmp) / win_name
-            windows_package(version, html, tia_name, payload, path)
+            windows_package(version, classroom_html(html), tia_name, payload, path)
             path.replace(DOWNLOADS / win_name)
         index.write_bytes(html)
         (DOWNLOADS / tia_name).write_bytes(payload)

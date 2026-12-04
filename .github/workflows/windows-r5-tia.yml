@@ -1,0 +1,33 @@
+name: Windows R5 TIA v2
+on:
+  push:
+    paths:
+      - 'WindowsV2/**'
+      - 'Windows/Plc.cs'
+      - 'Windows/Station.cs'
+      - 'downloads/PLC700_R5_TIA_v2.0_Windows_x64.zip'
+      - 'windows-izdanja/**'
+      - 'index.html'
+      - '.github/workflows/windows-r5-tia.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Test downloadable EXE, window lifetime, R5 circuits and API test double
+        run: python WindowsV2/checks/run.py
+      - name: Install build dependencies
+        run: python -m pip install resvg-py==0.2.6 Pillow==11.3.0
+      - name: Build from the original R5 plate and test the rebuilt EXE
+        shell: pwsh
+        run: |
+          python WindowsV2/build.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python WindowsV2/checks/run.py

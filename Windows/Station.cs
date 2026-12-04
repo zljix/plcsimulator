@@ -105,6 +105,7 @@ internal sealed class LocalRuntime
     }
 }
 
+#if !R5_TIA_ONLY
 internal sealed class StationRow
 {
     public string label, status, detail;
@@ -243,3 +244,4 @@ internal sealed class StationReport
         }
     }
 }
+#endif
