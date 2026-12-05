@@ -574,7 +574,17 @@ main.r5-active{max-width:1780px}
 #r5LinkTools,#instanceLabel,#instance,#instanceBLabel,#stationProbe,#connect,#disconnect,#stationResult,#transferPanel{display:none!important}/* All physical pins belong to the CPU in non-R5 mounting diagrams. */
 #mountBoard{max-height:none;min-width:920px}
 #mountPanel.zoom #mountBoard{min-width:1150px}
-#mountBoard .terminal-unused{font-size:10px;font-weight:600}
+#mountBoard .cpu-real .cpu-face-text{fill:#e2e8e9;font-family:"Segoe UI",sans-serif;font-weight:600;font-size:inherit}
+#mountBoard .cpu-real .cpu-pin-no{fill:#b8c5cc;font-size:9px;font-weight:500}
+#mountBoard .cpu-real .cpu-bit{font:700 8px Consolas,monospace;fill:#f4f8ed}
+#mountBoard .cpu-real .cpu-face-text[font-size="10"]{font-size:10px}
+#mountBoard .cpu-real .cpu-face-text[font-size="11"]{font-size:11px}
+#mountBoard .cpu-real .cpu-face-text[font-size="12"]{font-size:12px}
+#mountBoard .cpu-real .cpu-face-text[font-size="13"]{font-size:13px}
+#mountBoard .cpu-real .cpu-face-text[font-size="15"]{font-size:15px}
+#mountBoard .cpu-real .cpu-face-text[font-size="16"]{font-size:16px}
+#mountBoard .cpu-real .cpu-face-text[font-size="18"]{font-size:18px}
+#mountBoard .cpu-real .cpu-face-text[font-size="20"]{font-size:20px}
 #mountBoard .terminal-status{font-size:9px;font-weight:600}
 #mountBoard .terminal-caption{font-size:12px;font-weight:600}
 .cpu-terminal-scroll{overflow:auto;max-width:100%;margin:8px 0}
@@ -2797,7 +2807,7 @@ var JSZip=function(){"use strict";var commonjsGlobal=typeof globalThis!=="undefi
 <script>
 const WINDOWS_HOST = false; /* host-switch */
 const CLASSROOM_ONLY = false;
-const PANEL_VERSION='0.51';
+const PANEL_VERSION='0.52';
 const V14_STANDARD = true;
 document.querySelector('[data-release]').textContent=PANEL_VERSION;
 const allTia=document.getElementById('tiaAll');
@@ -9523,33 +9533,99 @@ const TransferEvidence=(()=>{
     if(board.profile==='works'&&['%I0.0','%I0.1','%I0.2','%I0.3','%Q0.3'].includes(t[3]))return 'virtual';
     return 'reserve';
   }
-  function remainingTerminals(rows){
-    const shown=new Set(rows.map(r=>r.pin));
-    if(rows.some(r=>r.input))shown.add('X10.6');
-    if(rows.some(r=>!r.input&&r.bit<5))shown.add('X12.1');
-    if(rows.some(r=>!r.input&&r.bit>=5))shown.add('X12.7');
-    return CPU_TERMINALS.filter(t=>!shown.has(terminalKey(t)));
+  // Front-open CPU drawing: based on Siemens 6ES7214-1BG40-0XB0 front view and pin table.
+  // Reference dimensions 110 x 100 mm; positions are a scaled, schematic rendering, not manufacturing CAD.
+  const CPU_FRONT={width:550,height:500,topY:38,bottomY:464,
+    X10:{x:23,step:22,count:20},X11:{x:465,step:22,count:3},X12:{x:277,step:21,count:12}};
+  function frontPoint(t,x,y){
+    const bank=CPU_FRONT[t[0]];
+    return {x:x+bank.x+(t[1]-1)*bank.step,y:y+(t[0]==='X12'?CPU_FRONT.bottomY:CPU_FRONT.topY)};
   }
-  // These are actual unwired CPU terminals, drawn inside the same CPU body as the connected rows.
-  function drawRemainingTerminals(parent,rows,group,x,y,width){
-    const rest=remainingTerminals(rows),cols=3,cellW=width/cols;
-    svgNode(parent,'text',{x:x+2,y:y+13,class:'terminal-caption'},'Ostale fizičke stezaljke CPU-a');
-    rest.forEach((t,i)=>{
-      const state=boardTerminalState(t,group),style=terminalStates[state],
-        xx=x+(i%cols)*cellW,yy=y+21+Math.floor(i/cols)*36;
-      const cell=svgNode(parent,'g',{});markTerminal(cell,t,state);
-      svgNode(cell,'title',{},terminalName(t)+' · '+t[2]+' · '+t[3]+' · '+style[2]);
-      svgNode(cell,'rect',{x:xx+1,y:yy,width:cellW-3,height:33,rx:3,fill:style[0],stroke:style[1]});
-      svgNode(cell,'circle',{cx:xx+8,cy:yy+8,r:3.6,fill:'#fff',stroke:style[1]});
-      svgNode(cell,'text',{x:xx+14,y:yy+11,class:'terminal-unused'},terminalName(t));
-      svgNode(cell,'text',{x:xx+4,y:yy+22,class:'terminal-unused'},t[3].startsWith('%')?t[3]:t[2]);
-      svgNode(cell,'text',{x:xx+4,y:yy+30,class:'terminal-status'},style[2]);
+  function drawPhysicalCpu(parent,x,y,group,rows,title){
+    const cpu=cpuTerminalGroup(parent,title+' · CPU 1214C');
+    cpu.classList.add('cpu-real');
+    cpu.dataset.cpuLayout='front-open';cpu.dataset.cpuX=x;cpu.dataset.cpuY=y;
+    cpu.dataset.bodyWidth=CPU_FRONT.width;cpu.dataset.bodyHeight=CPU_FRONT.height;
+    const add=(tag,attrs,text)=>svgNode(cpu,tag,attrs,text);
+    const rect=(xx,yy,w,h,fill,stroke='#263842',rx=3)=>add('rect',{x:x+xx,y:y+yy,width:w,height:h,fill,stroke,rx});
+    const label=(xx,yy,t,size=13,anchor='start',cls='cpu-face-text')=>add('text',{x:x+xx,y:y+yy,'text-anchor':anchor,'font-size':size,class:cls},t);
+    const path=(d,stroke='#1c2933',w=1.5)=>add('path',{d,fill:'none',stroke,'stroke-width':w});
+    rect(0,0,550,500,'#45545f','#26323b',9);
+    rect(8,7,534,99,'#2c3944','#1f2930',4);
+    rect(10,109,530,97,'#54646f','#394852',4);
+    rect(10,209,530,168,'#465761','#293741',4);
+    rect(10,382,530,111,'#303e49','#21303a',4);
+    // Upper terminal bay X10 and separate gold-contact X11. No second row of fictitious pins.
+    rect(10,15,443,37,'#19252c','#7e8e94',3);
+    rect(454,15,68,37,'#594e30','#b8a06a',3);
+    label(13,13,'X10',10);label(455,13,'X11',10);
+    label(12,86,'120–240 V AC',12);label(79,101,'24 V DC OUT',10);
+    label(153,87,'DI a',12);label(329,87,'DI b',12);
+    label(488,87,'AI',12,'middle');label(488,100,'0–10 V',10,'middle');
+    path('M'+(x+144)+' '+(y+76)+'h176m0 0h0','#a4b3b8',1);
+    path('M'+(x+320)+' '+(y+76)+'h130','#a4b3b8',1);
+    // Front housing / signal-board slot / diagnostic area.
+    rect(20,124,96,23,'#0e8d87','#13726f',2);
+    label(68,141,'SIEMENS',16,'middle');
+    label(526,143,'SIMATIC',20,'end');label(526,165,'S7-1200',18,'end');
+    rect(98,220,172,147,'#3b4a55','#26323d',4);
+    label(184,242,'SB',13,'middle');path('M'+(x+166)+' '+(y+345)+'h35','#72828d',3);
+    const diagNames=['RUN/STOP','ERROR','MAINT'];
+    diagNames.forEach((name,i)=>{
+      const xx=31+i*25;
+      rect(xx,231,10,9,i===0?'#62a77d':'#243139','#1b2932',1);
+      add('text',{x:x+xx+7,y:y+253,transform:'rotate(90 '+(x+xx+7)+' '+(y+253)+')','font-size':10,class:'cpu-face-text'},name);
     });
-  }
-  function markCommon(parent,key,x,y,tx,ty,anchor='start'){
-    const t=pinRecord(key),g=svgNode(parent,'g',{});markTerminal(g,t,'fixed');
-    svgNode(g,'circle',{cx:x,cy:y,r:4.5,fill:'#fff',stroke:'#4f7a8a','stroke-width':2});
-    svgNode(g,'text',{x:tx,y:ty,class:'sm','text-anchor':anchor},terminalName(t)+' '+t[2]);
+    label(528,294,'CPU 1214C',18,'end');label(528,313,'AC/DC/RLY',15,'end');label(528,334,'6ES7214-1BG40-0XB0',11,'end');
+    // PROFINET socket under lower cover, left of X12.
+    rect(22,401,103,71,'#29353d','#1b252c',4);
+    rect(38,417,70,43,'#a8b4b6','#738287',2);
+    rect(44,423,58,31,'#151c21','#0b1115',2);
+    rect(62,419,22,10,'#151c21','#151c21',1);
+    for(let i=0;i<8;i++)rect(50+i*6,428,3,9,'#a59057','#a59057',0);
+    label(74,392,'PROFINET',11,'middle');label(74,484,'X1 P1',11,'middle');
+    rect(139,396,108,76,'#3c4a55','#25333d',3);
+    label(194,429,'SIMATIC',11,'middle');label(194,445,'S7-1200',11,'middle');
+    // X12 is on the lower right, in one ordered 12-terminal bank.
+    rect(264,450,261,31,'#19252c','#76858c',3);
+    label(265,417,'X12 · RELAY OUTPUTS',12);
+    label(328,431,'DQ a',10,'middle');label(490,431,'DQ b',10,'middle');
+    // Status LEDs on the central front face, separate from the screw terminals.
+    const led=new Map();
+    function leds(prefix,count,start,y0,bitsPerBank){
+      for(let i=0;i<count;i++){
+        const xx=282+i*(count===14?17.1:22.3);
+        const addr='%'+prefix+Math.floor(i/bitsPerBank)+'.'+i%bitsPerBank;
+        const lamp=rect(xx,y0,12,10,'#26323a','#1a2630',1);
+        label(xx+6,y0+(prefix==='I'?23:-5),String(i%bitsPerBank),10,'middle');
+        led.set(addr,{lamp,x:x+xx+6,y:y+y0+8});
+      }
+    }
+    label(282,228,'DI a',10);label(419,228,'DI b',10);leds('I',14,282,234,8);
+    label(282,356,'DQ a',10);label(460,356,'DQ b',10);leds('Q',10,282,361,8);
+    const points=new Map();
+    for(const t of CPU_TERMINALS){
+      const key=terminalKey(t),pt=frontPoint(t,x,y),r=rows.find(r=>r.pin===key),
+        state=boardTerminalState(t,group),style=terminalStates[state],top=t[0]!=='X12';
+      const cell=svgNode(cpu,'g',{'data-terminal-x':pt.x,'data-terminal-y':pt.y,'data-terminal-bank':t[0]});
+      markTerminal(cell,t,state);
+      const titleNode=svgNode(cell,'title',{},terminalName(t)+' · '+t[2]+' · '+t[3]+' · '+style[2]);
+      const screw=svgNode(cell,'circle',{cx:pt.x,cy:pt.y,r:8.4,fill:style[0],stroke:style[1],'stroke-width':1.5});
+      svgNode(cell,'path',{d:'M'+(pt.x-4)+' '+(pt.y+4)+'l8 -8',stroke:'#3d474c','stroke-width':1.8,'pointer-events':'none'});
+      const printed=t[3].startsWith('%I')&&t[0]==='X10'||t[3].startsWith('%Q')?'.'+t[3].slice(-1):t[2];
+      svgNode(cell,'text',{x:pt.x,y:pt.y+(top?24:-20),'text-anchor':'middle','font-size':11,class:'cpu-face-text'},printed);
+      svgNode(cell,'text',{x:pt.x,y:pt.y+(top?36:-10),'text-anchor':'middle','font-size':9,class:'cpu-pin-no'},String(t[1]));
+      if(r){
+        cell.dataset.address=r.address;r.pinCell=cell;r.frame=screw;r.pinStatus=titleNode;
+        const status=led.get(t[3]);
+        if(!status)throw Error('Missing front status LED for '+t[3]);
+        r.flag=status.lamp;
+        r.value=svgNode(cell,'text',{x:status.x,y:status.y,'text-anchor':'middle','font-size':8,class:'pale cpu-bit'},'—');
+        cell.onclick=()=>{if(!board.practice){el('mountChannel').value=board.focus===r.address?'':r.address;el('mountChannel').onchange();}};
+      }
+      points.set(key,pt);
+    }
+    return {points,ethernet:{x:x+73,y:y+439}};
   }
   // Complete pin reference in the secondary electrical-symbol view, using the same profile.
   function paintTerminalDetail(){
@@ -9665,12 +9741,10 @@ const TransferEvidence=(()=>{
     b.ports.clear();b.links.clear();b.pending=null;b.last='';b.walk=null;b.walkFaces=[];
     svg.replaceChildren();el('mountPorts').replaceChildren();boardFeedback('');
     const ins=b.rows.filter(r=>r.input),outs=b.rows.filter(r=>!r.input);
-    const pitch=59,top=157,n=Math.max(ins.length,outs.length,profile==='ped'?4:3),
-      activeBottom=top+(n-1)*pitch+38,
-      extraHeight=30+Math.ceil(remainingTerminals(b.rows).length/3)*36,
-      bottom=activeBottom+extraHeight+6,h=bottom+57;
+    const pitch=59,top=157,cpuX=370,cpuY=175,cpuBottom=cpuY+CPU_FRONT.height,
+      bottom=cpuBottom+125,h=bottom+50,rightShift=254,canvasW=1400;
     const rowY=r=>top+r.bit*pitch;
-    svg.setAttribute('viewBox','0 0 1080 '+h);
+    svg.setAttribute('viewBox','0 0 '+canvasW+' '+h);
     const add=(tag,attrs,parent=svg,text)=>svgNode(parent,tag,attrs,text);
     const rect=(g,x,y,width,height,fill,stroke='#819386',rx=5)=>add('rect',{x,y,width,height,rx,fill,stroke},g);
     const label=(g,x,y,t,cls='',anchor='start')=>add('text',{x,y,class:cls,'text-anchor':anchor},g,t);
@@ -9678,97 +9752,95 @@ const TransferEvidence=(()=>{
     const dot=(g,x,y,r,fill,stroke='none')=>add('circle',{cx:x,cy:y,r,fill,stroke},g);
     const plus='#af4b33',minus='#337399',signal='#604676',metal='#53675c';
     const portData=[];
-    function cable(id,a,b,x1,y1,x2,y2,name1,name2,color,owners,net=a){
+    function cable(id,a,b,x1,y1,x2,y2,name1,name2,color,owners,net=a,route=null,physicalPin=null){
       const shape=add('g',{'data-wire':id});
-      const d='M'+x1+' '+y1+'H'+x2;
-      if(y1!==y2)throw Error('Stezaljke vodiča nisu poravnate.');
+      const d=route||('M'+x1+' '+y1+'H'+x2+'V'+y2);
+      if(physicalPin){shape.dataset.cpuTerminal=physicalPin;shape.dataset.cpuX=x1;shape.dataset.cpuY=y1;}
       wire(shape,d,'#89938b',5.5);wire(shape,d,color,3.8);
       const hot=color===signal?add('path',{d,class:'wire-hot'},shape):null;
       board.links.set(id,{id,a:net,b,shape,hot,owners});
-      portData.push({id:a,net,name:name1,x:x1,y:y1,owners},{id:b,net:b,name:name2,x:x2,y:y2,owners});
+      portData.push({id:a,net,name:name1,x:x1,y:y1,owners,physical:!!physicalPin},{id:b,net:b,name:name2,x:x2,y:y2,owners});
     }
     if(profile==='works'){
-      const roadExtra=30+Math.ceil(remainingTerminals(b.rows.filter(r=>r.group===0)).length/3)*36;
-      const roadHeight=390+roadExtra;
-      svg.setAttribute('viewBox','0 0 1080 '+roadHeight);
-      add('title',{id:'mountSvgTitle'},svg,'Dva lokalna PLC-a i njihovi semafori povezani Wi-Fi vezom');
-      rect(svg,1,1,1078,roadHeight-2,'#eff3ed','#c6d1c7');
-      b.air=wire(svg,'M265 53H670','#507666',3);
-      b.air.setAttribute('stroke-dasharray','9 8');
-      rect(svg,446,34,188,37,'#eff3ed','none');
-      b.airLabel=label(svg,540,58,'Wi-Fi','head','middle');
+      const roadW=1330,roadH=900,y=155;
+      svg.setAttribute('viewBox','0 0 '+roadW+' '+roadH);
+      add('title',{id:'mountSvgTitle'},svg,'Dva CPU 1214C s fizičkim stezaljkama i dva lokalna semafora');
+      rect(svg,1,1,roadW-2,roadH-2,'#eff3ed','#c6d1c7');
+      b.air=wire(svg,'M235 50H1000','#507666',3);b.air.setAttribute('stroke-dasharray','9 8');
+      rect(svg,516,31,298,37,'#eff3ed','none');
+      b.airLabel=label(svg,665,55,'Wi-Fi','head','middle');
       ['A','B'].forEach((side,i)=>{
-        const x=24+i*541,rows=b.rows.filter(r=>r.group===i);
-        rect(svg,x+105,31,136,44,'#d7e6df');
-        label(svg,x+173,50,i?'WLAN klijent':'WLAN pristupna točka','sm','middle');
-        label(svg,x+173,65,'Ethernet','sm','middle');
-        wire(svg,'M'+(x+173)+' 76v36',metal);
-        rect(svg,x+21,113,234,242+roadExtra,'#dce7df');
-        const cpu=cpuTerminalGroup(svg,'PLC '+side+' · CPU 1214C');
-        rect(svg,x+23,115,230,36,'#385548');
-        label(svg,x+138,138,'PLC '+side+' · CPU 1214C','pale head','middle');
-        label(svg,x+35,170,'AC/DC/RLY · 35 stezaljki','mono');
-        label(svg,x+35,191,'+24 V →','sm');wire(svg,'M'+(x+90)+' 187H'+(x+105),plus,2);
-        markCommon(cpu,'X12.1',x+105,187,x+113,191);
-        rect(svg,x+349,144,133,211,'#faf6e9');
-        label(svg,x+415,166,'Semafor '+side,'head','middle');
+        const x=58+i*650,rows=b.rows.filter(r=>r.group===i),owners=rows.map(r=>r.address);
+        rect(svg,x+22,28,155,48,'#d7e6df');
+        label(svg,x+99,47,i?'WLAN klijent':'WLAN pristupna točka','sm','middle');
+        label(svg,x+99,62,'Ethernet / Wi-Fi','sm','middle');
+        label(svg,x+275,109,'PLC '+side+' · 1214C AC/DC/RLY','head','middle');
+        label(svg,x+275,130,'Mrežno napajanje AC prikazano simbolički','sm','middle');
+        const cpu=drawPhysicalCpu(svg,x,y,i,rows,'PLC '+side);
+        const ep=cpu.ethernet;
+        wire(svg,'M'+ep.x+' '+ep.y+'V'+(y+CPU_FRONT.height+15)+'H'+(x-18)+'V'+99+'H'+(x+99)+'V76','#447d91',3);
+        const first=cpu.points.get('X12.1');
+        // Each side uses its own external 24 V DC supply for its relay load circuit.
+        const powerY=824,returnY=798;
+        rect(svg,x+5,734,115,56,'#d7e0d5');
+        label(svg,x+62,755,'24 V DC','head','middle');label(svg,x+62,773,'+24 V / M','sm','middle');
+        wire(svg,'M'+(x+30)+' 790V'+powerY+'H'+first.x+'V'+first.y,plus,3);
+        label(svg,x+34,powerY-5,'+24 V → 1L','sm');
+        wire(svg,'M'+(x+100)+' 790V'+returnY,minus,3);
+        rect(svg,x+155,727,390,82,'#faf6e9');
+        label(svg,x+350,743,'Semafor '+side,'head','middle');
         for(const r of rows){
-          const y=218+r.bit*42;
-          const owner=[r.address],g=add('g',{'data-address':r.address},cpu);
-          r.pinCell=g;markTerminal(g,pinRecord(r.pin),'connected');
-          r.frame=rect(g,x+34,y-14,206,29,'#e8dbc4','#a99c83');
-          label(g,x+43,y-2,r.local+' · '+terminalName(pinRecord(r.pin)),'mono');
-          r.pinStatus=label(g,x+43,y+11,'SPOJENO','sm');
-          r.flag=rect(g,x+190,y-10,23,20,'#44584b','none');
-          r.value=label(g,x+201,y+5,'—','pale mono','middle');
-          g.onclick=()=>{el('mountChannel').value=b.focus===r.address?'':r.address;el('mountChannel').onchange();};
+          const pt=cpu.points.get(r.pin),fx=x+220+r.bit*125,fy=757,lane=y+CPU_FRONT.height+23+r.bit*12;
           const id=r.address+'/signal';
-          cable(id,'CPU '+side+' '+r.pin,'H'+side+r.bit,x+240,y,x+350,y,'PLC '+side+' '+r.pin,'Semafor '+side+' · '+r.name,signal,owner);
-          wire(svg,'M'+(x+350)+' '+y+'h36m18 0h46',metal);
-          const lens=dot(svg,x+395,y,9,'#b5c3b4',metal);
-          wire(svg,'M'+(x+390)+' '+(y-5)+'l10 10m0 -10l-10 10',metal,1);
-          label(svg,x+415,y-4,r.name,'sm');
+          cable(id,'CPU '+side+' '+r.pin,'H'+side+r.bit,pt.x,pt.y,fx,fy,'PLC '+side+' '+r.pin,'Semafor '+side+' · '+r.name,signal,[r.address],'CPU '+side+' '+r.pin,'M'+pt.x+' '+pt.y+'V'+lane+'H'+fx+'V'+fy,r.pin);
+          wire(svg,'M'+fx+' '+fy+'v9m0 18v14',metal,2);
+          const lens=dot(svg,fx,775,9,'#b5c3b4',metal);
+          wire(svg,'M'+(fx-5)+' 770l10 10m0 -10l-10 10',metal,1);
+          label(svg,fx+14,779,r.name,'sm');
           r.lamps=[{lens,color:roadInk[['R','Y','G'][r.bit]]}];
           r.required=[id,side+'/return'];r.contact=null;r.h1wire=null;
         }
-        wire(svg,'M'+(x+450)+' 218v121h-100',metal);
-        label(svg,x+43,343,'M · 0 V','mono');
-        cable(side+'/return',side+'/M',side+'/headM',x+240,339,x+350,339,'Napajanje '+side+' · M','Semafor '+side+' · M',minus,rows.map(r=>r.address));
-        drawRemainingTerminals(cpu,rows,i,x+27,353,222);
-        label(svg,x+259,roadHeight-17,'Lokalno napajanje i izlazi smjera '+side,'sm','middle');
+        wire(svg,'M'+(x+155)+' '+returnY+'H'+(x+470),minus,2);
+        for(let j=0;j<3;j++)dot(svg,x+220+j*125,returnY,3,minus);
+        cable(side+'/return',side+'/M',side+'/headM',x+100,returnY,x+155,returnY,'Napajanje '+side+' · M','Semafor '+side+' · M',minus,owners);
+        label(svg,x+275,863,'Sivi priključci: bez fizičkog voda · ljubičasti: komunikacijski bitovi','sm','middle');
       });
     }else{
     add('title',{id:'mountSvgTitle'},svg,'Cijela shema pokusa · '+tiaProfiles[profile].title);
-    rect(svg,1,1,1078,h-2,'#eff3ed','#c6d1c7',6);
-    // Shared supply rails. Only the junction dots indicate connected crossings.
-    rect(svg,395,6,265,38,'#d7e0d5');label(svg,528,30,'Napajanje · 24 V DC','head','middle');
-    wire(svg,'M395 26H21V'+(bottom-12),plus,4);wire(svg,'M660 26H1060V'+(h-22)+'H48V121',minus,4);
-    if(outs.length)wire(svg,'M1020 '+(h-22)+'V121',minus,4);
-    wire(svg,'M21 66H'+(outs.some(r=>r.bit>=5)?600:470),plus,3);dot(svg,21,66,4,plus);
-    rect(svg,390,88,280,bottom-88,'#bfcac0','#657b6a',8);
-    const cpu=cpuTerminalGroup(svg,'PLC · CPU 1214C');
-    rect(svg,396,94,268,37,'#385548','#385548',4);
-    label(svg,529,111,'SIMATIC S7-1200','pale head','middle');label(svg,529,125,'CPU 1214C · AC/DC/RLY','pale sm','middle');
-    for(const [x,key] of [...(outs.some(r=>r.bit<5)?[[470,'X12.1']]:[]),...(outs.some(r=>r.bit>=5)?[[600,'X12.7']]:[])]){
-      wire(svg,'M'+x+' 66V88',plus,3);dot(svg,x,66,3,plus);markCommon(cpu,key,x,88,x+9,82);
-    }
-    if(ins.length){
-      const x=563;wire(svg,'M'+x+' '+bottom+'V'+(h-22),minus,3);dot(svg,x,h-22,3,minus);
-      markCommon(cpu,'X10.6',x,bottom,x+9,bottom+17);
-    }
-    drawRemainingTerminals(cpu,b.rows,0,397,activeBottom,266);
-    label(svg,33,20,'+24 V','mono');label(svg,1045,20,'0 V','mono','end');
+    rect(svg,1,1,canvasW-2,h-2,'#eff3ed','#c6d1c7',6);
+    // Shared external field supply. M and the relay common(s) go to their actual physical pin.
+    rect(svg,570,6,265,38,'#d7e0d5');label(svg,703,30,'Napajanje · 24 V DC','head','middle');
+    wire(svg,'M570 26H21V'+(bottom-10),plus,4);
+    wire(svg,'M835 26H1370V'+(h-22)+'H48V121',minus,4);
+    if(outs.length)wire(svg,'M'+(1020+rightShift)+' '+(h-22)+'V121',minus,4);
+    label(svg,33,20,'+24 V','mono');label(svg,1360,20,'M · 0 V','mono','end');
     label(svg,57,h-28,'M · zajednički povrat','mono');
     label(svg,100,107,ins.length?'Tipkala i senzori':'Upravljanje vremenom','head');
-    label(svg,739,107,'Izvršni uređaji','head');
+    label(svg,739+rightShift,107,'Izvršni uređaji','head');
     if(!ins.length){
       label(svg,99,151,'Ciklus pokreću PLC timeri.');
       label(svg,99,172,'Vanjski ulazi nisu dodijeljeni.','sm');
     }
+    label(svg,cpuX+275,cpuY-108,'CPU 1214C AC/DC/RLY · 6ES7214-1BG40-0XB0','head','middle');
+    label(svg,cpuX+275,cpuY-90,'Prednji prikaz s otvorenim poklopcima · AC napajanje simbolički','sm','middle');
+    const cpu=drawPhysicalCpu(svg,cpuX,cpuY,0,b.rows,'PLC');
+    if(ins.length){
+      const pt=cpu.points.get('X10.6');
+      wire(svg,'M'+pt.x+' '+pt.y+'V48H48V121',minus,3);dot(svg,48,121,3,minus);
+    }
+    const commons=[...(outs.some(r=>r.bit<5)?['X12.1']:[]),...(outs.some(r=>r.bit>=5)?['X12.7']:[])];
+    if(commons.length){
+      const points=commons.map(k=>cpu.points.get(k));
+      const busY=cpuBottom+108;
+      wire(svg,'M21 '+busY+'H'+Math.max(...points.map(p=>p.x)),plus,3);dot(svg,21,busY,3,plus);
+      points.forEach(pt=>{wire(svg,'M'+pt.x+' '+busY+'V'+pt.y,plus,3);dot(svg,pt.x,busY,3,plus);});
+      label(svg,cpuX+275,busY-5,'+24 V · zajednički priključci relejnih izlaza','sm','middle');
+    }
+    label(svg,cpuX+275,cpuBottom+130,'Sivo: bez vodiča / rezerva · zeleno: spojeno · plavo: zajednički','sm','middle');
     for(const g of b.groups){
       const first=g.rows[0],input=first.input,from=rowY(first),to=rowY(g.rows[g.rows.length-1]);
       const x=input?90:746,w=input?202:241,devices=g.rows.map(r=>r.address);
-      const part=add('g',{'data-device':g.id});
+      const part=add('g',{'data-device':g.id,...(input?{}:{transform:'translate('+rightShift+' 0)'})});
       rect(part,x,from-25,w,to-from+51,input?'#f7f8ec':'#f9f4e7');
       const grouped=g.rows.length>1,returnY=input?from+14:to+16;
       const isSignalHead=g.id.startsWith('head-');
@@ -9780,22 +9852,16 @@ const TransferEvidence=(()=>{
       }
       if(!input||first.sensor){
         const id=g.id+'/M';g.required.push(id);
-        cable(id,id+'/bus',id+'/field',input?48:1020,returnY,input?x:x+w,returnY,'Sabirnica M',g.title+' · M / −',minus,devices,'railM');
+        cable(id,id+'/bus',id+'/field',input?48:1020+rightShift,returnY,input?x:x+w+rightShift,returnY,'Sabirnica M',g.title+' · M / −',minus,devices,'railM');
         label(part,input?x+8:x+w-9,returnY-3,'M','sm',input?'start':'end');
       }
       for(const r of g.rows){
-        const y=rowY(r),cx=input?390:670,fx=input?x+w:x,ox=input?1:-1;
-        const row=add('g',{'data-address':r.address,'aria-label':r.address+' · '+r.name},cpu);
-        r.pinCell=row;markTerminal(row,pinRecord(r.pin),'connected');
-        r.frame=rect(row,input?393:534,y-17,133,34,input?'#dce6da':'#ead5b4','#95a597',4);
-        label(row,cx+ox*14,y-2,r.address,'mono',input?'start':'end');
-        r.pinStatus=label(row,cx+ox*14,y+12,terminalName(pinRecord(r.pin))+' · spojeno','sm',input?'start':'end');
-        r.flag=rect(row,input?492:543,y-10,23,20,'#44584b','none',4);
-        r.value=label(row,input?503:554,y+5,'—','pale mono','middle');
-        row.onclick=()=>{el('mountChannel').value=b.focus===r.address?'':r.address;el('mountChannel').onchange();};
-        const id=r.address+'/signal';
+        const y=rowY(r),pt=cpu.points.get(r.pin),fx=input?x+w:x+rightShift;
+        const id=r.address+'/signal',lane=input?cpuY-12-r.bit*12:cpuBottom+15+r.bit*12,
+          sideLane=input?312+r.bit*7:940+r.bit*9;
         const tag=input?(r.sensor?(g.id==='thermostat'?(r.bit===2?'OUT H':'OUT C'):'OUT'):r.bit===1?'12':'14'):'A1 / +';
-        cable(id,'cpu'+r.address,'field'+r.address,cx,y,fx,y,'PLC '+r.pin,g.title+' · '+(isSignalHead?r.name.split(' · ').pop():tag),signal,[r.address]);
+        const d='M'+pt.x+' '+pt.y+'V'+lane+'H'+sideLane+'V'+y+'H'+fx;
+        cable(id,'cpu'+r.address,'field'+r.address,pt.x,pt.y,fx,y,'PLC '+r.pin,g.title+' · '+(isSignalHead?r.name.split(' · ').pop():tag),signal,[r.address],'cpu'+r.address,d,r.pin);
         r.required=[...g.required,id];r.lamps=[];r.contact=null;r.h1wire=null;
         if(input){
           const name=g.id==='thermostat'?(r.bit===2?'Sonda i termostat':'Zahtjev hlađenja'):r.title;
@@ -9882,8 +9948,8 @@ const TransferEvidence=(()=>{
     }
     for(const p of portData){
       const g=add('g',{class:'socket','data-port':p.id,'aria-label':p.name});
-      dot(g,p.x,p.y,11,'transparent');add('circle',{cx:p.x,cy:p.y,r:9,class:'ring'},g);
-      dot(g,p.x,p.y,5.5,'#45594c','#f0f3ea');wire(g,'M'+(p.x-2)+' '+(p.y+2)+'l4 -4','#d2dbca',1.5);
+      dot(g,p.x,p.y,p.physical?9:11,'transparent');add('circle',{cx:p.x,cy:p.y,r:9,class:'ring'},g);
+      if(!p.physical){dot(g,p.x,p.y,5.5,'#45594c','#f0f3ea');wire(g,'M'+(p.x-2)+' '+(p.y+2)+'l4 -4','#d2dbca',1.5);}
       add('title',{},g,p.name);
       const button=document.createElement('button');button.type='button';button.textContent=p.name;
       button.onclick=()=>boardPick(p.id);el('mountPorts').append(button);
@@ -9914,7 +9980,7 @@ const TransferEvidence=(()=>{
       const wired=wireConnected(r.address+'/signal'),terminalState=wired?'connected':'free';
       markTerminal(r.pinCell,pinRecord(r.pin),terminalState);
       r.frame.setAttribute('fill',terminalStates[terminalState][0]);r.frame.setAttribute('stroke',b.focus===r.address?'#9c6619':terminalStates[terminalState][1]);r.frame.setAttribute('stroke-width',b.focus===r.address?3:1);
-      r.pinStatus.textContent=b.profile==='works'?terminalStates[terminalState][2]:terminalName(pinRecord(r.pin))+' · '+(wired?'spojeno':'bez voda');
+      r.pinStatus.textContent=terminalName(pinRecord(r.pin))+' · '+r.address+' · '+terminalStates[terminalState][2];
       const y=157+r.bit*59;
       if(r.contact)r.contact.setAttribute('d','M156 '+(y+11)+(val===null?'h8m10 0h8':val?'h28':'l25 -10'));
       if(r.h1wire&&r.panel)r.h1wire.setAttribute('d',h1?'M934 '+(y+17)+'H960':'M934 '+(y+17)+'l17 -7');
