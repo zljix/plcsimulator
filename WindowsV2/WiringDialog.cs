@@ -7,12 +7,11 @@ internal sealed class WiringDialog : Form
     readonly Circuit model;readonly Action changed;
     readonly ComboBox a=new ComboBox(), b=new ComboBox();
     readonly ListBox wires=new ListBox{Dock=DockStyle.Fill,IntegralHeight=false};
-    readonly TerminalOverview terminals;
     readonly Label message=Style.Label("Odaberi priključnice za dodavanje ili označi vodič na popisu.");
     internal WiringDialog(Circuit model,Action changed)
     {
-        this.model=model;this.changed=changed;terminals=new TerminalOverview(model){Dock=DockStyle.Bottom,Height=350};Text="Ožičenje R5  ·  S0 = 0";StartPosition=FormStartPosition.CenterParent;
-        Size=new Size(Math.Min(1180,Screen.FromControl(this).WorkingArea.Width-30),Math.Min(760,Screen.FromControl(this).WorkingArea.Height-30));MinimumSize=new Size(490,390);MinimizeBox=false;ShowInTaskbar=false;BackColor=Style.Paper;
+        this.model=model;this.changed=changed;Text="Ožičenje R5  ·  S0 = 0";StartPosition=FormStartPosition.CenterParent;
+        Size=new Size(540,480);MinimumSize=new Size(490,320);MinimizeBox=false;ShowInTaskbar=false;BackColor=Style.Paper;
         Font=new Font("Segoe UI",9);
         var top=new FlowLayoutPanel{Dock=DockStyle.Top,AutoSize=true,Padding=new Padding(7)};
         SetCombo(a,"Prvi kraj");SetCombo(b,"Drugi kraj");b.SelectedIndex=1;
@@ -34,7 +33,7 @@ internal sealed class WiringDialog : Form
             if(Confirm("Vratiti početno ožičenje osam ulaza i četiri trošila?") && model.Restore())Reload("Vraćeno je početno ožičenje.");
         }));
         message.Dock=DockStyle.Bottom;message.AutoSize=false;message.Height=36;message.Padding=new Padding(7);
-        Controls.Add(wires);Controls.Add(terminals);Controls.Add(message);Controls.Add(top);Controls.Add(bottom);
+        Controls.Add(wires);Controls.Add(message);Controls.Add(top);Controls.Add(bottom);
         Reload(null);
     }
     void SetCombo(ComboBox combo,string title)
@@ -48,7 +47,7 @@ internal sealed class WiringDialog : Form
     }
     void Reload(string text)
     {
-        terminals.UpdatePins();wires.Items.Clear();foreach(var wire in model.Wires)wires.Items.Add(wire.A+"   —   "+wire.B);
+        wires.Items.Clear();foreach(var wire in model.Wires)wires.Items.Add(wire.A+"   —   "+wire.B);
         if(text!=null){message.Text=text;changed();}
     }
 }

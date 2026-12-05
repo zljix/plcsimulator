@@ -5,8 +5,7 @@ on:
       - 'WindowsV2/**'
       - 'Windows/Plc.cs'
       - 'Windows/Station.cs'
-      - 'TIA/PLC700_R5/CPU1214C_stezaljke.csv'
-      - 'downloads/PLC700_R5_TIA_V14_v2.2_Windows_x64.zip'
+      - 'downloads/PLC700_R5_TIA_V14_v2.1_Windows_x64.zip'
       - 'windows-izdanja/**'
       - 'index.html'
       - '.github/workflows/windows-r5-tia.yml'
@@ -32,5 +31,5 @@ jobs:
           python WindowsV2/checks/run.py
       - uses: actions/upload-artifact@v4
         with:
-          name: PLC700-R5-TIA-V14-v2.2
-          path: downloads/PLC700_R5_TIA_V14_v2.2_Windows_x64.zip
+          name: PLC700-R5-TIA-V14-v2.1
+          path: downloads/PLC700_R5_TIA_V14_v2.1_Windows_x64.zip

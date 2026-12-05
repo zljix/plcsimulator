@@ -19,7 +19,7 @@ from resvg_py import svg_to_bytes
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 NAME = "PLC700_R5_TIA_v2"
-ARCHIVE = ROOT / "downloads" / "PLC700_R5_TIA_V14_v2.2_Windows_x64.zip"
+ARCHIVE = ROOT / "downloads" / "PLC700_R5_TIA_V14_v2.1_Windows_x64.zip"
 SVG = "http://www.w3.org/2000/svg"
 
 
@@ -77,8 +77,7 @@ def compile_exe(build):
         buzzer.writeframes(b"".join(struct.pack("<h", round(1450 * math.sin(i*2*math.pi*660/8000)))
                                     for i in range(1600)))
     for path, key in [(build / "plate.png", "Plate"), (build / "wiring.tsv", "Wiring"), (build / "buzzer.wav", "Buzzer"),
-                      (HERE / "Upute.txt", "Guide"),
-                      (ROOT / "TIA/PLC700_R5/CPU1214C_stezaljke.csv", "CpuTerminals")]:
+                      (HERE / "Upute.txt", "Guide")]:
         args.append("/resource:" + str(path) + "," + key)
     sources = [ROOT / "Windows" / name for name in ("Plc.cs", "Station.cs")]
     sources += sorted(HERE.glob("*.cs"))

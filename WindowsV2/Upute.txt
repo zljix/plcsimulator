@@ -1,4 +1,4 @@
-PLC-700 R5 · Windows v2.2
+PLC-700 R5 · Windows v2.1
 Programiranje u TIA Portalu V14
 
 CPU Siemens SIMATIC S7-1200 1214C AC/DC/RLY (6ES7214-1BG40-0XB0), firmware V4.2 (odgovarajući servisni paket TIA V14), STEP 7 Basic V14, standardni S7-PLCSIM V14, HMI KTP700 Basic PN / WinCC Basic V14.
@@ -37,5 +37,3 @@ Početni spoj uključuje osam ulaza i četiri trošila. Pritisni Prikaži vodič
 
 
 KTP700 ostaje prazan bez WinCC programa. Stvarni HMI runtime pokreće se zasebno. Integracija nije automatska; potvrdi kompilaciju i rad programa u školskom TIA V14/PLCSIM V14.
-
-Sve stezaljke CPU-a: u Ožičenje ili zasebnom pregledu vidljivi su svih 35 priključaka X10, X11 i X12. Boja prikazuje vodič, ne bit; 1/2 VODA označava samo jedan spojen kraj prednjeg suhog kontakta. Rezervne stezaljke nisu dodatne prednje priključnice. P1/P2 su interno povezani.
