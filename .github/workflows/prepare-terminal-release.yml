@@ -1,0 +1,55 @@
+name: Build and verify 0.51 physical CPU diagrams
+on:
+  push:
+    branches:
+      - sve-stezaljke-1214c
+    paths:
+      - .github/workflows/prepare-terminal-release.yml
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: prepare-terminal-release
+  cancel-in-progress: false
+jobs:
+  package:
+    runs-on: windows-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: sve-stezaljke-1214c
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install playwright==1.62.0
+      - run: python tests/analog-model.py
+      - run: python tests/cpu-terminal-profile.py
+      - run: python tools/build_release.py
+      - run: python tests/classroom-panel.py
+      - run: python tests/windows-panel-view.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PLC-physical-CPU-0.51
+          path: |
+            index.html
+            downloads/*0.51*.zip
+      - name: Save tested release files on the candidate branch
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ((git rev-parse HEAD).Trim() -ne $env:GITHUB_SHA) { throw 'Release branch changed during checkout' }
+          $paths = @('index.html', 'downloads/PLC_panel_S7-1200_1214C_v0.51_Windows_x64.zip', 'downloads/PLC_TIA_PLCSIM_0.51.zip')
+          foreach ($path in $paths) {
+            if (!(Test-Path -LiteralPath $path -PathType Leaf)) { throw "Missing $path" }
+          }
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- $paths
+          if ($LASTEXITCODE -ne 0) { throw 'git add failed' }
+          git diff --cached --quiet
+          if ($LASTEXITCODE -eq 0) { throw 'Expected generated release files' }
+          git commit -m "Package verified PLC 0.51 diagrams; R5 v2.1 unchanged"
+          if ($LASTEXITCODE -ne 0) { throw 'git commit failed' }
+          git push origin HEAD:refs/heads/sve-stezaljke-1214c
+          if ($LASTEXITCODE -ne 0) { throw 'git push failed' }

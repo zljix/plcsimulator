@@ -18,6 +18,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python tests/analog-model.py
+      - run: python tests/cpu-terminal-profile.py
       - name: Build current release
         id: release
         shell: pwsh

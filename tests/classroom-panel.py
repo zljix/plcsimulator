@@ -310,13 +310,85 @@ def test_stations(page):
     expect(page.locator("#trRemaining")).to_contain_text("Do promjene")
 
 
+def test_physical_cpu_wiring(page):
+    expected = {f"X10.{i}" for i in range(1,21)} | {f"X11.{i}" for i in range(1,4)} | {f"X12.{i}" for i in range(1,13)}
+    def verify_map(node):
+        pins = node.locator("[data-cpu-pin]")
+        assert pins.count() == 35
+        assert set(pins.evaluate_all("ns=>ns.map(n=>n.dataset.cpuPin)")) == expected
+        expect(node.locator('[data-cpu-pin="X11.2"]')).to_have_attribute("data-cpu-address", "%IW64")
+        expect(node.locator('[data-cpu-pin="X11.3"]')).to_have_attribute("data-cpu-address", "%IW66")
+        expect(node.locator('[data-cpu-pin="X12.12"]')).to_have_attribute("data-cpu-address", "%Q1.1")
+        expect(node.locator('[data-cpu-pin="X10.20"]')).to_have_attribute("data-terminal-state", "reserve")
+    def open_map(selector, count=1):
+        page.locator(selector).click()
+        maps=page.locator("#mountBoard [data-cpu-terminal-map]")
+        expect(maps).to_have_count(count)
+        for i in range(count):
+            verify_map(maps.nth(i))
+        return maps
+    def state(node,pin,value):
+        expect(node.locator(f'[data-cpu-pin="{pin}"]')).to_have_attribute("data-terminal-state",value)
+    page.goto(URL+"?pokus=e06")
+    page.locator("#r5Wiring summary").click()
+    assert page.locator("#r5Station [data-cpu-pin]").count()==0
+    assert page.locator("#r5Face [data-jack]").count()==76
+    for station in ("#manualStation","#beltStation","#sortStation"):
+        page.locator(station).click()
+        if station=="#sortStation":
+            page.locator("#startSortG").click()
+        maps=open_map('#mainRefLinks [data-reference="wire"]')
+        state(maps.first,"X10.7","connected")
+        state(maps.first,"X12.2","connected")
+        state(maps.first,"X11.2","reserve")
+        if station=="#manualStation":
+            page.locator("#mountPractice").click()
+            state(maps.first,"X10.7","free")
+            page.locator('#mountBoard [data-port="cpu%I0.0"]').click()
+            page.locator('#mountBoard [data-port="field%I0.0"]').click()
+            state(maps.first,"X10.7","connected")
+            page.locator("#mountUndo").click()
+            state(maps.first,"X10.7","free")
+            page.locator("#mountView").click()
+            state(maps.first,"X10.7","connected")
+            page.locator("#mountSymbols summary").click()
+            verify_map(page.locator("#wireSheets [data-cpu-terminal-map]").first)
+        page.locator("#refClose").click()
+    for station in ("#openTraffic","#openHouse"):
+        page.locator(station).click()
+        maps=open_map('#plantDialog [data-reference="wire"]')
+        state(maps.first,"X10.7","connected")
+        state(maps.first,"X12.2","connected")
+        page.locator("#refClose").click()
+        page.locator("#plantClose").click()
+    page.locator("#openRoad").click()
+    for kind in ("simple","cross","works"):
+        page.locator(f'#roadDialog [data-road="{kind}"]').click()
+        maps=open_map('#roadDialog [data-reference="wire"]',2 if kind=="works" else 1)
+        for i in range(2 if kind=="works" else 1):
+            state(maps.nth(i),"X12.2","connected")
+            state(maps.nth(i),"X10.7","virtual" if kind=="works" else "reserve")
+            state(maps.nth(i),"X12.1","fixed")
+        if kind=="cross":
+            state(maps.first,"X12.7","fixed")
+            state(maps.first,"X12.8","connected")
+        page.locator("#mountPractice").click()
+        for i in range(2 if kind=="works" else 1):
+            state(maps.nth(i),"X12.2","free")
+        page.locator("#mountView").click()
+        page.locator("#refProject").click()
+        assert page.locator("#mountBoard").bounding_box()["width"] >= 900
+        page.locator("#refClose").click()
+    page.locator("#roadClose").click()
+
+
 def main():
     with tempfile.TemporaryDirectory() as work, sync_playwright() as driver:
         exe = os.getenv("PLC_CHROMIUM")
         launch = {"executable_path": exe} if exe else {"channel": "msedge"} if os.name == "nt" else {}
         with driver.chromium.launch(**launch) as browser:
             errors = []
-            for check in (test_digital, test_switches_and_sensors, test_analog, test_projects, test_layout, test_packages, test_stations):
+            for check in (test_digital, test_switches_and_sensors, test_analog, test_projects, test_layout, test_packages, test_stations, test_physical_cpu_wiring):
                 with browser.new_context(viewport={"width": 1366, "height": 768}, accept_downloads=True) as context:
                     page = context.new_page()
                     page.set_default_timeout(4500)
