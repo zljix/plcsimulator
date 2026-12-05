@@ -1,5 +1,6 @@
 """Build the standalone Windows R5 panel. Requires resvg-py and Pillow only at build time."""
 import argparse
+import hashlib
 import io
 import json
 import math
@@ -18,8 +19,8 @@ from resvg_py import svg_to_bytes
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
-NAME = "PLC700_R5_TIA_v2"
-ARCHIVE = ROOT / "downloads" / "PLC700_R5_TIA_v2.0_Windows_x64.zip"
+NAME = "PLC700_R5_Basic_V14"
+ARCHIVE = ROOT / "downloads" / "PLC700_R5_STEP7_Basic_V14_v2.1_Windows_x64.zip"
 SVG = "http://www.w3.org/2000/svg"
 
 
@@ -45,10 +46,24 @@ def panel_assets(build):
     for node in face.iter():
         if "font-family" in node.attrib:
             node.set("font-family", "monospace" if "Mono" in node.get("font-family") else "sans-serif")
-    # The unprogrammed MTP700 shows blank glass in this PLC-only edition.
+    labels = {"S7-1200 G2  /  MTP700": "S7-1200  /  KTP700 Basic PN",
+              "S7-1200 G2": "S7-1200", "MTP700 Unified Comfort": "KTP700 Basic PN"}
+    for node in face.iter("{%s}text" % SVG):
+        if node.text in labels:
+            node.text = labels.pop(node.text)
+    if labels:
+        raise ValueError("Missing R5 device labels: " + ", ".join(labels))
+    # KTP700 Basic has eight function keys below the unprogrammed display.
     hmi = face.find(".//*[@id='r5Hmi']")
     ET.SubElement(hmi, "{%s}rect" % SVG, dict(x="30.8", y="30", width="152.4",
                   height="91.44", rx="1", fill="#152328", stroke="#47565a"))
+    for key in range(8):
+        x = 33 + key * 19
+        ET.SubElement(hmi, "{%s}rect" % SVG, dict(x=str(x), y="124", width="15",
+                      height="10", rx="1", fill="#52656b", stroke="#849397"))
+        key_label = ET.SubElement(hmi, "{%s}text" % SVG, {"x": str(x + 7.5), "y": "131.1",
+                                  "text-anchor": "middle", "font-size": "5.5", "fill": "#ffffff"})
+        key_label.text = "F" + str(key + 1)
     ET.register_namespace("", SVG)
     font = "Arial" if os.name == "nt" else "DejaVu Sans"
     mono = "Consolas" if os.name == "nt" else "DejaVu Sans Mono"
@@ -63,12 +78,12 @@ def compile_exe(build):
         framework = Path(os.environ["WINDIR"]) / "Microsoft.NET" / "Framework64" / "v4.0.30319"
         compiler = [str(framework / "csc.exe"), "/nologo", "/utf8output"]
     else:
-        framework = Path(os.environ.get("PLC_FRAMEWORK_REF_DIR", "/usr/lib/mono/4.0-api"))
+        framework = Path(os.environ.get("PLC_FRAMEWORK_REF_DIR", "/usr/lib/mono/4.5.2-api"))
         compiler = [os.environ.get("PLC_MCS", "mcs"), "-noconfig", "-nostdlib"]
     refs = ["System", "System.Core", "System.Drawing", "System.Windows.Forms"]
     args = ["/r:" + ref + ".dll" for ref in refs] if os.name == "nt" else [
         "/r:" + str(framework / (ref + ".dll")) for ref in ["mscorlib", *refs]]
-    args += ["/target:winexe", "/platform:x64", "/define:R5_TIA_ONLY", "/optimize+", "/codepage:65001",
+    args += ["/target:winexe", "/platform:x64", "/optimize+", "/codepage:65001",
              "/out:" + str(build / (NAME + ".exe"))]
     if os.name == "nt":
         args.append("/win32manifest:" + str(HERE / "app.manifest"))
@@ -79,8 +94,11 @@ def compile_exe(build):
     for path, key in [(build / "plate.png", "Plate"), (build / "wiring.tsv", "Wiring"), (build / "buzzer.wav", "Buzzer"),
                       (HERE / "Upute.txt", "Guide")]:
         args.append("/resource:" + str(path) + "," + key)
-    sources = [ROOT / "Windows" / name for name in ("Plc.cs", "Station.cs")]
-    sources += sorted(HERE.glob("*.cs"))
+    driver = HERE / "lib" / "S7.Net.dll"
+    if hashlib.sha256(driver.read_bytes()).hexdigest() != "47d841729d07958675ff2162874b434f9b18d8d5d6c897e61294039b2219d80d":
+        raise ValueError("Unexpected S7.Net Plus 0.16.0 net452 assembly")
+    args.append("/r:" + str(driver))
+    sources = sorted(HERE.glob("*.cs"))
     subprocess.run(compiler + args + list(map(str, sources)), check=True)
 
 
@@ -91,7 +109,10 @@ def build_to(build):
     ARCHIVE.parent.mkdir(exist_ok=True)
     with zipfile.ZipFile(ARCHIVE, "w", zipfile.ZIP_DEFLATED) as z:
         z.write(build / (NAME + ".exe"), NAME + ".exe")
-        z.write(HERE / "Upute.txt", "Upute.txt")
+        z.write(HERE / "lib" / "S7.Net.dll", "S7.Net.dll")
+        z.write(HERE / "lib" / "S7.Net-LICENSE.txt", "S7.Net-LICENSE.txt")
+        z.writestr("Upute.txt", (HERE / "Upute.txt").read_text(encoding="utf-8").replace("\n", "\r\n").encode("utf-8-sig"))
+        z.write(HERE / "TIA" / "R5_V14.scl", "TIA/R5_V14.scl")
     print(ARCHIVE)
 
 

@@ -1,50 +1,67 @@
-PLC-700 R5 · Windows v2.0
-Programiranje u TIA Portalu
+PLC-700 R5 · STEP 7 Basic V14 · Windows v2.1
 
-Raspakiraj ZIP i pokreni PLC700_R5_TIA_v2.exe na Windowsu x64. Prednja ploča radi lokalno. Za izvršavanje vlastitog PLC programa potrebni su STEP 7 u TIA Portalu V21 i S7-PLCSIM Advanced V8.0. Panel pristupa Siemensovu lokalnom x64 API-ju koji se instalira s Advancedom. Datoteka projekta ostaje u TIA Portalu.
+Prvi pokus
+Pritiskom na START na R5 uključit će se zelena H1 ako tvoj program u virtualnom PLC-u spoji ulaz %I0.0 s izlazom %Q0.0. R5 šalje tipkala i potenciometre te prima izlaze nakon svakog potvrđenog ciklusa razmjene.
 
-Jedno računalo
+Što treba pripremiti
+• Windows na kojem radi tvoja instalacija STEP 7 Basic V14 i odgovarajući standardni S7-PLCSIM V14 (za SP1 odaberi odgovarajući SP). Panel je aplikacija za Windows x64 i .NET Framework 4.5.2 ili noviji. Raspakiraj cijeli ZIP u jednu mapu.
+• Preuzmi besplatni NetToPLCsim s https://sourceforge.net/projects/nettoplcsim/files/ i raspakiraj ga na računalo sa Siemensovim simulatorom. Ovaj dodatak povezuje Windows panel sa standardnim PLCSIM-om. Za ovaj pokus dovoljna je postojeća licenca STEP 7 Basic V14.
+• U katalogu PLC-a odaberi SIMATIC S7-1200 → CPU 1212C DC/DC/Rly, 6ES7212-1HE40-0XB0, firmware V4.2. Ugrađeno je osam digitalnih ulaza, šest relejnih izlaza i dva analogna ulaza 0–10 V. R5 prikazuje četiri izlazna kontakta i dva potenciometra. Priključnice R5 predstavljaju raspored na nastavnom panelu.
+• Za projektiranje HMI-ja odaberi SIMATIC HMI → Basic Panels → KTP700 Basic, PROFINET, 6AV2123-2GB03-0AX0. Njegov projekt radi u WinCC Basic V14. Za prvi PLC pokus HMI je opcionalan. Staklo na R5 je prazno. Svoje zaslone prikazuješ u Siemensovoj HMI simulaciji.
+• Za ovu postaju odabrali smo V14. PLCSIM uz V12 ne simulira S7-1200, a KTP700 Basic druge generacije konfigurira se od WinCC V13.
 
-1. U TIA Portalu izradi projekt. Odaberi SIMATIC S7-1200 G2, CPU 1212C DC/DC/RLY, 6ES7212-1HG50-0XB0, firmware V4.1. U postavkama projekta omogući podršku za simulaciju pri prevođenju ako je potrebna. Postavi početne adrese za digitalne ulaze i izlaze na bajt 0.
-2. U S7-PLCSIM Advancedu odaberi lokalnu komunikaciju PLCSIM (Softbus). Pokreni instancu za S7-1200 G2 i zabilježi njezin naziv, primjerice PLC_1.
-3. U cikličkom bloku OB1 napiši program u LAD-u, FBD-u ili SCL-u. Prevedi hardver i softver. Učitaj ih naredbom Download to device u virtualnu CPU i postavi je u RUN.
-4. U aplikaciji uključi panel i ostavi S0 na 0. Upiši isti naziv instance. Za osnovno digitalno ožičenje ostavi opciju analognih ulaza isključenom. Pritisni Poveži. Kada se prikaže CPU RUN, klikni S0 na prednjoj ploči da dovedeš +24L.
-5. Za prvu provjeru stavi u OB1 jedan normalno otvoren kontakt %I0.0 i na njegov kraj zavojnicu %Q0.0. Uz početno ožičenje drži START. U TIA praćenju trebaju se uključiti %I0.0 i %Q0.0, a na panelu zelena H1. Otpusti START i provjeri da se sva tri signala ugase.
+1. Pripremi PLC projekt
+U TIA Portalu napravi novi nastavni projekt s navedenom CPU. Kao adresu virtualne CPU možeš odabrati 192.168.10.10. Pod Device configuration → Device overview provjeri početne I/O adrese: digitalni ulazi %IB0, digitalni izlazi %QB0, prvi ugrađeni analogni kanal %IW64 i drugi %IW66. Zadaj te početne adrese ako katalog predloži druge.
+Pod CPU properties → Protection & Security → Connection mechanisms uključi “Permit access with PUT/GET communication from remote partner” za ovaj simulacijski projekt. Blokovi iz paketa pripremljeni su za procesnu sliku virtualne CPU.
+U stablu PLC-a otvori External source files → Add new external file i iz podmape TIA odaberi R5_V14.scl. Desni klik na izvor → Generate blocks from source. Dobit ćeš globalni DB R5_Panel, FB R5_Ulazi, FC R5_Izlazi i probni FC R5_Proba. U svojstvima R5_Panel odaberi ručno numeriranje i dodijeli broj 100. Provjeri da je isključen Optimized block access. Broj 100 mora biti slobodan. U tablici DB-a provjeri pomake: Potpis 0.0, BrojOkvira 4.0, P1 8.0, P2 10.0, Potvrda 12.0. Početna vrijednost Potpis je 16#52354231.
 
-Dva računala
+2. Napiši prvi program u LAD-u ili FBD-u
+U cikličkom bloku Main [OB1] složi tri mreže ovim redoslijedom.
+Mreža 1 — bezuvjetan poziv FB-a R5_Ulazi. Za njegovu memoriju prihvati ponuđeni novi instancijski DB. Ovaj blok na početku ciklusa prenosi signale s panela u procesnu sliku ulaza.
+Mreža 2 — u LAD-u spoji normalno otvoren kontakt START (%I0.0) na zavojnicu H1 (%Q0.0). U FBD-u dodijeli vrijednost START izlazu H1. Imena možeš unijeti u PLC tags kao Bool.
+Mreža 3 — bezuvjetan poziv FC-a R5_Izlazi. On čita izlaze nakon učeničke logike i potvrđuje primitak ulaza. Nove učeničke mreže umeći između dva poziva. Za prvu provjeru odmah nakon uvoza možeš u mreži 2 pozvati gotovi R5_Proba. On sadrži oba pokusa: START upravlja H1, a P1 iznad ili točno na 5,0 V uključuje H2. Kada upisuješ vlastite mreže, ukloni poziv R5_Proba kako bi svaki izlaz imao samo jednog pisca.
+Ako tvoja instalacija to traži, u svojstvima projekta pod Protection uključi “Support simulation during block compilation”. Prevedi hardver i softver (Compile). Odaberi CPU i Start simulation. Učitaj projekt u pokrenuti PLCSIM V14 naredbom Download to device i postavi CPU u RUN. Na jednom računalu u početku pokreni jednu virtualnu CPU.
+Ako želiš zasebno provjeriti samo svoju logiku u Siemensovoj SIM tablici, testiraj kopiju OB1 bez poziva R5_Ulazi. Dok se taj poziv izvršava, on u svakom ciklusu piše ulaze s panela.
 
-Na računalu s panelom pokreni i PLCSIM Advanced. U njemu odaberi TCP/IP Single Adapter, poveži Siemensov Virtual Switch s mrežnim adapterom prema drugom računalu i dodijeli virtualnoj CPU jedinstvenu IP adresu u toj podmreži. Na drugom računalu u TIA Portalu odaberi mrežno sučelje spojeno na istu mrežu te preuzmi program na IP adresu virtualne CPU. U aplikaciji na prvom računalu i dalje upiši lokalni naziv instance. Prijenos programa do CPU-a i razmjena signala s panelom dva su odvojena koraka.
+3. Poveži R5 na jednom računalu
+Pokreni NetToPLCsim s ovlastima koje zatraži za preuzimanje TCP porta 102. Na namjenskom računalu za vježbe provjeri poruku “Port 102 OK”. Odaberi Add i dodaj postaju. U Network IP Address odaberi lokalnu adresu mosta (127.0.0.1 ako je ponuđena, inače adresu mrežnog adaptera školskog računala). U Plcsim IP Address odaberi virtualnu CPU iz prethodnog koraka, primjerice 192.168.10.10. Postavi Rack 0, Slot 1 i pokreni Start Server. Ako NetToPLCsim traži port prije pokretanja Siemensovih alata, zatvori simulator, pokreni most pa ponovi pokretanje CPU i odabir postaje.
+Otvori PLC700_R5_Basic_V14.exe, odaberi Uključi panel, ostavi S0 na 0 i u polje IPv4 mosta prepiši adresu iz Network IP Address. Pritisni Poveži. Tek kad OB1 potvrdi razmjenu, uključi S0. Drži START, provjeri da svijetli H1, zatim otpusti START. U praćenju OB1 i na R5 prati isti prijelaz. U početnom spoju otpušteno tipkalo STOP daje 1 na %I0.1 dok je +24L aktivan.
 
-Početno ožičenje i TIA adrese
+4. Rad na dva računala
+Računalo s TIA Portalom pokreće STEP 7 Basic V14, PLCSIM V14 i NetToPLCsim. Program se učitava u njegov lokalni PLCSIM. U Network IP Address mosta odaberi LAN adresu tog računala, primjerice 192.168.10.20. U Plcsim IP Address odaberi adresu virtualne CPU iz projekta, primjerice 192.168.10.10.
+Na drugom računalu pokreni samo R5. Kao adresu mosta upiši 192.168.10.20. Oba računala trebaju biti povezana nastavnom mrežom s dostupnim TCP portom 102 na računalu s mostom. Adresa koju upisuješ u R5 pripada mostu. Svaka virtualna CPU služi jednoj skupini i jednom aktivnom panelu.
 
-%I0.0   I1   START      normalno otvoreno tipkalo
-%I0.1   I2   STOP       normalno zatvoren kontakt, 1 kada je otpušten i napajan
-%I0.2   I3   S1         normalno otvoreno tipkalo
-%I0.3   I4   S2         normalno otvoreno tipkalo
-%I0.4   I5   SW1        zadržna sklopka
-%I0.5   I6   SW2        zadržna sklopka
-%I0.6   I7   LS         krajnji prekidač, spojen na radni kontakt
-%I0.7   I8   B1         PNP senzor, klik približava ili udaljuje metalnu metu
+5. Tipkala, potenciometri i izlazi
+%I0.0   I1   START     radni kontakt
+%I0.1   I2   STOP      mirni kontakt (1 kada je otpušten i napajan)
+%I0.2   I3   S1        radni kontakt
+%I0.3   I4   S2        radni kontakt
+%I0.4   I5   SW1       sklopka
+%I0.5   I6   SW2       sklopka
+%I0.6   I7   LS        krajnji prekidač
+%I0.7   I8   B1        induktivni senzor
+%IW64   AI0  P1        0–10 V, 0–27648 (PLC oznaka tipa Int)
+%IW66   AI1  P2        0–10 V, 0–27648 (PLC oznaka tipa Int)
+%Q0.0   Q1   H1        zelena svjetiljka
+%Q0.1   Q2   H2        žuta svjetiljka
+%Q0.2   Q3   H3        crvena svjetiljka
+%Q0.3   Q4   BZ        zujalica
 
-%Q0.0   Q1   H1         zelena signalizacija
-%Q0.1   Q2   H2         žuta signalizacija
-%Q0.2   Q3   H3         crvena signalizacija
-%Q0.3   Q4   BZ         zujalica sa svjetlosnim pokazivačem
+Drugi pokus — u OB1 ispred R5_Izlazi dodaj usporedbu tipa Int: AI0 >= 13824 vodi na H2. Uključi S0 i zakreni P1 najprije na 4,9 V (13548), zatim na 5,0 V (13824). H2 se treba uključiti na 5,0 V. P2 je nezavisan. U TIA tablici praćenja provjeri da P2 pri 10,0 V daje 27648 na %IW66. Isključi S0: oba napona i svi ulazi vraćaju se na nulu.
 
-Na desnoj strani bitovi su poredani od .0 slijeva. Procesna slika prikazuje posljednje očitanje iz virtualne CPU. Stanje na panelu prikazuje stvarni rezultat spoja. Svaki izlaz Q zatvara vlastiti suhi kontakt. Za svijetljenje trošilu trebaju +24L preko kontakta i povrat na M. Dva pomoćna releja mogu se spojiti preko izvoda svitka A1/A2 i preklopnog kontakta 11/12/14.
+6. Rukovanje i dijagnostika
+Vodiče prespajaj pri S0 = 0. Klikni dvije priključnice za dodavanje vodiča, a ponovni odabir istog para uklanja spoj. Ožičenje omogućuje povrat početnog spoja. Svjetiljka mora biti spojena na napajanje i povratni vod. Nakon kratkog spoja isključi S0, ukloni kratki spoj i odaberi Vrati F3. F11 uključuje prikaz preko cijelog zaslona, Esc ga zatvara. A = START, S = STOP, D = S1, F = S2, L = LS. Kotačić miša iznad potenciometra mijenja napon za 0,1 V.
+Ako nema veze, provjeri redom RUN u PLCSIM-u, status poslužitelja u NetToPLCsim-u, njegovu mrežnu adresu, Rack/Slot 0/1 i dostupnost porta. Ako DB100 nije dostupan, provjeri PUT/GET, broj DB-a, standardni pristup i preuzimanje prevedenih blokova. Ako veza postoji, a OB1 ne potvrđuje razmjenu, provjeri oba poziva i njihov redoslijed.
+Pri prekidu veze panel gasi radnu granu. PLC blok nakon dvije sekunde bez novih okvira spušta simulirane ulaze na nulu dok CPU izvršava OB1. Nakon popravka uspostavi vezu i ponovno uključi S0. Isti se postupak primjenjuje nakon zaustavljanja i ponovnog pokretanja CPU-a.
 
-Potenciometri P1 i P2
+7. Prva HMI slika u WinCC Basicu
+U isti projekt dodaj KTP700 Basic PN. U čarobnjaku za HMI odaberi PLC_1 kao komunikacijskog partnera i izradi početnu sliku. Na nju postavi krug s animacijom boje prema Bool oznaci H1 (%Q0.0), primjerice sivo za 0 i zeleno za 1. Prevedi HMI i pokreni Start simulation za HMI na istom računalu na kojem već radi virtualni PLC. Uz aktivan program START → H1 usporedi krug u Siemensovu prozoru i lampicu na R5.
 
-Za razmjenu analognih vrijednosti konfiguriraj u TIA projektu dva naponska AI kanala u procesnoj slici. Uskladi početnu adresu modula tako da prvi kanal koristi %IW64, a drugi %IW66. Zasebno rezerviraj %I1.4 za signal aktivne radne grane. Provjeri da se odabrane adrese ne preklapaju s drugim signalima. R5 koristi pozitivni raspon 0–10 V. Vrijednost tipa Int iznosi 0 pri 0 V, 13824 pri 5 V i 27648 pri 10 V.
+Status provjere
+Razmjena S7 provjerena je s neovisnim testnim poslužiteljem. Blokove za TIA V14 i pokuse na jednom i na dva računala treba potvrditi na instalaciji STEP 7 Basic V14, PLCSIM V14 i NetToPLCsim. Ovaj paket sadrži SCL izvor za uvoz u novi projekt.
 
-Prije povezivanja označi „Poveži i analogne ulaze”. Uključi S0 i zakreni kotačić P1 ili P2. Kotačić miša iznad potenciometra ugađa po 0,1 V. Pri S0 = 0 obje analogne riječi iznose 0, a %I1.4 je 0. U digitalnom načinu aplikacija razmjenjuje samo digitalne signale. Za promjenu načina odspoji instancu.
-
-Rukovanje prednjom pločom
-
-Tipkalo drži mišem ili tipkovnicom. A = START, S = STOP, D = S1, F = S2, L = LS. SW1 i SW2 mijenjaju položaj klikom. Pod Senzor B1 možeš odabrati metalnu ili plastičnu metu i razmak 0–12 mm. Napajani senzor detektira metal na najviše 4 mm. Za zvučni odziv na izlaz BZ označi Zvuk zujalice BZ. Tipke djeluju i istodobno. F11 otvara cijeli zaslon, a Esc ili desni klik vraća radni prikaz. Polje za naziv instance mora biti izvan fokusa za upravljanje tipkovnicom.
-
-Početni spoj uključuje osam ulaza i četiri trošila. Pritisni Prikaži vodiče za pregled. Pri S0 = 0 klikni dvije priključnice za dodavanje vodiča. Ponovni izbor istog para uklanja taj vodič. U prozoru Ožičenje možeš prespojiti, ukloniti sve vodiče ili vratiti početni spoj. Ako kratki spoj isključi F3, postavi S0 na 0, ukloni kratki spoj i pritisni Vrati F3.
-
-Glavno napajanje i S0 upravljaju panelom. Radno stanje virtualne CPU zadaje se u Siemensovu alatu. Prekid veze ili prelazak CPU-a u STOP gasi prikaz aktivnih izlaza i vraća S0 na 0. Pri odspajanju aplikacija otpušta preuzete ulaze. Zaslon MTP700 na ovoj ploči ostaje prazan. Vlastito WinCC sučelje pokreće se u odgovarajućem Siemensovu runtimeu.
-
-Ako se veza ne uspostavi, provjeri je li na računalu s panelom instaliran lokalni API verzije 8.0 x64, odgovara li naziv instance i je li CPU u RUN-u. Za analogni način provjeri i dodijeljene adrese. Istodobno poveži samo jednu aplikaciju koja upisuje iste ulaze.
+Izvori
+Siemens, firmware V4.2 i STEP 7 Basic V14 — https://support.industry.siemens.com/cs/attachments/109741628/s71200_firmware_update_cpu_v4_2_en-US_en-US.pdf
+Siemens, S7-PLCSIM V14 — https://support.industry.siemens.com/cs/attachments/109741755/S7-PLCSIMenUS_en-US.pdf
+Siemens, vježba s KTP700 Basic — https://www.automation.siemens.com/sce-static/learning-training-documents/tia-portal/visualization-s7-1200/sce-041-101-wincc-basic-ktp700-s7-1200-r1709-en.pdf
+NetToPLCsim — https://sourceforge.net/p/nettoplcsim/wiki/Home/

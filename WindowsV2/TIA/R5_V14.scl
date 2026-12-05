@@ -1,0 +1,75 @@
+DATA_BLOCK "R5_Panel"
+{ S7_Optimized_Access := 'FALSE' }
+VERSION : 1.0
+  NON_RETAIN
+  STRUCT
+    Potpis : DWord := DW#16#52354231;  // DBD0, identifikacija formata R5B1
+    BrojOkvira : UInt;                // DBW4, odavde upisuje panel
+    DigitalniUlazi : Byte;            // DBB6
+    Grana : Byte;                     // DBB7, 1 samo dok je +24L aktivan
+    P1 : Int;                         // DBW8
+    P2 : Int;                         // DBW10
+    Potvrda : UInt;                   // DBW12, odavde upisuje samo PLC
+    UlaziPLC : Byte;                  // DBB14
+    IzlaziPLC : Byte;                 // DBB15
+    Preuzet : UInt;                   // DBW16, broj koji je OB1 preuzeo na pocetku
+  END_STRUCT;
+BEGIN
+END_DATA_BLOCK
+
+FUNCTION_BLOCK "R5_Ulazi"
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 1.0
+  VAR
+    Zadnji : UInt;
+    Spreman : Bool;
+    Nadzor : IEC_TIMER;
+  END_VAR
+  VAR_TEMP
+    Broj : UInt;
+    Novi : Bool;
+    Istek : Bool;
+  END_VAR
+BEGIN
+    #Broj := "R5_Panel".BrojOkvira;
+    #Novi := #Broj <> #Zadnji;
+    #Zadnji := #Broj;
+    #Nadzor.TON(IN := NOT #Novi, PT := T#2s, Q => #Istek);
+    IF #Istek THEN
+        #Spreman := FALSE;
+    ELSIF #Novi AND ("R5_Panel".Grana = B#16#00) THEN
+        #Spreman := TRUE;
+    END_IF;
+
+    // Samo procesna slika virtualne CPU. Ucenicke mreze citaju standardne I adrese.
+    IF #Spreman AND ("R5_Panel".Grana = B#16#01) THEN
+        %IB0 := "R5_Panel".DigitalniUlazi;
+        %IW64 := INT_TO_WORD("R5_Panel".P1);
+        %IW66 := INT_TO_WORD("R5_Panel".P2);
+    ELSE
+        %IB0 := B#16#00;
+        %IW64 := W#16#0000;
+        %IW66 := W#16#0000;
+    END_IF;
+    "R5_Panel".Preuzet := #Broj;
+END_FUNCTION_BLOCK
+
+FUNCTION "R5_Izlazi" : Void
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 1.0
+BEGIN
+    // Poziv iza svih ucenickih mreza. Potvrda se upisuje posljednja.
+    "R5_Panel".Potpis := DW#16#52354231;
+    "R5_Panel".UlaziPLC := %IB0;
+    "R5_Panel".IzlaziPLC := %QB0;
+    "R5_Panel".Potvrda := "R5_Panel".Preuzet;
+END_FUNCTION
+
+FUNCTION "R5_Proba" : Void
+{ S7_Optimized_Access := 'TRUE' }
+VERSION : 1.0
+BEGIN
+    // Opcionalna srednja mreza za prvu provjeru spoja prije pisanja LAD/FBD programa.
+    %Q0.0 := %I0.0;
+    %Q0.1 := WORD_TO_INT(%IW64) >= 13824;
+END_FUNCTION

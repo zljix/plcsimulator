@@ -12,8 +12,7 @@ internal sealed class PanelWindow : Form
     readonly PanelView face;
     readonly Panel right=new Panel();
     readonly FlowLayoutPanel rail=new FlowLayoutPanel(), bar=new FlowLayoutPanel();
-    readonly TextBox name=new TextBox {Text="PLC_1",Width=180,MaxLength=80};
-    readonly CheckBox analog=new CheckBox {Text="Poveži i analogne ulaze",AutoSize=true};
+    readonly TextBox name=new TextBox {Text="127.0.0.1",Width=165,MaxLength=15};
     readonly CheckBox sound=new CheckBox {Text="Zvuk zujalice BZ",AutoSize=true};
     readonly NumericUpDown gap=new NumericUpDown {Minimum=0,Maximum=12,Value=12,Width=48};
     readonly ComboBox material=new ComboBox {DropDownStyle=ComboBoxStyle.DropDownList,Width=165};
@@ -25,16 +24,16 @@ internal sealed class PanelWindow : Form
     readonly Button power,connect,wireToggle,full,fuse;
     PanelSession session;
     bool running,ready,stopping,closing,fullMode;
-    string readI,readQ,detail;
+    string readI,readQ;
     FormWindowState previousState; Rectangle previousBounds;
-    readonly Func<string,Plc> attach;
+    readonly int port;
 
-    internal PanelWindow() : this(Plc.Attach) {}
-    internal PanelWindow(Func<string,Plc> attach)
+    internal PanelWindow() : this(102) {}
+    internal PanelWindow(int port)
     {
-        this.attach=attach;
+        this.port=port;
         buzzer=new SoundPlayer(tone);
-        Text="PLC-700 R5 · TIA | Windows v2.0"; StartPosition=FormStartPosition.CenterScreen;
+        Text="PLC-700 R5 · STEP 7 Basic V14 | Windows v2.1"; StartPosition=FormStartPosition.CenterScreen;
         Font=new Font("Segoe UI",9); AutoScaleMode=AutoScaleMode.Dpi;
         var available=Screen.FromPoint(Cursor.Position).WorkingArea;
         Size=new Size(Math.Min(1300,available.Width),Math.Min(830,available.Height));
@@ -53,10 +52,9 @@ internal sealed class PanelWindow : Form
         right.Dock=DockStyle.Right;right.Width=219;right.BackColor=Style.Paper;
         rail.Dock=DockStyle.Fill;rail.FlowDirection=FlowDirection.TopDown;rail.WrapContents=false;rail.AutoScroll=true;
         rail.Padding=new Padding(9,8,4,8);right.Controls.Add(rail);
-        Group("PLCSIM Advanced");rail.Controls.Add(state);
-        var label=Style.Label("Naziv lokalne instance");rail.Controls.Add(label);
+        Group("STEP 7 Basic V14");rail.Controls.Add(state);
+        var label=Style.Label("IPv4 mosta NetToPLCsim");rail.Controls.Add(label);
         name.AccessibleName=label.Text;rail.Controls.Add(name);
-        analog.Margin=new Padding(3,6,0,4);rail.Controls.Add(analog);
         connect=Style.Button("Poveži",delegate{if(session==null)Connect();else Disconnect();});
         Style.Primary(connect);rail.Controls.Add(connect);
         Group("Napajanje");rail.Controls.Add(powerInfo);
@@ -77,7 +75,7 @@ internal sealed class PanelWindow : Form
         note.TextAlign=ContentAlignment.MiddleLeft;note.BackColor=Color.FromArgb(220,232,228);note.ForeColor=Style.Ink;
         Controls.Add(face);Controls.Add(right);Controls.Add(note);Controls.Add(bar);
         name.TextChanged+=delegate{UpdateControls();};
-        Message("Uključi panel, upiši naziv instance iz PLCSIM Advanceda i odaberi Poveži.");
+        Message("Uključi panel, upiši adresu mosta NetToPLCsim i odaberi Poveži.");
         RefreshModel();
     }
 
@@ -94,7 +92,7 @@ internal sealed class PanelWindow : Form
             model.Commands=0; face.ReleaseMomentary();
             if(session!=null)Disconnect();else Message("Napajanje panela je isključeno.");
         }
-        else Message("Panel je uključen. Ostavi S0 na 0 i poveži lokalnu instancu.");
+        else Message("Panel je uključen. Ostavi S0 na 0 i poveži se s mostom NetToPLCsim.");
         RefreshModel();
     }
 
@@ -138,7 +136,7 @@ internal sealed class PanelWindow : Form
     }
     void UpdateControls()
     {
-        name.Enabled=analog.Enabled=session==null;
+        name.Enabled=session==null;
         connect.Enabled=session==null?model.Main&&!model.S0&&!String.IsNullOrWhiteSpace(name.Text):!stopping;
         connect.Text=session==null?"Poveži":"Odspoji";
         power.Text=model.Main?"Isključi panel":"Uključi panel";fuse.Visible=model.Tripped;fuse.Enabled=!model.S0;
@@ -148,11 +146,11 @@ internal sealed class PanelWindow : Form
     void Connect()
     {
         if(session!=null || !model.Main || model.S0)return;
-        string instance=name.Text.Trim();if(instance.Length==0)return;
-        ready=running=stopping=false; state.Text="Povezivanje…";detail=null;
-        Message("Povezivanje s lokalnom instancom "+instance+"…");
+        string address=name.Text.Trim();if(address.Length==0)return;
+        ready=running=stopping=false; state.Text="Čekam potvrdu OB1…";
+        Message("Čekam da program u PLCSIM-u potvrdi prvi okvir preko "+address+".");
         PanelSession link=null;
-        link=new PanelSession(()=>attach(instance),analog.Checked,
+        link=new PanelSession(()=>BasicLink.Open(address,port),
             sample=>Post(delegate{if(session==link&&!stopping)Sample(sample);}),
             error=>Post(delegate{if(session==link)Ended(error);}));
         session=link;UpdateControls();link.Start();
@@ -161,20 +159,15 @@ internal sealed class PanelWindow : Form
     {
         try{BeginInvoke(callback);}catch(InvalidOperationException){/* Window already destroyed. */}
     }
-    void Sample(PlcSample sample)
+    void Sample(PanelReading sample)
     {
-        bool nextRun=sample.outputBits!=null && String.Equals(sample.state,"Run",StringComparison.OrdinalIgnoreCase);
-        string nextI=nextRun?sample.inputByteBits:null,nextQ=nextRun?sample.outputBits.Substring(0,4):null;
-        if(ready&&detail==sample.state&&nextI==readI&&nextQ==readQ)return;
-        bool first=!ready,previouslyRunning=running;ready=true;running=nextRun;
-        detail=sample.state;readI=nextI;readQ=nextQ;
-        model.Commands=0;if(nextQ!=null)for(int i=0;i<4;i++)if(nextQ[i]=='1')model.Commands|=1<<i;
-        state.Text="CPU "+(detail??"—").ToUpperInvariant();
-        if(!running)
-        {
-            model.S0=false;face.ReleaseMomentary();Message("Veza je otvorena. Postavi virtualnu CPU u RUN.");
-        }
-        else if(first||!previouslyRunning)Message("CPU je u RUN-u. Uključi S0 na prednjoj ploči.");
+        string nextI = Levels(sample.Inputs,8), nextQ = Levels(sample.Outputs,4);
+        if (ready && nextI == readI && nextQ == readQ) return;
+        if (!ready) Message("OB1 potvrđuje razmjenu. Uključi S0 i iskušaj svoj program.");
+        ready = running = true;
+        readI = nextI; readQ = nextQ;
+        model.Commands = sample.Outputs;
+        state.Text = "OB1 potvrđuje razmjenu";
         RefreshModel();
     }
     void Disconnect()
@@ -185,10 +178,10 @@ internal sealed class PanelWindow : Form
     }
     void Ended(string error)
     {
-        session=null;stopping=ready=running=false;detail=null;readI=readQ=null;
+        session=null;stopping=ready=running=false;readI=readQ=null;
         model.Commands=0;model.S0=false;face.ReleaseMomentary();
         state.Text=error==null?"Odspojeno":"Veza prekinuta";
-        Message(error??"Instanca je odspojena.");RefreshModel();
+        Message(error??"Panel je odspojen.");RefreshModel();
         if(closing)Close();
     }
     void Fullscreen(bool on)

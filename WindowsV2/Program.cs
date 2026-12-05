@@ -5,10 +5,10 @@ using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
-[assembly: AssemblyTitle("PLC-700 R5 · TIA")]
+[assembly: AssemblyTitle("PLC-700 R5 · STEP 7 Basic V14")]
 [assembly: AssemblyProduct("PLC-700 R5 za Windows")]
-[assembly: AssemblyVersion("2.0.0.0")]
-[assembly: AssemblyFileVersion("2.0.0.0")]
+[assembly: AssemblyVersion("2.1.0.0")]
+[assembly: AssemblyFileVersion("2.1.0.0")]
 [assembly: InternalsVisibleTo("PanelChecks")]
 
 internal static class Program

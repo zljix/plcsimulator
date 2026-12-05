@@ -2,13 +2,11 @@ using System;
 using System.Collections.Generic;
 using System.Threading;
 
-// One worker owns the Siemens interface from attach through release. Only this
-// worker accesses it, including when the window closes during a pending call.
+// One worker handles ordered input frames and releases the connection on close.
 internal sealed class PanelSession
 {
-    readonly Func<Plc> attach;
-    readonly bool analog;
-    readonly Action<PlcSample> status;
+    readonly Func<BasicLink> attach;
+    readonly Action<PanelReading> status;
     readonly Action<string> ended;
     readonly object gate = new object();
     readonly ManualResetEvent stopping = new ManualResetEvent(false);
@@ -16,12 +14,12 @@ internal sealed class PanelSession
     Frame current = Frame.Zero;
     bool closed;
 
-    internal PanelSession(Func<Plc> attach, bool analog, Action<PlcSample> status, Action<string> ended)
+    internal PanelSession(Func<BasicLink> attach, Action<PanelReading> status, Action<string> ended)
     {
-        this.attach = attach; this.analog = analog; this.status = status; this.ended = ended;
+        this.attach = attach; this.status = status; this.ended = ended;
     }
 
-    internal void Start() { new Thread(Run) { Name = "PLC-700 R5 · Siemens API" }.Start(); }
+    internal void Start() { new Thread(Run) { Name = "PLC-700 R5 · PLCSIM V14" }.Start(); }
     internal void Stop() { lock (gate) if (!closed) stopping.Set(); }
 
     internal void SetFrame(Frame value)
@@ -51,28 +49,25 @@ internal sealed class PanelSession
 
     void Run()
     {
-        Plc plc = null;
+        BasicLink plc = null;
         string error = null;
         try
         {
             plc = attach();
-            if (analog) plc.ConfigureAnalog();
             do
             {
                 if (stopping.WaitOne(0)) break;
                 Frame frame = Next();
-                var sample = analog ? plc.ExchangeAnalog(frame.Bits, frame.A, frame.B, frame.Enabled)
-                                    : plc.Exchange(frame.Bits);
-                if (sample.outputBits == null)
-                    lock (gate) { pending.Clear(); current = Frame.Zero; }
+                var sample = plc.Exchange(frame, stopping);
+                if (sample == null) break;
                 status(sample);
             } while (!stopping.WaitOne(65));
         }
-        catch (Exception ex) { error = ex.GetBaseException().Message; }
+        catch (Exception ex) { error = "Provjeri NetToPLCsim, PUT/GET i DB100. " + ex.GetBaseException().Message; }
         finally
         {
             try { if (plc != null) plc.Dispose(); }
-            catch (Exception ex) { error = (error == null ? "" : error + " ") + "Otpuštanje ulaza: " + ex.GetBaseException().Message; }
+            catch (Exception ex) { if (error == null) error = "Ulazi nisu otpušteni preko veze. " + ex.GetBaseException().Message; }
             lock (gate) { closed = true; stopping.Close(); }
             ended(error);
         }

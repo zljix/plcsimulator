@@ -15,12 +15,12 @@ internal sealed class PatchLead
 
 internal sealed class Frame
 {
-    internal readonly string Bits;
+    internal readonly byte Bits;
     internal readonly int A, B;
     internal readonly bool Enabled;
-    internal Frame(string bits, int a, int b, bool enabled) { Bits = bits; A = a; B = b; Enabled = enabled; }
+    internal Frame(byte bits, int a, int b, bool enabled) { Bits = bits; A = a; B = b; Enabled = enabled; }
     internal bool SameDigital(Frame other) { return Bits == other.Bits && Enabled == other.Enabled; }
-    internal static readonly Frame Zero = new Frame("00000000", 0, 0, false);
+    internal static readonly Frame Zero = new Frame(0, 0, 0, false);
 }
 
 internal sealed class Circuit
@@ -70,9 +70,7 @@ internal sealed class Circuit
     internal int Raw(int channel) { return Branch ? (Pots[channel] * 27648 + 50) / 100 : 0; }
     internal Frame Capture()
     {
-        char[] bits = new char[8];
-        for (int i = 0; i < bits.Length; i++) bits[i] = (Inputs & (1 << i)) != 0 ? '1' : '0';
-        return new Frame(new string(bits), Raw(0), Raw(1), Branch);
+        return new Frame((byte)Inputs, Raw(0), Raw(1), Branch);
     }
 
     sealed class Nodes

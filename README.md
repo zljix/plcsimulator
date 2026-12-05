@@ -2,7 +2,11 @@
 
 [Oba Windows izdanja za preuzimanje](https://zljix.github.io/plcsimulator/windows-izdanja/)
 
-**Windows v2.0** otvara samo prednju ploču PLC-700 R5 u samostalnom prozoru. Program izrađuješ u TIA Portalu V21 i učitavaš u virtualnu CPU. Aplikacija razmjenjuje digitalne i, po izboru, analogne signale s lokalnom instancom S7-PLCSIM Advanced V8.0. Puni nastavni simulator dostupan je kao izdanje 0.49. [Windows v2.0 x64](downloads/PLC700_R5_TIA_v2.0_Windows_x64.zip) · [Upute za R5 i TIA](WindowsV2/Upute.txt)
+**Windows R5 v2.1 za STEP 7 Basic V14** koristi klasični S7-1200 CPU 1212C DC/DC/Rly (6ES7212-1HE40-0XB0, FW V4.2) i KTP700 Basic PN. Učenički LAD/FBD izvršava se u standardnom S7-PLCSIM-u V14. Za rad s panelom veza ide kroz NetToPLCsim i pripremljeni DB100. ZIP sadrži aplikaciju, blokove za uvoz u TIA i pokuse START → H1 i P1 → H2. Zaslon izrađen u WinCC Basicu pokreće se u Siemensovoj HMI simulaciji. [Windows x64 za Basic V14](downloads/PLC700_R5_STEP7_Basic_V14_v2.1_Windows_x64.zip) · [Upute za jedno i dva računala](WindowsV2/Upute.txt)
+
+Provjere za v2.1 pokreće `python WindowsV2/checks/run.py` uz paket python-snap7 2.0.2. Provjeravaju prednju ploču i S7 razmjenu s testnim poslužiteljem. Prevođenje izvora u TIA V14, povezivanje putem stvarnog NetToPLCsim-a, WinCC i rad na dva školska računala čekaju provjeru na Siemensovoj instalaciji. V12 nema simulaciju ove postaje. [Prethodni Windows v2.0 za G2 i Advanced V8.0](downloads/PLC700_R5_TIA_v2.0_Windows_x64.zip)
+
+## Puni nastavni simulator 0.49
 
 [Otvori simulator](https://zljix.github.io/plcsimulator/) · [Pokreni E-01 u LAD-u](https://zljix.github.io/plcsimulator/?pokus=e01&uredi=lad) · [Otvori brojilo u FBD-u](https://zljix.github.io/plcsimulator/?pokus=e07&uredi=fbd) · [Windows x64](downloads/PLC_panel_S7-1200_G2_v0.49_Windows_x64.zip)
 
