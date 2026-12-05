@@ -1,0 +1,36 @@
+Banka;Pin;Oznaka;Adresa ili namjena;Prednja oznaka R5
+X10;1;L1;120–240 V AC;
+X10;2;N;120–240 V AC;
+X10;3;FE;Funkcijsko uzemljenje;
+X10;4;L+;Izlaz 24 V DC;
+X10;5;M;Povrat izvora;
+X10;6;1M;Zajednički DI;
+X10;7;DI a.0;%I0.0;I1
+X10;8;DI a.1;%I0.1;I2
+X10;9;DI a.2;%I0.2;I3
+X10;10;DI a.3;%I0.3;I4
+X10;11;DI a.4;%I0.4;I5
+X10;12;DI a.5;%I0.5;I6
+X10;13;DI a.6;%I0.6;I7
+X10;14;DI a.7;%I0.7;I8
+X10;15;DI b.0;%I1.0;
+X10;16;DI b.1;%I1.1;
+X10;17;DI b.2;%I1.2;
+X10;18;DI b.3;%I1.3;
+X10;19;DI b.4;%I1.4;
+X10;20;DI b.5;%I1.5;
+X11;1;2M;Zajednički AI;
+X11;2;AI0;%IW64;P1
+X11;3;AI1;%IW66;P2
+X12;1;1L;Zajednički DO 1;
+X12;2;DQ a.0;%Q0.0;Q1
+X12;3;DQ a.1;%Q0.1;Q2
+X12;4;DQ a.2;%Q0.2;Q3
+X12;5;DQ a.3;%Q0.3;Q4
+X12;6;DQ a.4;%Q0.4;
+X12;7;2L;Zajednički DO 2;
+X12;8;DQ a.5;%Q0.5;
+X12;9;DQ a.6;%Q0.6;
+X12;10;DQ a.7;%Q0.7;
+X12;11;DQ b.0;%Q1.0;
+X12;12;DQ b.1;%Q1.1;
