@@ -115,12 +115,30 @@ internal static class PanelChecks
             if(withAnalog)Check(cpu.InputArea.ReadByte(64)==0&&cpu.InputArea.ReadByte(66)==0,"owned words released");
         }
     }
+    static void TerminalMap()
+    {
+        var m=new Circuit();
+        Check(TerminalOverview.Pins.Count==35,"all 35 CPU terminals");
+        var p=TerminalOverview.Pins.Find(x=>x.Key=="X10.7");
+        var q=TerminalOverview.Pins.Find(x=>x.Key=="X12.2");
+        Check(p.Address=="%I0.0" && q.Address=="%Q0.0","physical mapping");
+        Check(TerminalOverview.Status(m,p)=="SPOJENO"&&TerminalOverview.Status(m,q)=="SPOJENO","default input and dry contact wiring");
+        m.ChangeWire("START-B","I1");
+        Check(TerminalOverview.Status(m,p)=="SLOBODNO","removed input lead");
+        m.ChangeWire("Q1.2","H1+");
+        Check(TerminalOverview.Status(m,q)=="1/2 VODA","partial dry contact");
+        m.Wires.Clear();
+        Check(TerminalOverview.Status(m,q)=="SLOBODNO","no contact leads");
+        Check(TerminalOverview.Status(m,TerminalOverview.Pins.Find(x=>x.Key=="X10.20"))=="REZERVA","reserve DI");
+        Check(TerminalOverview.Status(m,TerminalOverview.Pins.Find(x=>x.Key=="X11.2"))=="UGRAĐENO","internal AI");
+        using(var view=new TerminalOverview(m)){view.UpdatePins();}
+    }
     [STAThread] static int Main()
     {
         try
         {
             Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);
-            Electrical();
+            Electrical();TerminalMap();
             dynamic cpu;var runtime=NewStation(out cpu);
             using(var probe=Plc.Open(runtime,"PLC_1",false))
                 Check(probe.Exchange("00000000").outputBits=="000000","direct I/Q adapter access");

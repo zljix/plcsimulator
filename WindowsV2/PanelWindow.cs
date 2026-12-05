@@ -38,7 +38,7 @@ internal sealed class PanelWindow : Form
     {
         this.attach=attach;
         buzzer=new SoundPlayer(tone);
-        Text="PLC-700 R5 · CPU 1214C · TIA V14 | Windows v2.1"; StartPosition=FormStartPosition.CenterScreen;
+        Text="PLC-700 R5 · CPU 1214C · TIA V14 | Windows v2.2"; StartPosition=FormStartPosition.CenterScreen;
         Font=new Font("Segoe UI",9); AutoScaleMode=AutoScaleMode.Dpi;
         var available=Screen.FromPoint(Cursor.Position).WorkingArea;
         Size=new Size(Math.Min(1300,available.Width),Math.Min(830,available.Height));
@@ -52,6 +52,7 @@ internal sealed class PanelWindow : Form
         power=Style.Button("Uključi panel",delegate{TogglePower();});bar.Controls.Add(power);
         wireToggle=Style.Button("Prikaži vodiče",delegate{face.ShowWires=!face.ShowWires;RefreshModel();});bar.Controls.Add(wireToggle);
         bar.Controls.Add(Style.Button("Ožičenje…",delegate{OpenWiring();}));
+        bar.Controls.Add(Style.Button("Sve stezaljke CPU-a",delegate{OpenTerminals();}));
         full=Style.Button("Cijeli zaslon",delegate{Fullscreen(!fullMode);});bar.Controls.Add(full);
         bar.Controls.Add(Style.Button("Upute za TIA",delegate{OpenGuide();}));
         right.Dock=DockStyle.Right;right.Width=219;right.BackColor=Style.Paper;
@@ -238,6 +239,11 @@ internal sealed class PanelWindow : Form
         m.Items.Add("Vrati radni prikaz (Esc)",null,delegate{Fullscreen(false);});
         m.Items.Add("Prikaži / sakrij vodiče",null,delegate{face.ShowWires=!face.ShowWires;RefreshModel();});
         return m;
+    }
+    void OpenTerminals()
+    {
+        using(var dialog=new Form{Text="CPU 1214C · sve stezaljke",StartPosition=FormStartPosition.CenterParent,Size=new Size(Math.Min(1180,Screen.FromControl(this).WorkingArea.Width-30),Math.Min(460,Screen.FromControl(this).WorkingArea.Height-30)),MinimizeBox=false,ShowInTaskbar=false})
+        {dialog.Controls.Add(new TerminalOverview(model));dialog.ShowDialog(this);}
     }
     void OpenWiring()
     {
