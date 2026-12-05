@@ -28,3 +28,5 @@ U mapi PLC700_R5 nalaze se dva lokalna LAD bloka, izvorni SCL za E-06 i popis ad
 
 
 Ostale postaje: transportna traka, razvrstavanje, semafori, radovi na cesti, pametna kuća; pokusi, lokalne provjere, izvještaji, sheme i projekcije ostaju dostupni. Pokus s dva PLC-a radi s lokalnim simuliranim Wi-Fi mostom. Za rad u standardnom PLCSIM-u svaki program ispitaj zasebno u SIM tablici. Stvarno izvođenje u Siemensovu V14 okruženju nije potvrđeno ovom izgradnjom.
+
+SVE FIZIČKE STEZALJKE CPU-A: u shemama ožičenja ostalih postaja (ručni panel, traka, razvrstavanje, semafori, pametna kuća) prikazano je svih 35 fizičkih stezaljki CPU 1214C, spojene i rezervne. Radovi na cesti: dvije CPU jedinice. R5 panel i njegova postojeća vježba ožičenja nisu izmijenjeni.
