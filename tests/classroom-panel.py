@@ -310,13 +310,59 @@ def test_stations(page):
     expect(page.locator("#trRemaining")).to_contain_text("Do promjene")
 
 
+def test_cpu_terminals(page):
+    # All pin numbers are displayed exactly once per CPU, including the unused ones.
+    expected = {f"X10.{i}" for i in range(1,21)} | {f"X11.{i}" for i in range(1,4)} | {f"X12.{i}" for i in range(1,13)}
+    def verify_map(node):
+        assert set(node.locator("[data-cpu-pin]").evaluate_all("ns=>ns.map(n=>n.dataset.cpuPin)")) == expected
+        assert node.locator("[data-cpu-pin]").count() == 35
+    page.goto(URL + "?pokus=e06")
+    page.locator("#r5Wiring summary").click()
+    cpu = page.locator("#r5CpuTerminals")
+    verify_map(cpu)
+    expect(cpu.locator('[data-cpu-pin="X10.7"]')).to_have_attribute("data-terminal-state", "connected")
+    expect(cpu.locator('[data-cpu-pin="X10.20"]')).to_have_attribute("data-terminal-state", "reserve")
+    expect(cpu.locator('[data-cpu-pin="X11.2"]')).to_have_attribute("data-terminal-state", "fixed")
+    expect(cpu.locator('[data-cpu-pin="X12.2"]')).to_have_attribute("data-terminal-state", "connected")
+    page.get_by_role("button", name="Odspoji START-B – I1", exact=True).click()
+    expect(cpu.locator('[data-cpu-pin="X10.7"]')).to_have_attribute("data-terminal-state", "free")
+    page.get_by_role("button", name="Odspoji Q1.2 – H1+", exact=True).click()
+    expect(cpu.locator('[data-cpu-pin="X12.2"]')).to_have_attribute("data-terminal-state", "partial")
+    page.locator("#r5Restore").click()
+    expect(cpu.locator('[data-cpu-pin="X12.2"]')).to_have_attribute("data-terminal-state", "connected")
+    page.goto(URL + "?pokus=radovi")
+    page.locator("#roadPause").click()
+    page.locator('#roadDialog [data-reference="wire"]').click()
+    maps = page.locator("#mountBoard [data-cpu-terminal-map]")
+    assert maps.count() == 2
+    for i in range(2):
+        verify_map(maps.nth(i))
+        expect(maps.nth(i).locator('[data-cpu-pin="X10.7"]')).to_have_attribute("data-terminal-state", "virtual")
+        expect(maps.nth(i).locator('[data-cpu-pin="X12.2"]')).to_have_attribute("data-terminal-state", "connected")
+    page.locator("#mountPractice").click()
+    for i in range(2):
+        expect(maps.nth(i).locator('[data-cpu-pin="X12.2"]')).to_have_attribute("data-terminal-state", "free")
+    page.locator("#mountView").click()
+    page.locator("#refClose").click()
+    page.locator("#roadClose").click()
+    # Other stations share the same overview; the house has one CPU.
+    page.locator("#openHouse").click()
+    page.locator('#plantDialog [data-reference="wire"]').click()
+    maps = page.locator("#mountBoard [data-cpu-terminal-map]")
+    assert maps.count() == 1
+    verify_map(maps.first)
+    expect(maps.first.locator('[data-cpu-pin="X10.10"]')).to_have_attribute("data-terminal-state", "connected")
+    page.locator("#refClose").click()
+    page.locator("#plantClose").click()
+
+
 def main():
     with tempfile.TemporaryDirectory() as work, sync_playwright() as driver:
         exe = os.getenv("PLC_CHROMIUM")
         launch = {"executable_path": exe} if exe else {"channel": "msedge"} if os.name == "nt" else {}
         with driver.chromium.launch(**launch) as browser:
             errors = []
-            for check in (test_digital, test_switches_and_sensors, test_analog, test_projects, test_layout, test_packages, test_stations):
+            for check in (test_digital, test_switches_and_sensors, test_analog, test_projects, test_layout, test_packages, test_stations, test_cpu_terminals):
                 with browser.new_context(viewport={"width": 1366, "height": 768}, accept_downloads=True) as context:
                     page = context.new_page()
                     page.set_default_timeout(4500)
