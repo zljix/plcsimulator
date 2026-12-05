@@ -1,16 +1,27 @@
-Panel;Adresa;Priključak CPU;Napomena
-I1;%I0.0;X10:7;Digitalni ulaz
-I2;%I0.1;X10:8;Digitalni ulaz
-I3;%I0.2;X10:9;Digitalni ulaz
-I4;%I0.3;X10:10;Digitalni ulaz
-I5;%I0.4;X10:11;Digitalni ulaz
-I6;%I0.5;X10:12;Digitalni ulaz
-I7;%I0.6;X10:13;Digitalni ulaz
-I8;%I0.7;X10:14;Digitalni ulaz
-Q1;%Q0.0;X12:2;Upravlja međurelejem K1
-Q2;%Q0.1;X12:3;Upravlja međurelejem K2
-Q3;%Q0.2;X12:4;Upravlja međurelejem K3
-Q4;%Q0.3;X12:5;Upravlja međurelejem K4
-AI0;%IW64;X11:2;0–10 V
-AI1;%IW66;X11:3;0–10 V
-S0;%I1.4;X10:19;Ručna dozvola u SIM tablici; nije prednja priključnica
+﻿Oznaka;Tip;Adresa u TIA;Odredište;Priključak CPU;Namjena
+I1;Bool;%I0.0;X2.1;A1.X10:7;Očitavanje digitalnog ulaza.
+I2;Bool;%I0.1;X2.2;A1.X10:8;Očitavanje digitalnog ulaza.
+I3;Bool;%I0.2;X2.3;A1.X10:9;Očitavanje digitalnog ulaza.
+I4;Bool;%I0.3;X2.4;A1.X10:10;Očitavanje digitalnog ulaza.
+I5;Bool;%I0.4;X2.5;A1.X10:11;Očitavanje digitalnog ulaza.
+I6;Bool;%I0.5;X2.6;A1.X10:12;Očitavanje digitalnog ulaza.
+I7;Bool;%I0.6;X2.7;A1.X10:13;Očitavanje digitalnog ulaza.
+I8;Bool;%I0.7;X2.8;A1.X10:14;Očitavanje digitalnog ulaza.
+I9;Bool;%I1.0;Rezerva;A1.X10:15;Bez prednje priključnice.
+I10;Bool;%I1.1;Rezerva;A1.X10:16;Bez prednje priključnice.
+I11;Bool;%I1.2;Rezerva;A1.X10:17;Bez prednje priključnice.
+I12;Bool;%I1.3;Rezerva;A1.X10:18;Bez prednje priključnice.
+I13;Bool;%I1.4;SIM S0;A1.X10:19;Ručna dozvola S0 u SIM tablici. Bez prednje priključnice.
+I14;Bool;%I1.5;Rezerva;A1.X10:20;Bez prednje priključnice.
+Q1;Bool;%Q0.0;KQ1;A1.X12:2;Naredba svitku. Prednji kontakt odvojen od svitka.
+Q2;Bool;%Q0.1;KQ2;A1.X12:3;Naredba svitku. Prednji kontakt odvojen od svitka.
+Q3;Bool;%Q0.2;KQ3;A1.X12:4;Naredba svitku. Prednji kontakt odvojen od svitka.
+Q4;Bool;%Q0.3;KQ4;A1.X12:5;Naredba svitku. Prednji kontakt odvojen od svitka.
+Q5;Bool;%Q0.4;Rezerva;A1.X12:6;Bez prednje priključnice.
+Q6;Bool;%Q0.5;Rezerva;A1.X12:8;Bez prednje priključnice.
+Q7;Bool;%Q0.6;Rezerva;A1.X12:9;Bez prednje priključnice.
+Q8;Bool;%Q0.7;Rezerva;A1.X12:10;Bez prednje priključnice.
+Q9;Bool;%Q1.0;Rezerva;A1.X12:11;Bez prednje priključnice.
+Q10;Bool;%Q1.1;Rezerva;A1.X12:12;Bez prednje priključnice.
+AI0;Int;%IW64;P1;A1.X11:2;Integrirani AI 0–10 V.
+AI1;Int;%IW66;P2;A1.X11:3;Integrirani AI 0–10 V.
