@@ -1,12 +1,11 @@
-PLC simulator {version} · TIA izvori i pokusi
+PLC simulator {version} · TIA Portal V14
 
-E-06 · u PLC700_R5 otvori FB_E06.scl i popis digitalnih adresa.
-E-11 do E-13 · u mapi analog otvori pripadni SCL, upute i tablicu s %IW64, %IW66 i dozvolom %I1.4. Izvori su polazni primjeri. Lokalni učenički projekt čuva vlastitu logiku u datoteci .plcprog.json.
+CPU Siemens SIMATIC S7-1200 1214C AC/DC/RLY (6ES7214-1BG40-0XB0), firmware V4.2 (odgovarajući servisni paket TIA V14), STEP 7 Basic V14, standardni S7-PLCSIM V14, HMI KTP700 Basic PN / WinCC Basic V14.
+CPU: 14 DI, 10 relejnih DO, 2 integrirana AI 0–10 V. R5 ima 8 dostupnih DI, 4 zasebna suha kontakta međureleja i 2 AI. Ostali CPU I/O su rezerva. Napajanje CPU-a 230 V AC je simbolički prikaz; svi upravljački krugovi prednje ploče simuliraju 24 V DC.
+DI: %I0.0–%I0.7 = X10:7–14; Q: %Q0.0–%Q0.3 = X12:2–5 (naredbe međurelejima). AI: %IW64 i %IW66, X11:2 i X11:3; %I1.4 (X10:19) je zasebna ručna dozvola S0 u SIM tablici. Potvrdi adresiranje u konfiguraciji uređaja.
 
-STEP 7 V21 · SIMATIC S7-1200 G2 · CPU 1212C DC/DC/RLY
-Za svaki pokus otvori zaseban projekt ili pozovi samo njegov FB. Pokusi dijele adrese procesne slike i memorijski bajt MB0. Za pokuse s memorijom isključi korištenje MB0 kao sistemskog ili taktnog bajta te počni s resetiranom memorijom i novom instancom bloka.
-Uvezi datoteku .s7dcl putem Version Control Interface (SIMATIC SD) ili prema izvoru nacrtaj LAD mreže. U OB1 pozovi FB jednom po ciklusu i dodijeli instancijski DB. Spoji priključke prema stupcu OB1. Za apsolutne adrese koje blok koristi unutar mreža nije potrebno dodavati priključak. Provjeri početne adrese digitalnih modula i omogući simulaciju pri prevođenju. Prevedi projekt, prenesi ga u simuliranu CPU i postavi je u RUN.
-Standardni S7-PLCSIM V21: u SIM tablicu ručno dodaj navedene BOOL adrese. Mijenjaj korištene ulaze prema pokusu i prati izlaze. CSV je popis za prepisivanje ili rad u proračunskoj tablici. Za praćenje mreža i timera uključi online monitoring u TIA Portalu.
-PLCSIM Advanced V8.0: na Windows računalu pokreni lokalnu instancu i učitaj isti FB. Pokreni PLCpanel.exe, otvori TIA Portal i PLCSIM, odaberi pokus, upiši naziv instance i poveži se. Za promjenu pokusa prvo se odspoji. Iste ulaze tijekom razmjene prepusti panelu.
+U TIA Portalu dodaj CPU i pripremi LAD/FBD prema prikazanom predlošku ili SCL izvor. .s7dcl datoteke su lokalni predlošci, ne izravan uvoz u TIA V14. Za FB dodaj poziv iz OB1 i instancijski DB. Prevedi program, pokreni standardni PLCSIM V14, učitaj program i postavi RUN. Otvori SIM tablicu i ručno dodaj potrebne I/Q adrese (BOOL) i IW adrese (INT).
+U R5 uključi ručni način dok je S0 na 0, uključi napajanje i S0, očitaj ili snimi ulaze, prepiši u SIM tablicu, očitaj Q izlaze i ručno ih označi na panelu. Ponovi nakon promjene ulaza. Nema automatske razmjene niti izravnog preuzimanja programa na panel. Na dva računala TIA i PLCSIM rade zajedno na računalu A, panel na B; vrijednosti prenosiš ručno. Lokalni simulator bez TIA Portala ostaje dostupan u punom izdanju i webu.
+Za analogne ulaze raspon 0–10 V odgovara INT 0–27648 (5 V = 13824); pri S0=0 ulazi i dozvola su nula. U lokalnim primjerima %I1.0–%I1.3 su virtualni rezultati analognih usporedbi, a ne fizički analogni kanali.
 
-Za radove na cesti slijedi works/Pokus.txt. Pokus ima dvije CPU i vlastiti blok za svaki smjer.
+E-06: PLC700_R5/FB_E06.scl i popis adresa. E-11–E-13: analog/FB_E11.scl do FB_E13.scl i CSV. Za svaki pokus koristi zaseban projekt ili pozovi samo njegov FB. Pokusi dijele MB0: isključi korištenje MB0 kao sistemskog ili taktnog bajta. Stare digitalne mape služe kao predlošci mreža; upute iz prethodnih izdanja koje spominju Advanced ili Version Control Interface nisu postupak za V14. Kod radova na cesti dvije CPU provjeri zasebno, ručno zadavajući komunikacijske bitove. Lokalni Wi-Fi most je simulacija.

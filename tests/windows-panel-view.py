@@ -142,63 +142,24 @@ def check_potentiometers(page):
     page.locator("#r5Power").click()
 
 
-def check_analog_bridge_mock(page):
-    # Browser-to-host protocol test: route replies are synthetic, NOT Siemens SDK.
-    seen = []
-    def reply(route):
-        command = route.request.url.rsplit("/", 1)[-1]
-        if command == "connect-ai":
-            seen.append(("connect", route.request.post_data))
-            a = b = 0
-            en = False
-        elif command == "tick-ai":
-            q = json.loads(route.request.post_data)
-            assert len(q["bits"]) == 8
-            assert 0 <= q["ai0"] <= 27648 and 0 <= q["ai1"] <= 27648
-            a, b, en = q["ai0"], q["ai1"], q["aiEnable"]
-            seen.append(("tick", q))
-        else:
-            seen.append(("disconnect", None))
-            route.fulfill(json={"ok": True})
-            return
-        h1 = en and 6912 <= a < 20736
-        h2 = en and a >= 20736
-        route.fulfill(json={"ok": True, "state": "Run", "analogSupported": True,
-                            "inputByteBits": "00000000",
-                            "outputBits": f"{int(h1)}{int(h2)}0000",
-                            "ai0": a, "ai1": b, "aiEnable": en})
-
-    routes = ["**/api/connect-ai", "**/api/tick-ai", "**/api/disconnect"]
-    for pattern in routes:
-        page.route(pattern, reply)
-    try:
-        page.locator("#r5Example").select_option("e13")
-        page.locator("#r5EditOpen").click()
-        page.locator("#r5EdApply").click()
-        expect(page.locator("#r5Example")).to_have_value("student")
-        page.locator("#r5Power").click()
-        page.locator("#r5Files").evaluate("(e) => e.open = true")
-        expect(page.locator("#r5Scl")).to_contain_text("FB_E13.scl")
-        page.locator("#r5Link").click()
-        expect(page.locator("#r5AnalogStatus")).to_contain_text("API AI0 0 / AI1 0 / dozvola 0")
-        page.locator("#r5Branch").click()
-        dial = page.locator("#potDial0")
-        dial.press("Home")
-        expect(page.locator("#r5AnalogStatus")).to_contain_text("API AI0 0 /")
-        dial.press("End")
-        expect(page.locator("#r5AnalogStatus")).to_contain_text("API AI0 27648 /")
-        expect(page.locator('#r5Loads [data-lamp="H2"]')).to_have_attribute("data-on", "true")
-        page.locator("#r5Branch").click()
-        expect(page.locator("#r5AnalogStatus")).to_contain_text("API AI0 0 / AI1 0 / dozvola 0")
-        page.locator("#r5Unlink").click()
-        expect(page.locator("#r5AnalogStatus")).to_contain_text("API: —")
-        assert any(k == "connect" for k, v in seen)
-        assert any(k == "tick" and v["ai0"] == 27648 and v["aiEnable"] for k, v in seen)
-        assert any(k == "disconnect" for k, v in seen)
-        page.locator("#r5Power").click()
-    finally:
-        for pattern in routes:
-            page.unroute(pattern, reply)
+def check_v14_manual(page):
+    page.locator("#r5Example").select_option("e13")
+    page.locator("#r5Files").evaluate("(e) => e.open = true")
+    page.locator("#v14Manual").check()
+    page.locator("#r5Power").click()
+    page.locator("#r5Branch").click()
+    page.locator("#potDial0").press("End")
+    expect(page.locator("#v14Inputs")).to_contain_text("%IW64=27648")
+    page.locator("#v14Capture").click()
+    expect(page.locator("#v14Snapshot")).to_contain_text("%I1.4=1")
+    expect(page.locator('#r5Loads [data-lamp="H2"]')).to_have_attribute("data-on", "false")
+    page.locator("#v14Q1").check()
+    expect(page.locator('#r5Loads [data-lamp="H2"]')).to_have_attribute("data-on", "true")
+    page.locator("#r5Branch").click()
+    expect(page.locator("#v14Q1")).not_to_be_checked()
+    expect(page.locator("#v14Inputs")).to_contain_text("%IW64=0")
+    page.locator("#v14Manual").uncheck()
+    page.locator("#r5Power").click()
 
 
 def check_restart(browser, executable, folder, run, expanded, change):
@@ -231,7 +192,7 @@ def check_restart(browser, executable, folder, run, expanded, change):
                 expect(lamp).to_have_attribute("data-on", "false")
             if run == 3:
                 check_potentiometers(page)
-                check_analog_bridge_mock(page)
+                check_v14_manual(page)
                 check_roadworks(page)
     finally:
         Path(str(endpoint) + ".stop").touch()
