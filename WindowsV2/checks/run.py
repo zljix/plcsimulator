@@ -16,7 +16,7 @@ with tempfile.TemporaryDirectory() as work:
     folder = Path(work)
     with zipfile.ZipFile(PACKAGE) as z:
         assert set(z.namelist()) == {EXE, "Upute.txt", "S7.Net.dll", "S7.Net-LICENSE.txt", "TIA/R5_V14.scl"} and z.testzip() is None
-        assert z.read("TIA/R5_V14.scl") == (ROOT / "WindowsV2/TIA/R5_V14.scl").read_bytes()
+        assert z.read("TIA/R5_V14.scl").decode("utf-8-sig").splitlines() == (ROOT / "WindowsV2/TIA/R5_V14.scl").read_text(encoding="utf-8").splitlines()
         assert z.read("Upute.txt").decode("utf-8-sig").splitlines() == (ROOT / "WindowsV2/Upute.txt").read_text(encoding="utf-8").splitlines()
         assert z.read("S7.Net.dll") == (ROOT / "WindowsV2/lib/S7.Net.dll").read_bytes()
         z.extractall(folder)

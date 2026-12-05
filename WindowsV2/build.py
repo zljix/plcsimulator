@@ -112,7 +112,8 @@ def build_to(build):
         z.write(HERE / "lib" / "S7.Net.dll", "S7.Net.dll")
         z.write(HERE / "lib" / "S7.Net-LICENSE.txt", "S7.Net-LICENSE.txt")
         z.writestr("Upute.txt", (HERE / "Upute.txt").read_text(encoding="utf-8").replace("\n", "\r\n").encode("utf-8-sig"))
-        z.write(HERE / "TIA" / "R5_V14.scl", "TIA/R5_V14.scl")
+        scl = (HERE / "TIA" / "R5_V14.scl").read_text(encoding="utf-8")
+        z.writestr("TIA/R5_V14.scl", scl.replace("\n", "\r\n").encode("utf-8-sig"))
     print(ARCHIVE)
 
 
