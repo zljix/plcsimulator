@@ -7,7 +7,7 @@ import zipfile
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
-PACKAGE = ROOT / "downloads" / "PLC700_R5_TIA_v2.0_Windows_x64.zip"
+PACKAGE = ROOT / "downloads" / "PLC700_R5_TIA_V14_v2.1_Windows_x64.zip"
 EXE = "PLC700_R5_TIA_v2.exe"
 
 with tempfile.TemporaryDirectory() as work:

@@ -12,8 +12,8 @@ using System.Threading;
 using System.Web.Script.Serialization;
 using System.Windows.Forms;
 
-[assembly: AssemblyTitle("PLC panel · S7-1200 G2")]
-[assembly: AssemblyDescription("Nastavni panel za lokalni LAD i S7-PLCSIM Advanced")]
+[assembly: AssemblyTitle("PLC panel · S7-1200 CPU 1214C")]
+[assembly: AssemblyDescription("Nastavni panel za lokalni LAD/FBD i ručnu SIM tablicu V14")]
 
 internal sealed class AnalogRequest
 {
@@ -60,7 +60,7 @@ internal sealed class PanelHost : ApplicationContext
         var menu = new ContextMenuStrip();
         menu.Items.Add(appSession==null?"Otvori provjeru":"Otvori panel", null, delegate { OpenWindow(); });
         menu.Items.Add("Zatvori aplikaciju", null, delegate { ExitThread(); });
-        tray = new NotifyIcon {Icon=SystemIcons.Application, Text="PLC panel · S7-1200 G2", ContextMenuStrip=menu, Visible=true};
+        tray = new NotifyIcon {Icon=SystemIcons.Application, Text="PLC panel · S7-1200 CPU 1214C", ContextMenuStrip=menu, Visible=true};
         tray.DoubleClick += delegate { OpenWindow(); };
         var thread = new Thread(Listen) { IsBackground=true }; thread.Start();
         if(session!=null) session.Publish(((IPEndPoint)listener.LocalEndpoint).Port);
@@ -258,6 +258,7 @@ internal sealed class PanelHost : ApplicationContext
             lock(sync) TrackViewer(viewer);
             return ClassroomPackage.Read();
         }
+        if(command=="station" || command=="connect" || command=="connect-ai" || command=="connect-works") throw new InvalidOperationException("Profil TIA V14 koristi standardni PLCSIM i ručnu SIM tablicu; Advanced API nije dostupan.");
         if(command=="station")
         {
             lock(sync) TrackViewer(viewer);
@@ -407,10 +408,10 @@ internal sealed class PanelHost : ApplicationContext
                     else foreach(var doc in files) appSession.Forward(doc.Document);
                     return;
                 }
-                using (var notification = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\PLCPanelG2_Activate"))
+                using (var notification = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\PLCPanel1214C_Activate"))
                 {
                     bool first;
-                    using (var mutex = new Mutex(true, @"Local\PLCPanelG2_Single", out first))
+                    using (var mutex = new Mutex(true, @"Local\PLCPanel1214C_Single", out first))
                     {
                         if (!first)
                         {

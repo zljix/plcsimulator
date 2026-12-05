@@ -44,7 +44,7 @@ def set_dial(page, channel, tenths):
 def test_digital(page):
     page.goto(URL)
     expect(page.locator("#r5Example")).to_have_value("e01")
-    expect(page.locator("#r5SmallScreen")).to_have_attribute("aria-label", "MTP700 bez napajanja")
+    expect(page.locator("#r5SmallScreen")).to_have_attribute("aria-label", "KTP700 bez napajanja")
     page.locator("#r5Power").click()
     expect(page.locator("#r5SmallScreen")).to_contain_text("Ulazi i izlazi")
     expect(page.locator("#r5Example")).to_be_enabled()
@@ -188,7 +188,7 @@ def test_packages(page, folder):
     version = re.search(r"^const PANEL_VERSION='([\d.]+)'", HTML.read_text(encoding="utf-8"), re.M)[1]
     name = f"PLC_TIA_PLCSIM_{version}.zip"
     expected = (ROOT / "downloads" / name).read_bytes()
-    with ZipFile(ROOT / "downloads" / f"PLC_panel_S7-1200_G2_v{version}_Windows_x64.zip") as windows:
+    with ZipFile(ROOT / "downloads" / f"PLC_panel_S7-1200_1214C_v{version}_Windows_x64.zip") as windows:
         prefix = "PLC_panel_1212C/"
         assert windows.testzip() is None
         assert windows.read(prefix + name) == expected

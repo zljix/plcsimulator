@@ -19,7 +19,7 @@ from resvg_py import svg_to_bytes
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 NAME = "PLC700_R5_TIA_v2"
-ARCHIVE = ROOT / "downloads" / "PLC700_R5_TIA_v2.0_Windows_x64.zip"
+ARCHIVE = ROOT / "downloads" / "PLC700_R5_TIA_V14_v2.1_Windows_x64.zip"
 SVG = "http://www.w3.org/2000/svg"
 
 
@@ -45,7 +45,7 @@ def panel_assets(build):
     for node in face.iter():
         if "font-family" in node.attrib:
             node.set("font-family", "monospace" if "Mono" in node.get("font-family") else "sans-serif")
-    # The unprogrammed MTP700 shows blank glass in this PLC-only edition.
+    # The unprogrammed KTP700 shows blank glass in this PLC-only edition.
     hmi = face.find(".//*[@id='r5Hmi']")
     ET.SubElement(hmi, "{%s}rect" % SVG, dict(x="30.8", y="30", width="152.4",
                   height="91.44", rx="1", fill="#152328", stroke="#47565a"))

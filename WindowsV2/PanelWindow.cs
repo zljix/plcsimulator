@@ -23,18 +23,22 @@ internal sealed class PanelWindow : Form
     readonly Label state=Style.Label("Odspojeno",true), note=new Label(), powerInfo=Style.Label("");
     readonly Label cpuI=Style.Label(""),cpuQ=Style.Label(""),field=Style.Label(""),ai=Style.Label("");
     readonly Button power,connect,wireToggle,full,fuse;
+    readonly CheckBox manualRun=new CheckBox {Text="CPU u RUN-u (ručna potvrda)",AutoSize=true};
+    readonly CheckBox[] manualQ=new CheckBox[4];
+    readonly TextBox snapshot=new TextBox {Multiline=true,ReadOnly=true,Width=190,Height=88,ScrollBars=ScrollBars.Vertical};
+    bool adjustingManual;
     PanelSession session;
     bool running,ready,stopping,closing,fullMode;
     string readI,readQ,detail;
     FormWindowState previousState; Rectangle previousBounds;
     readonly Func<string,Plc> attach;
 
-    internal PanelWindow() : this(Plc.Attach) {}
+    internal PanelWindow() : this(null) {}
     internal PanelWindow(Func<string,Plc> attach)
     {
         this.attach=attach;
         buzzer=new SoundPlayer(tone);
-        Text="PLC-700 R5 · TIA | Windows v2.0"; StartPosition=FormStartPosition.CenterScreen;
+        Text="PLC-700 R5 · CPU 1214C · TIA V14 | Windows v2.1"; StartPosition=FormStartPosition.CenterScreen;
         Font=new Font("Segoe UI",9); AutoScaleMode=AutoScaleMode.Dpi;
         var available=Screen.FromPoint(Cursor.Position).WorkingArea;
         Size=new Size(Math.Min(1300,available.Width),Math.Min(830,available.Height));
@@ -53,17 +57,25 @@ internal sealed class PanelWindow : Form
         right.Dock=DockStyle.Right;right.Width=219;right.BackColor=Style.Paper;
         rail.Dock=DockStyle.Fill;rail.FlowDirection=FlowDirection.TopDown;rail.WrapContents=false;rail.AutoScroll=true;
         rail.Padding=new Padding(9,8,4,8);right.Controls.Add(rail);
-        Group("PLCSIM Advanced");rail.Controls.Add(state);
-        var label=Style.Label("Naziv lokalne instance");rail.Controls.Add(label);
-        name.AccessibleName=label.Text;rail.Controls.Add(name);
-        analog.Margin=new Padding(3,6,0,4);rail.Controls.Add(analog);
+        Group(attach==null?"PLCSIM V14 · ručna SIM tablica":"API testni adapter");rail.Controls.Add(state);
+        var label=Style.Label("Naziv lokalne instance");if(attach!=null)rail.Controls.Add(label);
+        name.AccessibleName=label.Text;if(attach!=null)rail.Controls.Add(name);
+        analog.Margin=new Padding(3,6,0,4);if(attach!=null)rail.Controls.Add(analog);
         connect=Style.Button("Poveži",delegate{if(session==null)Connect();else Disconnect();});
-        Style.Primary(connect);rail.Controls.Add(connect);
+        Style.Primary(connect);if(attach!=null)rail.Controls.Add(connect);
+        if(attach==null){
+            rail.Controls.Add(manualRun);
+            manualRun.CheckedChanged+=delegate{if(adjustingManual)return;if(!manualRun.Checked)model.S0=false;RefreshModel();};
+            rail.Controls.Add(Style.Label("Očitani izlazi (ručni unos)",true));
+            for(int i=0;i<4;i++){var q=new CheckBox{Text="%Q0."+i,AutoSize=true};manualQ[i]=q;rail.Controls.Add(q);q.CheckedChanged+=delegate{if(!adjustingManual)RefreshModel();};}
+            rail.Controls.Add(Style.Button("Snimi ulaze za SIM tablicu",delegate{snapshot.Text=ManualInputText();}));
+            rail.Controls.Add(snapshot);
+        }
         Group("Napajanje");rail.Controls.Add(powerInfo);
         fuse=Style.Button("Vrati F3",delegate{
             if(!model.S0){model.Tripped=false;RefreshModel();Message("F3 je vraćen. Sada možeš uključiti S0.");}
         });rail.Controls.Add(fuse);
-        Group("Procesna slika CPU");rail.Controls.Add(cpuI);rail.Controls.Add(cpuQ);
+        Group(attach==null?"Vrijednosti za SIM tablicu":"Procesna slika CPU");rail.Controls.Add(cpuI);rail.Controls.Add(cpuQ);
         Group("Stanje na panelu");rail.Controls.Add(field);rail.Controls.Add(ai);
         rail.Controls.Add(sound);sound.CheckedChanged+=delegate{UpdateSound();};
         Group("Senzor B1");material.Items.AddRange(new string[]{"Metalna meta","Plastična meta"});
@@ -77,7 +89,7 @@ internal sealed class PanelWindow : Form
         note.TextAlign=ContentAlignment.MiddleLeft;note.BackColor=Color.FromArgb(220,232,228);note.ForeColor=Style.Ink;
         Controls.Add(face);Controls.Add(right);Controls.Add(note);Controls.Add(bar);
         name.TextChanged+=delegate{UpdateControls();};
-        Message("Uključi panel, upiši naziv instance iz PLCSIM Advanceda i odaberi Poveži.");
+        Message(attach==null?"TIA V14: uključi panel i potvrdi RUN nakon pokretanja standardnog PLCSIM-a.":"Testna veza s instancom.");
         RefreshModel();
     }
 
@@ -94,7 +106,7 @@ internal sealed class PanelWindow : Form
             model.Commands=0; face.ReleaseMomentary();
             if(session!=null)Disconnect();else Message("Napajanje panela je isključeno.");
         }
-        else Message("Panel je uključen. Ostavi S0 na 0 i poveži lokalnu instancu.");
+        else Message(attach==null?"Panel uključen. Potvrdi RUN ručno i uključi S0.":"Panel je uključen. Ostavi S0 na 0 i poveži lokalnu instancu.");
         RefreshModel();
     }
 
@@ -109,10 +121,26 @@ internal sealed class PanelWindow : Form
         if(bits==null)return "—";
         return bits.Length==8?bits.Substring(0,4)+" "+bits.Substring(4):bits;
     }
+    string ManualInputText()
+    {
+        return "%I0.0–7 = "+Levels(model.Inputs,8)+"\r\n%IW64 = "+model.Raw(0)+"\r\n%IW66 = "+model.Raw(1)+"\r\n%I1.4 = "+(model.Branch?"1":"0");
+    }
+    void UpdateManual()
+    {
+        if(attach!=null)return;
+        adjustingManual=true;
+        try{
+            if(!model.Main)manualRun.Checked=false;
+            running=manualRun.Checked&&model.Main;manualRun.Enabled=model.Main;
+            model.Commands=0;bool enabled=model.Branch&&running;
+            for(int i=0;i<4;i++){if(!enabled)manualQ[i].Checked=false;manualQ[i].Enabled=enabled;if(enabled&&manualQ[i].Checked)model.Commands|=1<<i;}
+            state.Text=running?"RUN · ručna potvrda":"STOP / nije potvrđen RUN";
+        }finally{adjustingManual=false;}
+    }
     internal void RefreshModel()
     {
         bool wasTripped=model.Tripped, wasUnstable=model.Unstable;
-        model.Resolve();face.CpuRun=running&&model.Main;
+        UpdateManual();model.Resolve();if(attach==null){UpdateManual();model.Resolve();readI=Levels(model.Inputs,8);readQ=Levels(model.Commands,4);}face.CpuRun=running&&model.Main;
         if(!wasTripped&&model.Tripped)Message("F3 je prekinuo +24L zbog kratkog spoja. Postavi S0 na 0, ukloni kratki spoj i vrati F3.");
         else if(!wasUnstable&&model.Unstable)Message("Nestalna povratna veza releja. Provjeri radne i mirne kontakte.");
         if(session!=null && ready && running && !stopping)session.SetFrame(model.Capture());
@@ -143,11 +171,11 @@ internal sealed class PanelWindow : Form
         connect.Text=session==null?"Poveži":"Odspoji";
         power.Text=model.Main?"Isključi panel":"Uključi panel";fuse.Visible=model.Tripped;fuse.Enabled=!model.S0;
         wireToggle.Text=face.ShowWires?"Sakrij vodiče":"Prikaži vodiče";
-        face.CanSwitch=session==null || ready&&running&&!stopping;
+        face.CanSwitch=attach==null?running:session==null || ready&&running&&!stopping;
     }
     void Connect()
     {
-        if(session!=null || !model.Main || model.S0)return;
+        if(attach==null || session!=null || !model.Main || model.S0)return;
         string instance=name.Text.Trim();if(instance.Length==0)return;
         ready=running=stopping=false; state.Text="Povezivanje…";detail=null;
         Message("Povezivanje s lokalnom instancom "+instance+"…");

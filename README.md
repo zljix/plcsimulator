@@ -1,14 +1,14 @@
-# PLC simulator 0.49 · nastavni panel
+# PLC simulator 0.50 · nastavni panel
 
 [Oba Windows izdanja za preuzimanje](https://zljix.github.io/plcsimulator/windows-izdanja/)
 
-**Windows v2.0** otvara samo prednju ploču PLC-700 R5 u samostalnom prozoru. Program izrađuješ u TIA Portalu V21 i učitavaš u virtualnu CPU. Aplikacija razmjenjuje digitalne i, po izboru, analogne signale s lokalnom instancom S7-PLCSIM Advanced V8.0. Puni nastavni simulator dostupan je kao izdanje 0.49. [Windows v2.0 x64](downloads/PLC700_R5_TIA_v2.0_Windows_x64.zip) · [Upute za R5 i TIA](WindowsV2/Upute.txt)
+**Windows v2.1** otvara samo prednju ploču PLC-700 R5 u samostalnom prozoru. Program izrađuješ u TIA Portalu V14 i učitavaš u virtualnu CPU. Digitalne i analogne ulaze prepisuješ iz panela u SIM tablicu standardnog S7-PLCSIM V14; očitane Q izlaze unosiš u panel. Nema automatskog API mosta. Puni nastavni simulator dostupan je kao izdanje 0.50. [Windows v2.1 x64](downloads/PLC700_R5_TIA_V14_v2.1_Windows_x64.zip) · [Upute za R5 i TIA](WindowsV2/Upute.txt)
 
-[Otvori simulator](https://zljix.github.io/plcsimulator/) · [Pokreni E-01 u LAD-u](https://zljix.github.io/plcsimulator/?pokus=e01&uredi=lad) · [Otvori brojilo u FBD-u](https://zljix.github.io/plcsimulator/?pokus=e07&uredi=fbd) · [Windows x64](downloads/PLC_panel_S7-1200_G2_v0.49_Windows_x64.zip)
+[Otvori simulator](https://zljix.github.io/plcsimulator/) · [Pokreni E-01 u LAD-u](https://zljix.github.io/plcsimulator/?pokus=e01&uredi=lad) · [Otvori brojilo u FBD-u](https://zljix.github.io/plcsimulator/?pokus=e07&uredi=fbd) · [Windows x64](downloads/PLC_panel_S7-1200_1214C_v0.50_Windows_x64.zip)
 
-Početna postaja je PLC-700 R5 s CPU-om S7-1200 G2 1212C DC/DC/RLY, zaslonom MTP700 i 76 priključnica. Postavi S0 na 0 za izbor pokusa i prespajanje vodiča. Otvori **Programiraj · LAD / FBD** za izradu ili uređivanje mreža. Klikom na **Prenesi u lokalni PLC** program se izvršava u lokalnom simulatoru. Uključi napajanje i S0. Pod **Prati sve mreže** možeš pratiti istu logiku u oba jezika.
+Početna postaja je PLC-700 R5 s CPU-om S7-1200 CPU 1214C AC/DC/RLY, zaslonom KTP700 Basic PN i 76 priključnica. Postavi S0 na 0 za izbor pokusa i prespajanje vodiča. Otvori **Programiraj · LAD / FBD** za izradu ili uređivanje mreža. Klikom na **Prenesi u lokalni PLC** program se izvršava u lokalnom simulatoru. Uključi napajanje i S0. Pod **Prati sve mreže** možeš pratiti istu logiku u oba jezika.
 
-Na postaji R5 odaberi **Cijeli zaslon** za rad izravno na prednjoj ploči. Tipkala, sklopke, priključnice i MTP700 ostaju aktivni. **Vrati radni prikaz** ili **Esc** vraća izbornike uz očuvanje pokusa, napajanja i ožičenja. Pri sljedećem uobičajenom otvaranju vraća se raspored panela. Za skrivanje alatnih traka preglednika nakon ponovnog pokretanja dostupan je gumb **Proširi na cijeli zaslon uređaja**.
+Na postaji R5 odaberi **Cijeli zaslon** za rad izravno na prednjoj ploči. Tipkala, sklopke, priključnice i KTP700 Basic PN ostaju aktivni. **Vrati radni prikaz** ili **Esc** vraća izbornike uz očuvanje pokusa, napajanja i ožičenja. Pri sljedećem uobičajenom otvaranju vraća se raspored panela. Za skrivanje alatnih traka preglednika nakon ponovnog pokretanja dostupan je gumb **Proširi na cijeli zaslon uređaja**.
 
 Za prvi prijenos u TIA Portalu otvori upute uz gumb za povezivanje. Primjer E-06 vodi od izvora FB-a i poziva u OB1 do provjere START, STOP i H1. [Jedno računalo](https://zljix.github.io/plcsimulator/?upute=jedno) · [Dva računala](https://zljix.github.io/plcsimulator/?upute=dva)
 
@@ -20,18 +20,20 @@ Uređivač sprema lokalni `.plcprog.json` s logikom, jezikom, vodičima i polazn
 
 U pokusu **Radovi na cesti** svaki kraj suženja ima svoj PLC i semafor. PLC A preko simulirane Wi-Fi veze predaje dozvolu PLC-u B. PLC B potvrđuje kraj svojeg prolaza. Svaki PLC uključuje zeleno 285 s, žuto 3 s pa crveno 12 s radi pražnjenja suženja. Početak pokusa i povratak veze uključuju 12 s zajedničkog crvenog. U **Poruke između PLC-ova** možeš očitati predajni bit i vrijeme posljednje dozvole ili potvrde. Shema prikazuje lokalne izlaze obiju CPU. U LAD prikazu biraš program PLC-a A ili PLC-a B. [Otvori radove na cesti](https://zljix.github.io/plcsimulator/?pokus=radovi)
 
-U Windows izdanju za taj pokus odaberi dvije lokalne instance PLCSIM Advanced. Svaka izvršava vlastiti FB, a Windows aplikacija simulira bežični most. Upute i oba bloka nalaze se u mapi `works` TIA paketa.
+Dva PLC-a i njihov bežični most izvršavaju se u lokalnom simulatoru. U standardnom PLCSIM V14 program svakog PLC-a provjerava se zasebno, uz ručno zadavanje komunikacijskih signala.
 
-U izborniku su dostupni i ručni panel, transportna traka, razvrstavanje, prometni pokusi i pametna kuća. Windows izdanje podržava razmjenu I/Q s lokalnom instancom PLCSIM Advanced V8.0. [LAD programi i upute za TIA Portal i PLCSIM](downloads/PLC_TIA_PLCSIM_0.49.zip)
+U izborniku su dostupni i ručni panel, transportna traka, razvrstavanje, prometni pokusi i pametna kuća. U Windows i mrežnom izdanju za R5 je dostupna ručna razmjena I/Q sa SIM tablicom V14. [LAD programi i upute za TIA Portal i PLCSIM](downloads/PLC_TIA_PLCSIM_0.50.zip)
 
-U polju **Analogni ulazi** potenciometar P1 podešava AI0, a P2 podešava AI1. Svaka skala ide od 0 do 10 V. Sklopka S0 nalazi se u sredini polja **Radna grana**, iznad potenciometara. Na MTP700 u prikazu Ulazi i izlazi očitava se 0–27648. S0 uključuje napajanje potenciometara.
+U polju **Analogni ulazi** potenciometar P1 podešava AI0, a P2 podešava AI1. Svaka skala ide od 0 do 10 V. Sklopka S0 nalazi se u sredini polja **Radna grana**, iznad potenciometara. Na KTP700 Basic PN u prikazu Ulazi i izlazi očitava se 0–27648. S0 uključuje napajanje potenciometara.
 
 Pri povlačenju preko neoznačenog donjeg dijela potenciometar ostaje na istom kraju skale. Za precizno ugađanje koriste se strelice (0,1 V) ili Page Up / Page Down (1 V).
 
-P1 i P2 imaju tri lokalna pokusa u izborniku **Pokus i program**. E-11 ispituje prag od 5 V, E-12 uspoređuje mjerenje i zadanu vrijednost, a E-13 ispituje naponski prozor. Kontakti %I1.0–%I1.3 predstavljaju rezultate usporedbi u simulatoru. Windows pokretač bira digitalni ili analogni protokol prema programu na panelu.
+P1 i P2 imaju tri lokalna pokusa u izborniku **Pokus i program**. E-11 ispituje prag od 5 V, E-12 uspoređuje mjerenje i zadanu vrijednost, a E-13 ispituje naponski prozor. Kontakti %I1.0–%I1.3 predstavljaju rezultate usporedbi u simulatoru. Ti kontakti nisu fizički analogni ulazi CPU-a. U TIA V14 analogne usporedbe implementiraju se izravno nad IW64 i IW66.
 
-## Analogni most i provjere
+## Profil TIA Portal V14
 
-[Primjeri E-11–E-13 i konfiguracija](TIA/Analog/README.md) · [Windows CI](https://github.com/zljix/plcsimulator/actions). Most prenosi %IW64, %IW66 i %I1.4. Lokalni pomoćni kontakti %I1.0–%I1.3 predstavljaju usporedbe. Standardni PLCSIM koristi SIM tablicu, a Windows pokretač s Advancedom razmjenjuje I/Q s virtualnom CPU na istom računalu. Kompilacija u STEP 7, stvarna razmjena s Advancedom i rad na dva računala čekaju provjeru na Siemensovoj instalaciji.
+CPU 1214C AC/DC/RLY (6ES7214-1BG40-0XB0), firmware V4.2 uz odgovarajući servisni paket V14, STEP 7 Basic, standardni S7-PLCSIM V14 i WinCC Basic za KTP700 Basic PN (6AV2123-2GB03-0AX0). CPU ima 14 DI, 10 relejnih DO i dva integrirana AI. Panel R5 koristi osam DI, četiri međureleja i dva AI; ostali fizički I/O su rezerva. Napajanje CPU-a 230 V AC prikazuje se simbolički, a prednji krugovi rade na simuliranih 24 V DC.
+
+[Konfiguracija i analogni primjeri](TIA/Analog/README.md) · [PLC oznake R5](TIA/PLC700_R5/PLC700_R5_PLC_oznake.csv) · [Windows CI](https://github.com/zljix/plcsimulator/actions). Standardni PLCSIM V14 ne koristi Advanced API. Lokalni .s7dcl predlošci nisu namijenjeni izravnom uvozu u V14; logiku treba nacrtati prema predlošku ili koristiti SCL izvore. Stvarno izvođenje u TIA V14 i PLCSIM V14 potrebno je potvrditi na instalaciji u školi.
 
 `python tools/build_release.py` priprema TIA paket, njegovu ugrađenu kopiju i Windows x64 paket s istim HTML-om u izvršnoj datoteci. Verzija se čita iz `PANEL_VERSION`. Za samostalni HTML i TIA paket koristi `--web-only`. Na Windowsu izgradnja koristi .NET Framework, a na Linuxu Mono s referentnim profilom 4.0. Provjere su u `tests/classroom-panel.py` (Chromium ili Edge) i `tests/windows-panel-view.py` (Windows i Edge).

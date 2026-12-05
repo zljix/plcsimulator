@@ -32,14 +32,15 @@ def tia_package(version):
     buffer = io.BytesIO()
     with ZipFile(DOWNLOADS / f"PLC_TIA_PLCSIM_{BASE}.zip") as base, ZipFile(buffer, "w") as archive:
         for name in sorted(base.namelist()):
-            if name.startswith(("analog/", "PLC700_R5/")) or name == "POCETAK.txt":
+            if name.startswith(("analog/", "PLC700_R5/")) or name == "POCETAK.txt" or name.lower().endswith(".docx"):
                 continue
             put(archive, name, base.read(name))
         intro = (ROOT / "TIA/POCETAK.txt.in").read_text(encoding="utf-8").replace("{version}", version)
         put(archive, "POCETAK.txt", intro.encode("utf-8-sig"))
         for directory, prefix in [("TIA/Analog", "analog"), ("TIA/PLC700_R5", "PLC700_R5")]:
             for path in sorted((ROOT / directory).iterdir()):
-                put(archive, prefix + "/" + path.name, path.read_bytes())
+                if path.is_file() and path.suffix.lower() != ".docx":
+                    put(archive, prefix + "/" + path.name, path.read_bytes())
     return buffer.getvalue()
 
 
@@ -86,7 +87,9 @@ def windows_package(version, html, tia_name, tia_bytes, destination):
             base.extractall(root)
         shutil.copytree(ROOT / "Windows", panel / "Windows", ignore=shutil.ignore_patterns("*.in"), dirs_exist_ok=True)
         for directory, prefix in [("TIA/Analog", "PLC700_R5/Analog"), ("TIA/PLC700_R5", "PLC700_R5")]:
-            shutil.copytree(ROOT / directory, panel / prefix, dirs_exist_ok=True)
+            shutil.copytree(ROOT / directory, panel / prefix, dirs_exist_ok=True, ignore=shutil.ignore_patterns("*.docx"))
+        for obsolete in (panel / "PLC700_R5").rglob("*.docx"):
+            obsolete.unlink()
         intro = (ROOT / "Windows/POCETAK.txt.in").read_text(encoding="utf-8")
         (panel / "POCETAK.txt").write_bytes(intro.replace("{version}", version).replace("\n", "\r\n").encode("utf-8-sig"))
         (panel / f"PLC_TIA_PLCSIM_{BASE}.zip").unlink()
@@ -107,7 +110,7 @@ def main():
     source = index.read_text(encoding="utf-8")
     version = re.search(r"^const PANEL_VERSION='(\d+\.\d+)';", source, re.M)[1]
     tia_name = f"PLC_TIA_PLCSIM_{version}.zip"
-    win_name = f"PLC_panel_S7-1200_G2_v{version}_Windows_x64.zip"
+    win_name = f"PLC_panel_S7-1200_1214C_v{version}_Windows_x64.zip"
     payload = tia_package(version)
     html = web_panel(source, payload).encode("utf-8")
     # Build all requested outputs before replacing existing release files.
