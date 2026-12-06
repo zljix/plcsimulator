@@ -1536,11 +1536,16 @@ html[data-edition="windows"] .web-only{display:none!important}
   <div class="r5-followup">
       <details id="r5Basics"><summary>Kako čitati signal</summary><p>Ulazni bit pokazuje što PLC očitava na priključnici. Vrijednost 1 znači aktivan signal, a 0 neaktivan. Izlazni bit pokazuje naredbu PLC-a. U E-01 prati put START → I1 na ploči → %I0.0 u programu → %Q0.0 → zelena H1.</p><p>U E-06 priključnica I2 vodi na %I0.1. Otpušteni STOP ima zatvoren mirni kontakt. Kad S0 napaja granu, tada je %I0.1 = 1. Pritiskom na STOP taj bit postaje 0. U LAD-u kontakt ispituje vrijednost bita.</p><p>I1 je prvi digitalni ulaz ploče. AI1 je zaseban analogni kanal za P2. Napajanje pokreće CPU i pripremljene nastavne zaslone KTP700. S0 zasebno napaja radnu granu.</p></details>
       <details id="r5FirstLesson"><summary>Prvi dvosat · E-01 i E-06 (90 min)</summary>
-        <ol><li><b>0–10 min.</b> Na ploči pronađi napajanje, S0, START, STOP i H1. Predvidi učinak samog napajanja, uključi ga i provjeri zaslon.</li>
-        <li><b>10–25 min.</b> U E-01 uključi S0. Drži i otpusti START. Za oba položaja zapiši %I0.0, %Q0.0 i stanje H1.</li>
-        <li><b>25–45 min.</b> Postavi S0 na 0, odaberi E-06, uključi S0 i ponovi mjerenje. U LAD-u pronađi povratni kontakt izlaza.</li>
-        <li><b>45–65 min.</b> Drži START dok pritišćeš i otpuštaš STOP. Otpusti START pa ga ponovno pritisni. Objasni kada je moguć novi start. Istu mrežu pogledaj u FBD-u.</li>
-        <li><b>65–90 min.</b> Uz S0 = 0 vrati E-01. U uređivaču negiraj uvjet START, prenesi nacrt u lokalni PLC i uključi S0. Predaj projekt, oba očitanja H1 i objašnjenje učinka negacije.</li></ol>
+        <p>Na kraju dvosata možeš pratiti signal od tipkala preko programa do svjetiljke i očitanjem dokazati uzrok kvara. Radiš na simuliranom panelu. Dok mijenjaš pokus ili vodiče, postavi S0 na 0.</p>
+        <ol>
+          <li><b>0–10 min · Upoznaj panel.</b> Pronađi START, STOP, S0 i H1. I označava ulaz koji PLC čita, Q naredbu koju daje izlazu, a H1 zelenu svjetiljku. Uključi napajanje, zatim S0. U odjeljku „Moje predviđanje i mjerenje” zapiši što očekuješ nakon otpuštanja START-a.</li>
+          <li><b>10–25 min · E-01.</b> Drži START tipkom A, klikni „Zabilježi očitanje”, otpusti A i zabilježi ponovno. Usporedi prvi bit I, prvi bit Q i H1. Spremi rad za predaju.</li>
+          <li><b>25–40 min · E-06.</b> Uz S0 na 0 odaberi E-06, uključi S0 i ponovi isti pokus. U „Prati sve mreže” pronađi kontakt %Q0.0 u paralelnoj grani. Samodržanje znači da ta grana održava izlaz nakon otpuštanja START-a. Pritisni STOP (tipka S) i provjeri prestaje li samodržanje. Pregledaj istu mrežu u FBD-u. Spremi ispravan E-06 kao usporedni rad.</li>
+          <li><b>40–55 min · Dijagnostika A.</b> Odaberi E-06 · Slučaj A, uključi S0 te pritisni i otpusti START. Zabilježi očitanja. Ako se promijeni %I0.0, prati koji kontakt u prvoj LAD mreži stvarno ispituje START. U zaključak upiši vrijednosti %Q0.0 i H1 te sumnju na uzrok. Spremi rad prije popravka.</li>
+          <li><b>55–70 min · Dijagnostika B.</b> Ponovi isti postupak u slučaju B. Ako je %Q0.0 aktivan, prati put od kontakta Q1 preko H1 do povratne priključnice M. U zaključku navedi na kojem se dijelu put prekida. Spremi rad prije popravka.</li>
+          <li><b>70–85 min · Popravi i provjeri.</b> U slučaju A u uređivaču promijeni adresu pogrešnog kontakta i prenesi program u lokalni PLC. U slučaju B uz S0 na 0 dopuni spoj. Za svaki popravak ponovi START, otpusti START pa pritisni STOP. Zabilježi odziv i spremi popravljeni rad zasebno.</li>
+          <li><b>85–90 min · Predaj.</b> Predaj šest datoteka: ispravne E-01 i E-06, oba početna slučaja i oba popravka. U zaključku obrazloži kako kod ugašene H1 možeš razlikovati pogrešku programa od prekida strujnog kruga.</li>
+        </ol><details><summary>Nastavnički ključ i bodovanje (10 bodova)</summary><p>E-01 i E-06: objašnjena razlika nakon otpuštanja START-a (2). Slučaj A: uz START ulaz I0.0 je 1, Q0.0 je 0, H1 je ugašena. Zamijeni kontakt %I0.2 u prvoj mreži s %I0.0 (2). Slučaj B: Q0.0 je 1, H1 je ugašena. Dodaj povrat H1− na M7 ili ekvivalentnu slobodnu priključnicu M (2). Za svaki uspješan popravak i očitanje nakon STOP-a dodijeli po 1 bod (2). Za usporedbu oba početna slučaja s dokazom iz mjerenja dodijeli 2 boda. U skupnoj provjeri izostavi vlastitu referencu kako bi se slučajevi usporedili s ispravnim E-06.</p></details>
       </details>      <details id="r5Notebook"><summary>Moje predviđanje i mjerenje</summary>
         <label>Prije pokusa <textarea id="r5Prediction" maxlength="4000" rows="2"></textarea></label>
         <label>Očitanje i objašnjenje <textarea id="r5Conclusion" maxlength="4000" rows="2"></textarea></label>
@@ -2820,7 +2825,7 @@ var JSZip=function(){"use strict";var commonjsGlobal=typeof globalThis!=="undefi
 const WINDOWS_HOST = false; /* host-switch */
 const WINDOWS_EDITION=document.documentElement.dataset.edition==='windows';
 const CLASSROOM_ONLY = false;
-const PANEL_VERSION='0.52';
+const PANEL_VERSION='0.53';
 const V14_STANDARD = true;
 document.querySelector('[data-release]').textContent=PANEL_VERSION;
 const allTia=document.getElementById('tiaAll');
@@ -10236,6 +10241,16 @@ const TransferEvidence=(()=>{
     }
 
     const lessons = [{"key":"e01","title":"E-01 · Tipkalo i svjetiljka","challenge":"U programu invertiraj kontakt I1. Provjeri stanje H1 uz pritisnuto i otpušteno tipkalo.","wires":[["L1","START-A"],["START-B","I1"],["L9","Q1.1"],["Q1.2","H1+"],["H1-","M4"]],"project":{"name":"R5_E01_Tipkalo","networks":[{"title":"Tipkalo upravlja zelenom svjetiljkom","expr":{"op":"bit","addr":"%I0.0"},"target":"%Q0.0","coil":"coil","fn":null}]}},{"key":"e02","title":"E-02 · Rasvjeta s dva mjesta","challenge":"Promijeni OR u AND i provjeri moraju li oba tipkala biti pritisnuta.","wires":[["L3","S1-A"],["S1-B","I3"],["L4","S2-A"],["S2-B","I4"],["L10","Q2.1"],["Q2.2","H2+"],["H2-","M5"]],"project":{"name":"R5_E02_Dva_mjesta","networks":[{"title":"S1 ili S2 uključuje H2","expr":{"op":"or","args":[{"op":"bit","addr":"%I0.2"},{"op":"bit","addr":"%I0.3"}]},"target":"%Q0.1","coil":"coil","fn":null}]}},{"key":"e03","title":"E-03 · Dozvola uz krajnji prekidač","challenge":"Ukloni negaciju ulaza I7 i predvidi u kojem će položaju poluge H1 svijetliti.","wires":[["L5","SW1-A"],["SW1-B","I5"],["L7","LS-C"],["LS-NO","I7"],["L9","Q1.1"],["Q1.2","H1+"],["H1-","M4"]],"project":{"name":"R5_E03_Dozvola","networks":[{"title":"SW1 i otpuštena poluga","expr":{"op":"and","args":[{"op":"bit","addr":"%I0.4"},{"op":"not","args":[{"op":"bit","addr":"%I0.6"}]}]},"target":"%Q0.0","coil":"coil","fn":null}]}},{"key":"e04","title":"E-04 · Potvrda prisutnosti metala","challenge":"Promijeni PT na 1000 ms. Udalji metu prije isteka i provjeri počinje li novo mjerenje od nule.","wires":[["L8","B1+"],["B1-","M1"],["B1-S","I8"],["L10","Q2.1"],["Q2.2","H2+"],["H2-","M5"]],"project":{"name":"R5_E04_Potvrda","networks":[{"title":"TON potvrđuje prisutnost","expr":{"op":"bit","addr":"%I0.7"},"target":"%Q0.1","coil":"coil","fn":{"type":"TON","value":2000}}]}},{"key":"e05","title":"E-05 · Odgođeno gašenje svjetla","challenge":"Ponovno pritisni LS prije isteka PT i provjeri ostaje li svjetlo uključeno.","wires":[["L7","LS-C"],["LS-NO","I7"],["L9","Q1.1"],["Q1.2","H1+"],["H1-","M4"]],"project":{"name":"R5_E05_Gasenje","networks":[{"title":"TOF drži H1 nakon otpuštanja","expr":{"op":"bit","addr":"%I0.6"},"target":"%Q0.0","coil":"coil","fn":{"type":"TOF","value":3000}}]}},{"key":"e07","title":"E-07 · Brojanje metalnih predmeta","challenge":"Postavi PV na 2 i zadrži metal kraj B1. Provjeri može li jedan predmet dati dva impulsa.","wires":[["L3","S1-A"],["S1-B","I3"],["L8","B1+"],["B1-","M1"],["B1-S","I8"],["L11","Q3.1"],["Q3.2","H3+"],["H3-","M6"]],"project":{"name":"R5_E07_Brojilo","networks":[{"title":"Treći metal uključuje H3","expr":{"op":"bit","addr":"%I0.7"},"target":"%Q0.2","coil":"coil","fn":{"type":"CTU","value":3,"reset":{"addr":"%I0.2","neg":false}}}]}},{"key":"e08","title":"E-08 · Svjetlosni impuls","challenge":"Produlji PT na 1500 ms i usporedi vrijeme svijetljenja s trajanjem pritiska.","wires":[["L1","START-A"],["START-B","I1"],["L10","Q2.1"],["Q2.2","H2+"],["H2-","M5"]],"project":{"name":"R5_E08_Impuls","networks":[{"title":"TP daje impuls određene duljine","expr":{"op":"bit","addr":"%I0.0"},"target":"%Q0.1","coil":"coil","fn":{"type":"TP","value":800}}]}},{"key":"e09","title":"E-09 · Alarm s potvrdom","challenge":"Drži LS i pokušaj potvrditi alarm. Usporedi stanja SET i RESET mreže.","wires":[["L4","S2-A"],["S2-B","I4"],["L7","LS-C"],["LS-NO","I7"],["L11","Q3.1"],["Q3.2","H3+"],["H3-","M6"]],"project":{"name":"R5_E09_Alarm","networks":[{"title":"Zapamti aktivaciju LS","expr":{"op":"bit","addr":"%I0.6"},"target":"%M0.1","coil":"set","fn":null},{"title":"Potvrda nakon otpuštanja LS","expr":{"op":"and","args":[{"op":"bit","addr":"%I0.3"},{"op":"not","args":[{"op":"bit","addr":"%I0.6"}]}]},"target":"%M0.1","coil":"reset","fn":null},{"title":"Memorija upravlja H3","expr":{"op":"bit","addr":"%M0.1"},"target":"%Q0.2","coil":"coil","fn":null}]}},{"key":"e11","title":"E-11 · Prag napona","challenge":"Zamijeni kontakt P1 ≥ 5 V kontaktom P1 ≥ 7,5 V i ponovno izmjeri prag.","wires":[["L9","Q1.1"],["Q1.2","H1+"],["H1-","M4"]],"project":{"name":"R5_E11_AI","networks":[{"title":"P1 ≥ 5 V uključuje H1","expr":{"op":"bit","addr":"%I1.0"},"target":"%Q0.0","coil":"coil","fn":null}]}},{"key":"e12","title":"E-12 · Zadana i izmjerena vrijednost","challenge":"Invertiraj kontakt tako da H1 svijetli samo dok je mjerenje ispod cilja.","wires":[["L9","Q1.1"],["Q1.2","H1+"],["H1-","M4"]],"project":{"name":"R5_E12_AI","networks":[{"title":"P1 ≥ P2 uključuje H1","expr":{"op":"bit","addr":"%I1.1"},"target":"%Q0.0","coil":"coil","fn":null}]}},{"key":"e13","title":"E-13 · Naponski prozor","challenge":"Promijeni donji prag na 5 V. Provjeri stanje obiju lampica na granicama.","wires":[["L9","Q1.1"],["Q1.2","H1+"],["H1-","M4"],["L10","Q2.1"],["Q2.2","H2+"],["H2-","M5"]],"project":{"name":"R5_E13_AI","networks":[{"title":"P1 unutar naponskog prozora","expr":{"op":"and","args":[{"op":"bit","addr":"%I1.2"},{"op":"not","args":[{"op":"bit","addr":"%I1.3"}]}]},"target":"%Q0.0","coil":"coil","fn":null},{"title":"P1 doseže gornji prag","expr":{"op":"bit","addr":"%I1.3"},"target":"%Q0.1","coil":"coil","fn":null}]}}];
+    const caseKeys=['h1a','h1b'];
+    const e06=data.e06;
+    for(const key of caseKeys){
+      const letter=key==='h1a'?'A':'B';
+      const source=e06.source.replace('"R5_E06"', '"R5_E06_'+letter+'"');
+      const code=key==='h1a'?source.replace('Contact( %I0.0 )','Contact( %I0.2 )'):source;
+      const wiring=e06.wires.filter(pair=>key==='h1a'||!pair.includes('H1-'));
+      lessons.push({key,title:'E-06 · Slučaj '+letter,challenge:'Utvrdi zašto H1 ostaje ugašena nakon START-a. Zabilježi ulaz, naredbu i stanje svjetiljke.',
+        project:R5Program.fromBlock(LadPanel.compile(code,true)),wires:wiring});
+    }
     const lessonByKey = new Map(lessons.map(l=>[l.key,l]));
     const station = el('r5Station'), tab = el('r5StationTab');
     const main = station.closest('main'), ns = 'http://www.w3.org/2000/svg';
@@ -10266,7 +10281,7 @@ const TransferEvidence=(()=>{
     let circuit, traceViews=[], screenCache='', drawnState='', wireVersion=0, lastTick=0, uploadVersion=0;
     let remote='local', remoteCpu='', observedInputs=null, liveQueue=[], pendingIO=Promise.resolve(), liveTimer;
     let remoteAnalog=null;
-    const sourceLesson=()=>example==='student'?student?.origin:lessonByKey.has(example)||example==='e06'||example==='sensors'?example:null;
+    const sourceLesson=()=>caseKeys.includes(example)?'e06':example==='student'?student?.origin:lessonByKey.has(example)||example==='e06'||example==='sensors'?example:null;
     const analogTemplate=()=>Object.hasOwn(analogScl,sourceLesson());
     const analogOperands=new WeakMap();
     function analogInputs(block){
@@ -10398,7 +10413,7 @@ const TransferEvidence=(()=>{
       persistWork();
     };
     function paintLesson(input,out){
-      const origin=sourceLesson(),analog=analogMode(),guide=activities[example];
+      const origin=sourceLesson(),analog=analogMode(),guide=caseKeys.includes(example)?['Zašto H1 ostaje ugašena?','Pritisni START. Očitaj %I0.0, %Q0.0 i H1.','Usporedi očitanja s ispravnim E-06.']:activities[example];
       const key=example==='student'||example==='file'||example==='manual'?example+'/'+block.source:example;
       if(notebookKey!==key){
         notebookKey=key;
@@ -10816,7 +10831,7 @@ const TransferEvidence=(()=>{
       else if(key==='student'){
         block=student.block;currentTemplate=student.template;wires=student.wires.map(w=>[...w]);undo=[];firstPort=null;wireVersion++;monitorLang=student.lang;
       }
-      else {block=blocks[key];currentTemplate=key;wires=data[key].wires.slice();undo=[];firstPort=null;wireVersion++;}
+      else {block=blocks[key];currentTemplate=caseKeys.includes(key)?'e06':key;wires=data[key].wires.slice();undo=[];firstPort=null;wireVersion++;}
       screenPage=0;netAvailability='';el('r5Example').value=key;resetKeys();resetCPU();scan();
     }
     function readRemote(v){
@@ -11161,7 +11176,8 @@ const TransferEvidence=(()=>{
             const first=trace.findIndex((v,i)=>v[2]!==expected[i][2]);
             title.textContent=file.name+' · '+(first<0?'Odziv se podudara':'Odstupanje pri '+trace[first][1]+' ms');
             const diff=first<0?'':('Pobuda '+trace[first][0]+' · Q / trošila / F3: očekivano '+expected[first][2]+', očitano '+trace[first][2]+'\n');
-            detail.textContent=diff+'Referenca: '+(ref?.name||key)+'\nPredviđanje: '+pkg.work.prediction+'\nOčitanja:\n'+pkg.work.readings.join('\n')+'\nZaključak: '+pkg.work.conclusion;
+            const h1Evidence=first<0||key!=='e06'?'':('Pri prvom odstupanju: %Q0.0 = '+trace[first][2][0]+', H1 = '+trace[first][2].split('/')[1][0]+'. '+(trace[first][2][0]==='1'&&trace[first][2].split('/')[1][0]==='0'?'Pregledaj strujni krug H1.':'Usporedi ulaze i prvu LAD mrežu.')+'\n');
+            detail.textContent=diff+h1Evidence+'Referenca: '+(ref?.name||key)+'\nPredviđanje: '+pkg.work.prediction+'\nOčitanja:\n'+pkg.work.readings.join('\n')+'\nZaključak: '+pkg.work.conclusion;
           }catch(error){title.textContent=file.name+' · '+error.message;}
           await new Promise(done=>setTimeout(done,0));
         }
@@ -11173,7 +11189,7 @@ const TransferEvidence=(()=>{
       try{
         const pkg=studio.bundle(studio.model(block),example==='student'?student.lang:monitorLang,wires,currentTemplate,sourceLesson());
         pkg.work=work();if(pkg.work.readings.at(-1)!==reading())pkg.work.readings=[...readings.slice(-59),reading()];
-        saveText(safeName(pkg.program.name)+'.plcprog.json',JSON.stringify(pkg,null,2),'application/json');
+        saveText(safeName(pkg.program.name)+(caseKeys.includes(example)||example==='student'&&pkg.origin==='e06'?'_'+(example==='student'||JSON.stringify(wires)!==JSON.stringify(data[example].wires)?'izmjena':'pocetno'):'')+'.plcprog.json',JSON.stringify(pkg,null,2),'application/json');
       }catch(error){say(error.message);}
     };
     for(const entry of lessons)studio.remember(blocks[entry.key],entry.project);
@@ -11396,6 +11412,7 @@ const TransferEvidence=(()=>{
       if(key==='radovi'){openRoad('works');return;}
       activate(true);
       if(key==='e10')setExample('sensors');else if(Object.hasOwn(blocks,key))setExample(key);
+      if(query.get('dvosat')==='1' && ['e01','e06','h1a','h1b'].includes(key))el('r5FirstLesson').open=true;
       const lang=query.get('uredi')?.toUpperCase();
       const setupMode=query.get('upute');
       if(['LAD','FBD'].includes(lang))studio.open(lang);
