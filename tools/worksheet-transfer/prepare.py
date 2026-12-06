@@ -15,7 +15,7 @@ expected = {
 pixels = {
     "word/media/image1.png": "2b56e1b9a86bb195ab8d6a9d54c13aeb6d819e6d0d3e837b31eee684852cde34",
     "word/media/image2.png": "58fecb5d4db62c40e8e7e0b9eab07bc7f36c5026ea3099831f6b6dd662cfb3a3",
-    "word/media/image3.png": "bd84833807dcd0af5f31ef6ab4cfbec33fd6a3f00ee0d62d597f2e61f4586603",
+    "word/media/image3.png": "601f2c3d511d67ca5f21e4fbe6581d61d3b5724d24a94575f6bf4caf6f394d0e",
     "word/media/image4.png": "cebd521db2f12b7279aaee3c4a0e0b65d52c96cb2036b2b12b2c5ebc6edd311d",
     "word/media/image5.png": "dd2c36f8ff68fe6e659a3b640089f4190d0189efdfffd1ea2e8827eb0b7997b5",
 }
