@@ -598,6 +598,15 @@ html[data-edition="web"] :is(.windows-only,#live,#plantTia,#roadTia,#r5SourceHin
 html[data-edition="windows"] .web-only{display:none!important}
 .editions-link{margin:0;text-align:right}.editions-link a{color:#176757}
 #mountPanel.fit .mount-scroll #mountBoard{width:100%;min-width:0;height:auto;max-height:none}
+.r5-followup>details{min-width:0}.r5-followup ol,.r5-followup ul{padding-inline-start:1.55em}
+.r5-course-choices{display:grid;justify-items:start;gap:4px}
+#r5TimerLesson li,#r5AnalogLesson li{margin:.45em 0;line-height:1.45}
+.r5-series-scroll{max-width:100%;overflow:auto;margin:8px 0}
+#r5SeriesTable{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+#r5SeriesTable th,#r5SeriesTable td{padding:5px 7px;text-align:left;border-bottom:1px solid #d5e0d8}
+#r5SeriesTable th{background:#edf5f1;color:#173c31}
+#r5SeriesTable tbody tr:nth-child(even){background:#f5f8f6}
+#r5SeriesStatus{display:block}#r5Review label{display:block;margin:6px 0}
 #r5ReviewResults{overflow-wrap:anywhere}#r5ReviewResults pre{white-space:pre-wrap}
 </style></head>
 <body><script type="application/json" id="tiaCatalog">{"A":{"title":"Samodržanje motora","test":"Otpusti STOP (%I0.1 = 1). Kratko pritisni START. Motor ostaje uključen. Približi metal pa ga udalji. H2 prati B1.","rows":[["%I0.0","START","StartTip"],["%I0.1","STOP otpušten","StopOK"],["%I0.2","B1 · metal","Metal"],["%Q0.0","H1 · motor","H1"],["%Q0.1","H2 · lampica","H2"]],"source":"{\n    S7_Optimized := \"TRUE\";\n    S7_PreferredLanguage := \"LAD\";\n    S7_Version := \"0.1\"\n}\nFUNCTION_BLOCK \"FB_Panel\"\n    VAR_INPUT\n        StartTip : Bool;\n        StopOK : Bool;\n        Metal : Bool;\n    END_VAR\n    VAR_OUTPUT\n        H1 : Bool;\n        H2 : Bool;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #StopOK )\n            wire#w1\n            Contact( #StartTip )\n            wire#w2\n            Coil( #H1 )\n        END_RUNG\n        RUNG wire#w1\n            Contact( #H1 )\n        END_RUNG wire#w2\n    END_NETWORK\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #Metal )\n            Coil( #H2 )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION_BLOCK\n","block":"FB_Panel"},"B":{"title":"Lampica prati START","test":"Uz otpušten STOP kratko pritisni START pa ga otpusti. H1 ostaje uključen, dok se H2 gasi.","rows":[["%I0.0","START","StartTip"],["%I0.1","STOP otpušten","StopOK"],["%I0.2","B1 · metal","Metal"],["%Q0.0","H1 · motor","H1"],["%Q0.1","H2 · lampica","H2"]],"source":"{\n    S7_Optimized := \"TRUE\";\n    S7_PreferredLanguage := \"LAD\";\n    S7_Version := \"0.1\"\n}\nFUNCTION_BLOCK \"FB_Panel\"\n    VAR_INPUT\n        StartTip : Bool;\n        StopOK : Bool;\n        Metal : Bool;\n    END_VAR\n    VAR_OUTPUT\n        H1 : Bool;\n        H2 : Bool;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #StopOK )\n            wire#w1\n            Contact( #StartTip )\n            wire#w2\n            Coil( #H1 )\n        END_RUNG\n        RUNG wire#w1\n            Contact( #H1 )\n        END_RUNG wire#w2\n    END_NETWORK\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #StartTip )\n            Coil( #H2 )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION_BLOCK\n","block":"FB_Panel"},"C":{"title":"Zaustavljanje na senzoru","test":"Uz otpušten STOP pokreni motor. Dovedi metal pod B1. Motor staje, a lampica se uključuje.","rows":[["%I0.0","START","StartTip"],["%I0.1","STOP otpušten","StopOK"],["%I0.2","B1 · metal","Metal"],["%Q0.0","H1 · motor","H1"],["%Q0.1","H2 · lampica","H2"]],"source":"{\n    S7_Optimized := \"TRUE\";\n    S7_PreferredLanguage := \"LAD\";\n    S7_Version := \"0.1\"\n}\nFUNCTION_BLOCK \"FB_Panel\"\n    VAR_INPUT\n        StartTip : Bool;\n        StopOK : Bool;\n        Metal : Bool;\n    END_VAR\n    VAR_OUTPUT\n        H1 : Bool;\n        H2 : Bool;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #StopOK )\n            I_Contact( #Metal )\n            wire#w1\n            Contact( #StartTip )\n            wire#w2\n            Coil( #H1 )\n        END_RUNG\n        RUNG wire#w1\n            Contact( #H1 )\n        END_RUNG wire#w2\n    END_NETWORK\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #Metal )\n            Coil( #H2 )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION_BLOCK\n","block":"FB_Panel"},"D":{"title":"Odgoda uključenja · TON","test":"Drži metal pod B1 kraće od sekunde pa ga udalji. H2 ostaje ugašena. Ponovi dulje od sekunde i promatraj uključivanje H2.","rows":[["%I0.0","START","StartTip"],["%I0.1","STOP otpušten","StopOK"],["%I0.2","B1 · metal","Metal"],["%Q0.0","H1 · motor","H1"],["%Q0.1","H2 · lampica","H2"]],"source":"{\n    S7_Optimized := \"TRUE\";\n    S7_PreferredLanguage := \"LAD\";\n    S7_Version := \"0.1\"\n}\nFUNCTION_BLOCK \"FB_Panel\"\n    VAR_INPUT\n        StartTip : Bool;\n        StopOK : Bool;\n        Metal : Bool;\n    END_VAR\n    VAR_OUTPUT\n        H1 : Bool;\n        H2 : Bool;\n    END_VAR\n\n    VAR\n        Odgoda1 : TON_TIME;\n    END_VAR\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #StopOK )\n            wire#w1\n            Contact( #StartTip )\n            wire#w2\n            Coil( #H1 )\n        END_RUNG\n        RUNG wire#w1\n            Contact( #H1 )\n        END_RUNG wire#w2\n    END_NETWORK\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #Metal )\n            { S7_Templates := \"time_type := Time\" }\n            #Odgoda1.TON( pt := T#1s, et => )\n            Coil( #H2 )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION_BLOCK\n","block":"FB_Panel"},"E":{"title":"Brojanje metala · CTU","test":"Otpusti STOP i pobudi B1 tri puta uz povratak na 0 između pobuda. Na treći dolazak provjeri H2. Pritisni STOP za reset.","rows":[["%I0.0","START","StartTip"],["%I0.1","STOP otpušten","StopOK"],["%I0.2","B1 · metal","Metal"],["%Q0.0","H1 · motor","H1"],["%Q0.1","H2 · lampica","H2"]],"source":"{\n    S7_Optimized := \"TRUE\";\n    S7_PreferredLanguage := \"LAD\";\n    S7_Version := \"0.1\"\n}\nFUNCTION_BLOCK \"FB_Panel\"\n    VAR_INPUT\n        StartTip : Bool;\n        StopOK : Bool;\n        Metal : Bool;\n    END_VAR\n    VAR_OUTPUT\n        H1 : Bool;\n        H2 : Bool;\n    END_VAR\n\n    VAR\n        Brojilo1 : CTU_INT;\n    END_VAR\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #StopOK )\n            wire#w1\n            Contact( #StartTip )\n            wire#w2\n            Coil( #H1 )\n        END_RUNG\n        RUNG wire#w1\n            Contact( #H1 )\n        END_RUNG wire#w2\n    END_NETWORK\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #Metal )\n            { S7_Templates := \"value_type := Int\" }\n            #Brojilo1.CTU( r := wire#w1, pv := 3, cv => )\n            Coil( #H2 )\n        END_RUNG\n        RUNG wire#powerrail\n            I_Contact( #StopOK )\n        END_RUNG wire#w1\n    END_NETWORK\nEND_FUNCTION_BLOCK\n","block":"FB_Panel"},"F":{"title":"Zaustavljanje serije","test":"Pokreni traku i propusti tri metala. Na treći dolazak usporedi ugašeni motor i uključenu H2. Pritisni STOP za novu seriju.","rows":[["%I0.0","START","StartTip"],["%I0.1","STOP otpušten","StopOK"],["%I0.2","B1 · metal","Metal"],["%Q0.0","H1 · motor","H1"],["%Q0.1","H2 · lampica","H2"]],"source":"{\n    S7_Optimized := \"TRUE\";\n    S7_PreferredLanguage := \"LAD\";\n    S7_Version := \"0.1\"\n}\nFUNCTION_BLOCK \"FB_Panel\"\n    VAR_INPUT\n        StartTip : Bool;\n        StopOK : Bool;\n        Metal : Bool;\n    END_VAR\n    VAR_OUTPUT\n        H1 : Bool;\n        H2 : Bool;\n    END_VAR\n\n    VAR\n        Brojilo1 : CTU_INT;\n    END_VAR\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #Metal )\n            { S7_Templates := \"value_type := Int\" }\n            #Brojilo1.CTU( r := wire#w1, pv := 3, cv => )\n            Coil( #H2 )\n        END_RUNG\n        RUNG wire#powerrail\n            I_Contact( #StopOK )\n        END_RUNG wire#w1\n    END_NETWORK\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #StopOK )\n            wire#w1\n            Contact( #StartTip )\n            wire#w2\n            I_Contact( #H2 )\n            Coil( #H1 )\n        END_RUNG\n        RUNG wire#w1\n            Contact( #H1 )\n        END_RUNG wire#w2\n    END_NETWORK\nEND_FUNCTION_BLOCK\n","block":"FB_Panel"},"Alarm":{"title":"Pamćenje alarma","test":"Uz otpušten STOP pobudi B1 pa ukloni metal. H2 ostaje uključena. Pritiskom na STOP ugasi alarm.","rows":[["%I0.0","START","StartTip"],["%I0.1","STOP otpušten","StopOK"],["%I0.2","B1 · metal","Metal"],["%Q0.0","H1 · motor","H1"],["%Q0.1","H2 · lampica","H2"]],"source":"{\n    S7_Optimized := \"TRUE\";\n    S7_PreferredLanguage := \"LAD\";\n    S7_Version := \"0.1\"\n}\nFUNCTION_BLOCK \"FB_Panel\"\n    VAR_INPUT\n        StartTip : Bool;\n        StopOK : Bool;\n        Metal : Bool;\n    END_VAR\n    VAR_OUTPUT\n        H1 : Bool;\n        H2 : Bool;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #StopOK )\n            wire#w1\n            Contact( #StartTip )\n            wire#w2\n            Coil( #H1 )\n        END_RUNG\n        RUNG wire#w1\n            Contact( #H1 )\n        END_RUNG wire#w2\n    END_NETWORK\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #Metal )\n            S_Coil( %M0.0 )\n        END_RUNG\n    END_NETWORK\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            I_Contact( #StopOK )\n            R_Coil( %M0.0 )\n        END_RUNG\n    END_NETWORK\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( %M0.0 )\n            Coil( #H2 )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION_BLOCK\n","block":"FB_Panel"},"G":{"title":"Razvrstavanje na traci","test":"Pokreni motor. Propusti metal pa plastiku. B1 otkriva metal, B2 oba predmeta. Dok metal prelazi B2 prati Y1. Provjeri bočni spremnik za metal i ravni za plastiku.","rows":[["%I0.0","START","StartTip"],["%I0.1","STOP otpušten","StopOK"],["%I0.2","B1 · metal","Metal"],["%I0.3","B2 · predmet","U mreži FB-a"],["%Q0.0","H1 · motor","H1"],["%Q0.1","H2 · lampica","H2"],["%Q0.2","Y1 · izbacivač","U mreži FB-a"]],"source":"{\n    S7_Optimized := \"TRUE\";\n    S7_PreferredLanguage := \"LAD\";\n    S7_Version := \"0.1\"\n}\nFUNCTION_BLOCK \"FB_Panel\"\n    VAR_INPUT\n        StartTip : Bool;\n        StopOK : Bool;\n        Metal : Bool;\n    END_VAR\n    VAR_OUTPUT\n        H1 : Bool;\n        H2 : Bool;\n    END_VAR\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #StopOK )\n            wire#w1\n            Contact( #StartTip )\n            wire#w2\n            Coil( #H1 )\n        END_RUNG\n        RUNG wire#w1\n            Contact( #H1 )\n        END_RUNG wire#w2\n    END_NETWORK\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #Metal )\n            S_Coil( %M0.0 )\n        END_RUNG\n    END_NETWORK\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( %I0.3 )\n            Contact( %M0.0 )\n            Coil( %Q0.2 )\n        END_RUNG\n    END_NETWORK\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( %M0.1 )\n            I_Contact( %I0.3 )\n            R_Coil( %M0.0 )\n        END_RUNG\n    END_NETWORK\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( %I0.3 )\n            Coil( %M0.1 )\n        END_RUNG\n    END_NETWORK\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( %M0.0 )\n            Coil( #H2 )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION_BLOCK\n","block":"FB_Panel"},"H":{"title":"Odgoda isključenja · TOF","test":"Pobudi B1 pa ukloni metal. H2 ostaje uključena još jednu sekundu. Ponovi uz povratak metala prije isteka odgode.","rows":[["%I0.0","START","StartTip"],["%I0.1","STOP otpušten","StopOK"],["%I0.2","B1 · metal","Metal"],["%Q0.0","H1 · motor","H1"],["%Q0.1","H2 · lampica","H2"]],"source":"{\n    S7_Optimized := \"TRUE\";\n    S7_PreferredLanguage := \"LAD\";\n    S7_Version := \"0.1\"\n}\nFUNCTION_BLOCK \"FB_Panel\"\n    VAR_INPUT\n        StartTip : Bool;\n        StopOK : Bool;\n        Metal : Bool;\n    END_VAR\n    VAR_OUTPUT\n        H1 : Bool;\n        H2 : Bool;\n    END_VAR\n\n    VAR\n        Odgoda1 : TOF_TIME;\n    END_VAR\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #StopOK )\n            wire#w1\n            Contact( #StartTip )\n            wire#w2\n            Coil( #H1 )\n        END_RUNG\n        RUNG wire#w1\n            Contact( #H1 )\n        END_RUNG wire#w2\n    END_NETWORK\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #Metal )\n            { S7_Templates := \"time_type := Time\" }\n            #Odgoda1.TOF( pt := T#1s, et => )\n            Coil( #H2 )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION_BLOCK\n","block":"FB_Panel"},"I":{"title":"Impuls · TP","test":"Dovedi metal na B1 i zadrži ga. H2 daje jedan impuls od 500 ms. Novi impuls nastaje nakon odlaska i ponovnog dolaska metala.","rows":[["%I0.0","START","StartTip"],["%I0.1","STOP otpušten","StopOK"],["%I0.2","B1 · metal","Metal"],["%Q0.0","H1 · motor","H1"],["%Q0.1","H2 · lampica","H2"]],"source":"{\n    S7_Optimized := \"TRUE\";\n    S7_PreferredLanguage := \"LAD\";\n    S7_Version := \"0.1\"\n}\nFUNCTION_BLOCK \"FB_Panel\"\n    VAR_INPUT\n        StartTip : Bool;\n        StopOK : Bool;\n        Metal : Bool;\n    END_VAR\n    VAR_OUTPUT\n        H1 : Bool;\n        H2 : Bool;\n    END_VAR\n\n    VAR\n        Impuls1 : TP_TIME;\n    END_VAR\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #StopOK )\n            wire#w1\n            Contact( #StartTip )\n            wire#w2\n            Coil( #H1 )\n        END_RUNG\n        RUNG wire#w1\n            Contact( #H1 )\n        END_RUNG wire#w2\n    END_NETWORK\n\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #Metal )\n            { S7_Templates := \"time_type := Time\" }\n            #Impuls1.TP( pt := T#500ms, et => )\n            Coil( #H2 )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION_BLOCK\n","block":"FB_Panel"},"ped":{"title":"Pješački semafor","test":"Pritisni i otpusti pješačko tipkalo. Prati prijelaz vozila sa zelenog preko žutog na crveno. Usporedi pješačko zeleno s crvenim za vozila i pričekaj završetak ciklusa.","rows":[["%I0.0","Pješačko tipkalo","Zahtjev"],["%I0.1","Rezerva","Rezerva1"],["%I0.2","Rezerva","Rezerva2"],["%Q0.0","Vozila · crveno","Crveno"],["%Q0.1","Vozila · žuto","Zuto"],["%Q0.2","Vozila · zeleno","U mreži FB-a"],["%Q0.3","Pješaci · zeleno","U mreži FB-a"],["%Q0.4","Pješaci · crveno","U mreži FB-a"]],"source":"// @PLC_PANEL_IO %I0.0 = Zahtjev\n// @PLC_PANEL_IO %I0.1 = Rezerva1\n// @PLC_PANEL_IO %I0.2 = Rezerva2\n// @PLC_PANEL_IO %Q0.0 = Crveno\n// @PLC_PANEL_IO %Q0.1 = Zuto\n{ S7_Optimized := \"TRUE\"; S7_PreferredLanguage := \"LAD\"; S7_Version := \"0.1\" }\nFUNCTION_BLOCK \"Prometni_semafor\"\n    VAR_INPUT\n        Zahtjev : Bool;\n        Rezerva1 : Bool;\n        Rezerva2 : Bool;\n    END_VAR\n    VAR_OUTPUT\n        Crveno : Bool;\n        Zuto : Bool;\n    END_VAR\n    VAR\n        KrajCekanja : TON_TIME;\n        KrajZutog : TON_TIME;\n        PocetakPrijelaza : TON_TIME;\n        KrajPrijelaza : TON_TIME;\n        PripremaVozila : TON_TIME;\n        KrajCiklusa : TON_TIME;\n    END_VAR\n\n    // Zapamti pritisak pješačkog tipkala.\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #Zahtjev )\n            S_Coil( %M0.0 )\n        END_RUNG\n    END_NETWORK\n\n    // Prag vremena od zapamćenog zahtjeva.\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( %M0.0 )\n            #KrajCekanja.TON( pt := T#2s, et => )\n            Coil( %M0.1 )\n        END_RUNG\n    END_NETWORK\n\n    // Prag vremena od zapamćenog zahtjeva.\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( %M0.0 )\n            #KrajZutog.TON( pt := T#4s, et => )\n            Coil( %M0.2 )\n        END_RUNG\n    END_NETWORK\n\n    // Prag vremena od zapamćenog zahtjeva.\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( %M0.0 )\n            #PocetakPrijelaza.TON( pt := T#5s, et => )\n            Coil( %M0.3 )\n        END_RUNG\n    END_NETWORK\n\n    // Prag vremena od zapamćenog zahtjeva.\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( %M0.0 )\n            #KrajPrijelaza.TON( pt := T#9s, et => )\n            Coil( %M0.4 )\n        END_RUNG\n    END_NETWORK\n\n    // Prag vremena od zapamćenog zahtjeva.\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( %M0.0 )\n            #PripremaVozila.TON( pt := T#10s, et => )\n            Coil( %M0.5 )\n        END_RUNG\n    END_NETWORK\n\n    // Prag vremena od zapamćenog zahtjeva.\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( %M0.0 )\n            #KrajCiklusa.TON( pt := T#11s, et => )\n            Coil( %M0.6 )\n        END_RUNG\n    END_NETWORK\n\n    // Crveno za vozila.\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( %M0.2 )\n            I_Contact( %M0.6 )\n            Coil( #Crveno )\n        END_RUNG\n    END_NETWORK\n\n    // Žuto pri zaustavljanju ili pripremi za polazak.\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( %M0.1 )\n            I_Contact( %M0.2 )\n            wire#w1\n            Coil( #Zuto )\n        END_RUNG\n        RUNG wire#powerrail\n            Contact( %M0.5 )\n            I_Contact( %M0.6 )\n        END_RUNG wire#w1\n    END_NETWORK\n\n    // Zeleno za vozila.\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            I_Contact( %M0.1 )\n            wire#w1\n            Coil( %Q0.2 )\n        END_RUNG\n        RUNG wire#powerrail\n            Contact( %M0.6 )\n        END_RUNG wire#w1\n    END_NETWORK\n\n    // Dozvola prelaska pješaka.\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( %M0.3 )\n            I_Contact( %M0.4 )\n            Coil( %M0.7 )\n        END_RUNG\n    END_NETWORK\n\n    // Pripremi novi ciklus.\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( %M0.6 )\n            R_Coil( %M0.0 )\n        END_RUNG\n    END_NETWORK\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( %M0.7 )\n            Coil( %Q0.3 )\n        END_RUNG\n    END_NETWORK\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            I_Contact( %M0.7 )\n            Coil( %Q0.4 )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION_BLOCK\n","block":"Prometni_semafor"},"house":{"title":"Pametna kuća","test":"Postavi udaljenost 2 m i ponoć. Provjeri rasvjetu. Uz cilj od 22 °C postavi sobu na 19 °C, zatim na 25 °C. Prati prelazak s grijanja na hlađenje.","rows":[["%I0.0","Prisutnost","Prisutnost"],["%I0.1","Sumrak","Mrak"],["%I0.2","Termostat · grijanje","TraziGrijanje"],["%I0.3","Termostat · hlađenje","U mreži FB-a"],["%Q0.0","Rasvjeta","Rasvjeta"],["%Q0.1","Grijanje","Grijanje"],["%Q0.2","Hlađenje","U mreži FB-a"]],"source":"// @PLC_PANEL_IO %I0.0 = Prisutnost\n// @PLC_PANEL_IO %I0.1 = Mrak\n// @PLC_PANEL_IO %I0.2 = TraziGrijanje\n// @PLC_PANEL_IO %Q0.0 = Rasvjeta\n// @PLC_PANEL_IO %Q0.1 = Grijanje\n{ S7_Optimized := \"TRUE\"; S7_PreferredLanguage := \"LAD\"; S7_Version := \"0.1\" }\nFUNCTION_BLOCK \"Pametna_kuca\"\n    VAR_INPUT\n        Prisutnost : Bool;\n        Mrak : Bool;\n        TraziGrijanje : Bool;\n    END_VAR\n    VAR_OUTPUT\n        Rasvjeta : Bool;\n        Grijanje : Bool;\n    END_VAR\n\n    // Automatska rasvjeta kada je netko u prostoriji i vani je mrak.\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #Prisutnost )\n            Contact( #Mrak )\n            Coil( #Rasvjeta )\n        END_RUNG\n    END_NETWORK\n\n    // Grijanje na zahtjev termostata.\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #TraziGrijanje )\n            I_Contact( %I0.3 )\n            Coil( #Grijanje )\n        END_RUNG\n    END_NETWORK\n\n    // Hlađenje na zahtjev termostata.\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( %I0.3 )\n            I_Contact( #TraziGrijanje )\n            Coil( %Q0.2 )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION_BLOCK\n","block":"Pametna_kuca"},"simple":{"title":"Jedan semafor","test":"U RUN-u prati zeleno 6 s, žuto 2 s i crveno 6 s. Izmjeri puni ciklus na satu simulirane CPU.","rows":[["%I0.0","Rezerva","Rezerva0"],["%I0.1","Rezerva","Rezerva1"],["%I0.2","Rezerva","Rezerva2"],["%Q0.0","Vozila · crveno","CrvenoA"],["%Q0.1","Vozila · žuto","ZutoA"],["%Q0.2","Vozila · zeleno","U mreži FB-a"]],"source":"// @PLC_PANEL_IO %I0.0 = Rezerva0\n// @PLC_PANEL_IO %I0.1 = Rezerva1\n// @PLC_PANEL_IO %I0.2 = Rezerva2\n// @PLC_PANEL_IO %Q0.0 = CrvenoA\n// @PLC_PANEL_IO %Q0.1 = ZutoA\n{ S7_Optimized := \"TRUE\"; S7_PreferredLanguage := \"LAD\"; S7_Version := \"0.1\" }\nFUNCTION_BLOCK \"Jedan_semafor\"\n    VAR_INPUT\n        Rezerva0 : Bool;\n        Rezerva1 : Bool;\n        Rezerva2 : Bool;\n    END_VAR\n    VAR_OUTPUT\n        CrvenoA : Bool;\n        ZutoA : Bool;\n    END_VAR\n    VAR\n        Prag1 : TON_TIME;\n        Prag2 : TON_TIME;\n        Prag3 : TON_TIME;\n    END_VAR\n\n    // Vrijeme od početka ciklusa: 6 s.\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            I_Contact( %M0.2 )\n            #Prag1.TON( pt := T#6s, et => )\n            Coil( %M0.0 )\n        END_RUNG\n    END_NETWORK\n\n    // Vrijeme od početka ciklusa: 8 s.\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            I_Contact( %M0.2 )\n            #Prag2.TON( pt := T#8s, et => )\n            Coil( %M0.1 )\n        END_RUNG\n    END_NETWORK\n\n    // Vrijeme od početka ciklusa: 14 s.\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            I_Contact( %M0.2 )\n            #Prag3.TON( pt := T#14s, et => )\n            Coil( %M0.2 )\n        END_RUNG\n    END_NETWORK\n\n    // Skupina A · crveno.\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( %M0.1 )\n            I_Contact( %M0.2 )\n            Coil( #CrvenoA )\n        END_RUNG\n    END_NETWORK\n\n    // Skupina A · žuto.\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( %M0.0 )\n            I_Contact( %M0.1 )\n            Coil( #ZutoA )\n        END_RUNG\n    END_NETWORK\n\n    // Skupina A · zeleno.\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            I_Contact( %M0.0 )\n            Coil( %Q0.2 )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION_BLOCK\n","block":"Jedan_semafor"},"works":{"title":"Radovi na cesti · dva PLC-a","test":"Prati crveno partnera i predaju dozvole između dviju CPU. Nakon 285 s zelenog, 3 s žutog i 12 s za pražnjenje prolaz prelazi na drugi smjer.","rows":[["%I0.0","Svježa poruka","PodaciSvjezi","A"],["%I0.1","Primljeno crveno partnera","PartnerCrven","A"],["%I0.2","Primljena potvrda B","PartnerZavrsio","A"],["%I0.3","Otkucaj partnera","U mreži FB-a","A"],["%Q0.0","Crveno","Crveno","A"],["%Q0.1","Žuto","Zuto","A"],["%Q0.2","Zeleno","U mreži FB-a","A"],["%Q0.3","Dozvola za B","Kopija %M0.4 za most","A"],["%I0.0","Svježa poruka","PodaciSvjezi","B"],["%I0.1","Primljeno crveno partnera","PartnerCrven","B"],["%I0.2","Primljena dozvola A","DozvolaOdA","B"],["%I0.3","Otkucaj partnera","U mreži FB-a","B"],["%Q0.0","Crveno","Crveno","B"],["%Q0.1","Žuto","Zuto","B"],["%Q0.2","Zeleno","U mreži FB-a","B"],["%Q0.3","Potvrda za A","Kopija %M0.4 za most","B"]],"nodes":[{"role":"A","block":"Radovi_PLC_A","source":"// @PLC_PANEL_IO %I0.0 = PodaciSvjezi\n// @PLC_PANEL_IO %I0.1 = PartnerCrven\n// @PLC_PANEL_IO %I0.2 = PartnerZavrsio\n// @PLC_PANEL_IO %Q0.0 = Crveno\n// @PLC_PANEL_IO %Q0.1 = Zuto\n{ S7_Optimized := \"TRUE\"; S7_PreferredLanguage := \"LAD\"; S7_Version := \"0.1\" }\nFUNCTION_BLOCK \"Radovi_PLC_A\"\n    VAR_INPUT\n        PodaciSvjezi : Bool;\n        PartnerCrven : Bool;\n        PartnerZavrsio : Bool;\n    END_VAR\n    VAR_OUTPUT\n        Crveno : Bool;\n        Zuto : Bool;\n    END_VAR\n    VAR\n        MirujeNula : TON_TIME;\n        MirujeJedan : TON_TIME;\n        Uskladi : TON_TIME;\n        Zeleno : TON_TIME;\n        DoCrvenog : TON_TIME;\n        Praznjenje : TON_TIME;\n    END_VAR\n\n    // Nadzor otkucaja partnera primljenog preko veze.\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #PodaciSvjezi )\n            I_Contact( %I0.3 )\n            #MirujeNula.TON( pt := T#2s, et => )\n            Coil( %M0.5 )\n        END_RUNG\n    END_NETWORK\n\n    // Prepoznaj i otkucaj koji je ostao na jedinici.\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #PodaciSvjezi )\n            Contact( %I0.3 )\n            #MirujeJedan.TON( pt := T#2s, et => )\n            Coil( %M0.6 )\n        END_RUNG\n    END_NETWORK\n\n    // Za rad trebaju svježi podaci i promjenjiv otkucaj.\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #PodaciSvjezi )\n            I_Contact( %M0.5 )\n            I_Contact( %M0.6 )\n            Coil( %M0.7 )\n        END_RUNG\n    END_NETWORK\n\n    // Gubitak veze poništava spremnost.\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            I_Contact( %M0.7 )\n            R_Coil( %M0.0 )\n        END_RUNG\n    END_NETWORK\n\n    // Prije prvog prolaza oba smjera moraju potvrđivati crveno 12 s.\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( %M0.7 )\n            Contact( #PartnerCrven )\n            Contact( #Crveno )\n            I_Contact( %M0.0 )\n            #Uskladi.TON( pt := T#12s, et => )\n            S_Coil( %M0.0 )\n        END_RUNG\n    END_NETWORK\n\n    // Poništi predaju pri kvaru ili nakon potvrde partnera.\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            I_Contact( %M0.7 )\n        END_RUNG wire#uvjet\n        RUNG wire#powerrail\n            Contact( #PartnerZavrsio )\n            Contact( #PartnerCrven )\n        END_RUNG wire#uvjet\n        RUNG wire#uvjet\n            R_Coil( %M0.4 )\n        END_RUNG\n    END_NETWORK\n\n    // Lokalni prolaz uz potvrđeno crveno suprotnog semafora.\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( %M0.7 )\n            Contact( %M0.0 )\n            Contact( #PartnerCrven )\n            I_Contact( #PartnerZavrsio )\n            I_Contact( %M0.4 )\n            Coil( %M0.1 )\n        END_RUNG\n    END_NETWORK\n\n    // Zeleno završava nakon 285 s.\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( %M0.1 )\n            #Zeleno.TON( pt := T#285s, et => )\n            Coil( %M0.2 )\n        END_RUNG\n    END_NETWORK\n\n    // Žuto završava 3 s poslije zelenog.\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( %M0.1 )\n            #DoCrvenog.TON( pt := T#288s, et => )\n            Coil( %M0.3 )\n        END_RUNG\n    END_NETWORK\n\n    // Lokalno zeleno svjetlo.\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( %M0.1 )\n            I_Contact( %M0.2 )\n            Coil( %Q0.2 )\n        END_RUNG\n    END_NETWORK\n\n    // Lokalno žuto svjetlo.\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( %M0.1 )\n            Contact( %M0.2 )\n            I_Contact( %M0.3 )\n            Coil( #Zuto )\n        END_RUNG\n    END_NETWORK\n\n    // Lokalno crveno dok su zeleno i žuto ugašeni.\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            I_Contact( %Q0.2 )\n            I_Contact( #Zuto )\n            Coil( #Crveno )\n        END_RUNG\n    END_NETWORK\n\n    // Nakon pražnjenja pošalji dozvolu PLC-u B.\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( %M0.1 )\n            Contact( %M0.3 )\n            Contact( #Crveno )\n            Contact( #PartnerCrven )\n            #Praznjenje.TON( pt := T#12s, et => )\n            S_Coil( %M0.4 )\n        END_RUNG\n    END_NETWORK\n\n    // Kopija predajnog bita za bežični most u PLCSIM pokusu.\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( %M0.4 )\n            Coil( %Q0.3 )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION_BLOCK\n"},{"role":"B","block":"Radovi_PLC_B","source":"// @PLC_PANEL_IO %I0.0 = PodaciSvjezi\n// @PLC_PANEL_IO %I0.1 = PartnerCrven\n// @PLC_PANEL_IO %I0.2 = DozvolaOdA\n// @PLC_PANEL_IO %Q0.0 = Crveno\n// @PLC_PANEL_IO %Q0.1 = Zuto\n{ S7_Optimized := \"TRUE\"; S7_PreferredLanguage := \"LAD\"; S7_Version := \"0.1\" }\nFUNCTION_BLOCK \"Radovi_PLC_B\"\n    VAR_INPUT\n        PodaciSvjezi : Bool;\n        PartnerCrven : Bool;\n        DozvolaOdA : Bool;\n    END_VAR\n    VAR_OUTPUT\n        Crveno : Bool;\n        Zuto : Bool;\n    END_VAR\n    VAR\n        MirujeNula : TON_TIME;\n        MirujeJedan : TON_TIME;\n        Uskladi : TON_TIME;\n        Zeleno : TON_TIME;\n        DoCrvenog : TON_TIME;\n        Praznjenje : TON_TIME;\n    END_VAR\n\n    // Nadzor otkucaja partnera primljenog preko veze.\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #PodaciSvjezi )\n            I_Contact( %I0.3 )\n            #MirujeNula.TON( pt := T#2s, et => )\n            Coil( %M0.5 )\n        END_RUNG\n    END_NETWORK\n\n    // Prepoznaj i otkucaj koji je ostao na jedinici.\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #PodaciSvjezi )\n            Contact( %I0.3 )\n            #MirujeJedan.TON( pt := T#2s, et => )\n            Coil( %M0.6 )\n        END_RUNG\n    END_NETWORK\n\n    // Za rad trebaju svježi podaci i promjenjiv otkucaj.\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( #PodaciSvjezi )\n            I_Contact( %M0.5 )\n            I_Contact( %M0.6 )\n            Coil( %M0.7 )\n        END_RUNG\n    END_NETWORK\n\n    // Gubitak veze poništava spremnost.\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            I_Contact( %M0.7 )\n            R_Coil( %M0.0 )\n        END_RUNG\n    END_NETWORK\n\n    // Prije prvog prolaza oba smjera moraju potvrđivati crveno 12 s.\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( %M0.7 )\n            Contact( #PartnerCrven )\n            Contact( #Crveno )\n            I_Contact( %M0.0 )\n            #Uskladi.TON( pt := T#12s, et => )\n            S_Coil( %M0.0 )\n        END_RUNG\n    END_NETWORK\n\n    // Poništi potvrdu pri kvaru ili kada A povuče dozvolu.\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            I_Contact( %M0.7 )\n        END_RUNG wire#uvjet\n        RUNG wire#powerrail\n            I_Contact( #DozvolaOdA )\n        END_RUNG wire#uvjet\n        RUNG wire#uvjet\n            R_Coil( %M0.4 )\n        END_RUNG\n    END_NETWORK\n\n    // Lokalni prolaz uz potvrđeno crveno suprotnog semafora.\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( %M0.7 )\n            Contact( %M0.0 )\n            Contact( #PartnerCrven )\n            Contact( #DozvolaOdA )\n            I_Contact( %M0.4 )\n            Coil( %M0.1 )\n        END_RUNG\n    END_NETWORK\n\n    // Zeleno završava nakon 285 s.\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( %M0.1 )\n            #Zeleno.TON( pt := T#285s, et => )\n            Coil( %M0.2 )\n        END_RUNG\n    END_NETWORK\n\n    // Žuto završava 3 s poslije zelenog.\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( %M0.1 )\n            #DoCrvenog.TON( pt := T#288s, et => )\n            Coil( %M0.3 )\n        END_RUNG\n    END_NETWORK\n\n    // Lokalno zeleno svjetlo.\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( %M0.1 )\n            I_Contact( %M0.2 )\n            Coil( %Q0.2 )\n        END_RUNG\n    END_NETWORK\n\n    // Lokalno žuto svjetlo.\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( %M0.1 )\n            Contact( %M0.2 )\n            I_Contact( %M0.3 )\n            Coil( #Zuto )\n        END_RUNG\n    END_NETWORK\n\n    // Lokalno crveno dok su zeleno i žuto ugašeni.\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            I_Contact( %Q0.2 )\n            I_Contact( #Zuto )\n            Coil( #Crveno )\n        END_RUNG\n    END_NETWORK\n\n    // Nakon pražnjenja potvrdi PLC-u A da je prolaz završen.\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( %M0.1 )\n            Contact( %M0.3 )\n            Contact( #Crveno )\n            Contact( #PartnerCrven )\n            #Praznjenje.TON( pt := T#12s, et => )\n            S_Coil( %M0.4 )\n        END_RUNG\n    END_NETWORK\n\n    // Kopija predajnog bita za bežični most u PLCSIM pokusu.\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( %M0.4 )\n            Coil( %Q0.3 )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION_BLOCK\n"}]},"cross":{"title":"Raskrižje s četiri prilaza","test":"Usporedi sjever i jug s istokom i zapadom. Jedna skupina ima 15 s zelenog pa 3 s žutog. Nakon 3 s zajedničkog crvenog drugoj skupini počinje zeleno.","rows":[["%I0.0","Rezerva","Rezerva0"],["%I0.1","Rezerva","Rezerva1"],["%I0.2","Rezerva","Rezerva2"],["%Q0.0","Sjever / jug · crveno","CrvenoA"],["%Q0.1","Sjever / jug · žuto","ZutoA"],["%Q0.2","Sjever / jug · zeleno","U mreži FB-a"],["%Q0.3","Istok / zapad · crveno","U mreži FB-a"],["%Q0.4","Istok / zapad · žuto","U mreži FB-a"],["%Q0.5","Istok / zapad · zeleno","U mreži FB-a"]],"source":"// @PLC_PANEL_IO %I0.0 = Rezerva0\n// @PLC_PANEL_IO %I0.1 = Rezerva1\n// @PLC_PANEL_IO %I0.2 = Rezerva2\n// @PLC_PANEL_IO %Q0.0 = CrvenoA\n// @PLC_PANEL_IO %Q0.1 = ZutoA\n{ S7_Optimized := \"TRUE\"; S7_PreferredLanguage := \"LAD\"; S7_Version := \"0.1\" }\nFUNCTION_BLOCK \"Raskrizje_cetiri_prilaza\"\n    VAR_INPUT\n        Rezerva0 : Bool;\n        Rezerva1 : Bool;\n        Rezerva2 : Bool;\n    END_VAR\n    VAR_OUTPUT\n        CrvenoA : Bool;\n        ZutoA : Bool;\n    END_VAR\n    VAR\n        Prag1 : TON_TIME;\n        Prag2 : TON_TIME;\n        Prag3 : TON_TIME;\n        Prag4 : TON_TIME;\n        Prag5 : TON_TIME;\n        Prag6 : TON_TIME;\n    END_VAR\n\n    // Vrijeme od početka ciklusa: 15 s.\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            I_Contact( %M0.5 )\n            #Prag1.TON( pt := T#15s, et => )\n            Coil( %M0.0 )\n        END_RUNG\n    END_NETWORK\n\n    // Vrijeme od početka ciklusa: 18 s.\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            I_Contact( %M0.5 )\n            #Prag2.TON( pt := T#18s, et => )\n            Coil( %M0.1 )\n        END_RUNG\n    END_NETWORK\n\n    // Vrijeme od početka ciklusa: 21 s.\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            I_Contact( %M0.5 )\n            #Prag3.TON( pt := T#21s, et => )\n            Coil( %M0.2 )\n        END_RUNG\n    END_NETWORK\n\n    // Vrijeme od početka ciklusa: 36 s.\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            I_Contact( %M0.5 )\n            #Prag4.TON( pt := T#36s, et => )\n            Coil( %M0.3 )\n        END_RUNG\n    END_NETWORK\n\n    // Vrijeme od početka ciklusa: 39 s.\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            I_Contact( %M0.5 )\n            #Prag5.TON( pt := T#39s, et => )\n            Coil( %M0.4 )\n        END_RUNG\n    END_NETWORK\n\n    // Vrijeme od početka ciklusa: 42 s.\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            I_Contact( %M0.5 )\n            #Prag6.TON( pt := T#42s, et => )\n            Coil( %M0.5 )\n        END_RUNG\n    END_NETWORK\n\n    // Skupina A · crveno.\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( %M0.1 )\n            I_Contact( %M0.5 )\n            Coil( #CrvenoA )\n        END_RUNG\n    END_NETWORK\n\n    // Skupina A · žuto.\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( %M0.0 )\n            I_Contact( %M0.1 )\n            Coil( #ZutoA )\n        END_RUNG\n    END_NETWORK\n\n    // Skupina A · zeleno.\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            I_Contact( %M0.0 )\n            Coil( %Q0.2 )\n        END_RUNG\n    END_NETWORK\n\n    // Skupina B · crveno.\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            I_Contact( %M0.2 )\n            wire#w1\n            Coil( %Q0.3 )\n        END_RUNG\n        RUNG wire#powerrail\n            Contact( %M0.4 )\n            I_Contact( %M0.5 )\n        END_RUNG wire#w1\n    END_NETWORK\n\n    // Skupina B · žuto.\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( %M0.3 )\n            I_Contact( %M0.4 )\n            Coil( %Q0.4 )\n        END_RUNG\n    END_NETWORK\n\n    // Skupina B · zeleno.\n    { S7_Language := \"LAD\" }\n    NETWORK\n        RUNG wire#powerrail\n            Contact( %M0.2 )\n            I_Contact( %M0.3 )\n            Coil( %Q0.5 )\n        END_RUNG\n    END_NETWORK\nEND_FUNCTION_BLOCK\n","block":"Raskrizje_cetiri_prilaza"}}</script><main><header class="main-head"><h1>PLC panel</h1><p class="model">SIMATIC S7-1200 · CPU 1214C AC/DC/RLY · panel v<span data-release></span></p><p class="web-only editions-link"><a href="windows-izdanja/">Windows izdanja</a></p></header>
@@ -611,7 +620,7 @@ html[data-edition="windows"] .web-only{display:none!important}
       <select id="r5Example"><option value="e06">E-06 · Samodržanje</option><option value="sensors">E-10 · Senzori i signalizacija</option><option value="manual">Program iz ručnog panela</option><option value="student" id="r5StudentOption" hidden disabled>Moj program</option><option value="file" id="r5FileOption" hidden disabled>Učitana datoteka</option></select>
       <span id="r5Lock" hidden></span>
     </div>
-    <div id="r5Task"><strong id="r5Question"></strong> <button class="note-jump" type="button" id="r5NoteJump">Zapiši predviđanje</button><p><span>Uključi panel i S0.</span> <span id="r5Action"></span></p></div>
+    <div id="r5Task"><strong id="r5Question"></strong> <button class="note-jump" type="button" id="r5NoteJump">Zapiši predviđanje</button> <button class="note-jump" type="button" id="r5CourseJump" hidden>Upute za dvosat</button><p><span>Uključi panel i S0.</span> <span id="r5Action"></span></p></div>
     <div class="r5-controls">
       <button type="button" class="r5-power" id="r5Power" aria-pressed="false">Uključi panel</button>
       <button type="button" id="r5Branch" aria-pressed="false">S0 · isključeno</button>
@@ -1534,6 +1543,14 @@ html[data-edition="windows"] .web-only{display:none!important}
     </div>
 
   <div class="r5-followup">
+      <details id="r5Courses"><summary>Odaberi vođeni dvosat</summary>
+        <p>Za promjenu dvosata spremi rad i postavi S0 na 0.</p>
+        <div class="r5-course-choices">
+          <button type="button" data-course-start="e01">Tipkalo, samodržanje i kvarovi na H1</button>
+          <button type="button" data-course-start="e04">Vremenske funkcije TON, TOF i TP</button>
+          <button type="button" data-course-start="e11">Analogni prag, zadana vrijednost i naponski prozor</button>
+        </div>
+      </details>
       <details id="r5Basics"><summary>Kako čitati signal</summary><p>Ulazni bit pokazuje što PLC očitava na priključnici. Vrijednost 1 znači aktivan signal, a 0 neaktivan. Izlazni bit pokazuje naredbu PLC-a. U E-01 prati put START → I1 na ploči → %I0.0 u programu → %Q0.0 → zelena H1.</p><p>U E-06 priključnica I2 vodi na %I0.1. Otpušteni STOP ima zatvoren mirni kontakt. Kad S0 napaja granu, tada je %I0.1 = 1. Pritiskom na STOP taj bit postaje 0. U LAD-u kontakt ispituje vrijednost bita.</p><p>I1 je prvi digitalni ulaz ploče. AI1 je zaseban analogni kanal za P2. Napajanje pokreće CPU i pripremljene nastavne zaslone KTP700. S0 zasebno napaja radnu granu.</p></details>
       <details id="r5FirstLesson"><summary>Prvi dvosat · E-01 i E-06 (90 min)</summary>
         <p>Na kraju dvosata možeš pratiti signal od tipkala preko programa do svjetiljke i očitanjem dokazati uzrok kvara. Radiš na simuliranom panelu. Dok mijenjaš pokus ili vodiče, postavi S0 na 0.</p>
@@ -1546,13 +1563,58 @@ html[data-edition="windows"] .web-only{display:none!important}
           <li><b>70–85 min · Popravi i provjeri.</b> U slučaju A u uređivaču promijeni adresu pogrešnog kontakta i prenesi program u lokalni PLC. U slučaju B uz S0 na 0 dopuni spoj. Za svaki popravak ponovi START, otpusti START pa pritisni STOP. Zabilježi odziv i spremi popravljeni rad zasebno.</li>
           <li><b>85–90 min · Predaj.</b> Predaj šest datoteka: ispravne E-01 i E-06, oba početna slučaja i oba popravka. U zaključku obrazloži kako kod ugašene H1 možeš razlikovati pogrešku programa od prekida strujnog kruga.</li>
         </ol><details><summary>Nastavnički ključ i bodovanje (10 bodova)</summary><p>E-01 i E-06: objašnjena razlika nakon otpuštanja START-a (2). Slučaj A: uz START ulaz I0.0 je 1, Q0.0 je 0, H1 je ugašena. Zamijeni kontakt %I0.2 u prvoj mreži s %I0.0 (2). Slučaj B: Q0.0 je 1, H1 je ugašena. Dodaj povrat H1− na M7 ili ekvivalentnu slobodnu priključnicu M (2). Za svaki uspješan popravak i očitanje nakon STOP-a dodijeli po 1 bod (2). Za usporedbu oba početna slučaja s dokazom iz mjerenja dodijeli 2 boda. U skupnoj provjeri izostavi vlastitu referencu kako bi se slučajevi usporedili s ispravnim E-06.</p></details>
-      </details>      <details id="r5Notebook"><summary>Moje predviđanje i mjerenje</summary>
+      </details>
+      <details id="r5TimerLesson" hidden><summary>Drugi dvosat · Vremenske funkcije TON, TOF i TP (90 min)</summary>
+        <p>Na kraju dvosata možeš odabrati vremensku funkciju za odgođeno uključenje, odgođeno gašenje ili impuls te mjerenjem provjeriti njezino trajanje. U bloku je IN uvjet na ulazu, PT zadano trajanje, ET proteklo vrijeme, a Q rezultat. Jedna sekunda ima 1000 ms.</p>
+        <ol>
+          <li><b>0–10 min · Predvidi.</b> U E-04 pronađi senzor B1 i žutu H2. Uključi napajanje i S0. U bilježnicu upiši hoće li H2 zasvijetliti ako je metal pred senzorom samo pola sekunde, a PT je 2000 ms. U svakom sljedećem pokusu prije mjerenja zapiši svoje predviđanje.</li>
+          <li><b>10–25 min · E-04, odgoda uključenja (TON).</b> Približi metal na najviše 4 mm, udalji ga pa ga ponovno približi i zadrži. U „Prati sve mreže” poveži IN sa senzorom B1 i Q sa žutom H2. Pokreni mjerni slijed i spremi očitanja. Što se dogodilo s ET nakon prekida?</li>
+          <li><b>25–40 min · Prilagodi E-04.</b> Otvori „Programiraj · LAD / FBD”, pod „Odabrani element” odaberi TON i postavi „Vrijeme PT (ms)” na 1000. Prenesi u lokalni PLC. Ponovi isti slijed i spremi ga. U zaključak upiši kada je H2 prvi put zasvijetlila prije i nakon izmjene. Spremi završni E-04 za predaju.</li>
+          <li><b>40–58 min · E-05, odgoda gašenja (TOF).</b> Uz S0 na 0 odaberi E-05 pa uključi S0. Pritisni polugu LS (tipka L), otpusti je pa je ponovno pritisni prije isteka 3 s. Usporedi H1 pri pritisku, tijekom odgode i nakon konačnog otpuštanja. Spremi mjerni slijed, obrazloži od kojeg događaja mjeriš 3000 ms i spremi E-05.</li>
+          <li><b>58–78 min · E-08, impuls (TP).</b> Promijeni pokus uz S0 na 0. U E-08 kratko pritisni START, a zatim pokušaj duljim pritiskom. Rastući brid je prijelaz ulaza iz 0 u 1. Spremi osnovni slijed za PT od 800 ms. U uređivaču odaberi TP, promijeni PT na 1500 ms i prenesi program. Ponovi i spremi mjerenje. Objasni učinak novog brida tijekom impulsa i držanja tipkala preko isteka PT.</li>
+          <li><b>78–90 min · Usporedi i predaj.</b> Uz očitanja E-08 navedi koji bi blok odabrao za potvrdu prisutnosti, naknadno svjetlo ili jedan bljesak. Obrazloži jedan izbor i spremi E-08. Predaj tri završna rada, po jednu datoteku za E-04, E-05 i E-08.</li>
+        </ol>
+        <details><summary>Nastavnički ključ i bodovanje (10 bodova)</summary>
+          <ul><li><b>E-04 · 3 boda.</b> Kratka prisutnost ne uključuje H2 i ET se nakon prekida vraća na 0 (1). Završni TON ima PT 1000 ms (1). U mjernom slijedu druga prisutnost počinje pri 700 ms. H2 se pali pri 2700 ms u osnovnom, odnosno pri 1700 ms u završnom radu (1).</li>
+          <li><b>E-05 · 3 boda.</b> H1 se pali odmah pri pritisku LS (1). Ponovni pritisak tijekom odgode prekida odbrojavanje i H1 svijetli (1). Od konačnog otpuštanja pri 2400 ms do gašenja pri 5400 ms protekne 3000 ms (1).</li>
+          <li><b>E-08 · 3 boda.</b> Završni TP ima PT 1500 ms (1). Prvi impuls počinje pri 100 ms i završava pri 900 ms u osnovnom i pri 1600 ms u završnom radu (1). Učenik točno objašnjava zašto drugi brid tijekom impulsa i držanje tipke preko isteka ne produljuju impuls (1).</li>
+          <li><b>Primjena · 1 bod.</b> Točno pridružuje TON, TOF i TP trima primjenama i obrazlaže jedan izbor.</li></ul>
+          <button type="button" data-r5-solution>Preuzmi referentni projekt odabranog pokusa</button>
+        </details>
+      </details>
+      <details id="r5AnalogLesson" hidden><summary>Treći dvosat · Analogni prag, zadana vrijednost i naponski prozor (90 min)</summary>
+        <p>Potenciometar P1 zadaje napon na AI0 (%IW64), a P2 na AI1 (%IW66). Raspon 0–10 V simulator pretvara u cijeli broj od 0 do 27 648. Za 5 V očitanje je 13 824. Kontakt u lokalnoj mreži čita logički rezultat usporedbe. Znak ≥ uključuje i jednakost.</p>
+        <ol>
+          <li><b>0–10 min · Pročitaj ulaz.</b> U E-11 uključi panel i S0. Postavi P1 na 0, 5 i 10 V i pronađi AI0 ispod regulatora. Za finu promjenu koristi + i − po 0,1 V. Prije svakog pokusa u bilježnicu upiši predviđanje za točnu vrijednost praga.</li>
+          <li><b>10–30 min · E-11, jedan prag.</b> Ispitaj H1 pri 4,9, 5,0 i 5,1 V. Spremi mjerni slijed. Zatim u uređivaču prve mreže zamijeni kontakt P1 ≥ 5 V (%I1.0) kontaktom P1 ≥ 7,5 V (%I1.3). Odaberi novu adresu, klikni „Postavi signal” i prenesi program. Ponovi slijed, usporedi očitanja pri 7,4 i 7,5 V i spremi završni E-11.</li>
+          <li><b>30–50 min · E-12, mjerenje i cilj.</b> Uz S0 na 0 odaberi E-12 pa uključi S0. P2 je cilj. Ostavi ga na 6,0 V i provjeri P1 na 5,9, 6,0 i 6,1 V. Spremi slijed. Zadatak je upozorenje H1 dok je P1 ispod cilja. U uređivaču odaberi kontakt P1 ≥ P2, negiraj ga pa prenesi program. Ponovi mjerenje, ispitaj i P1 = P2 = 0 V uz uključen S0. Objasni na kojoj strani jednakosti svijetli H1 i spremi E-12.</li>
+          <li><b>50–73 min · E-13, naponski prozor.</b> Odaberi E-13 uz S0 na 0 pa uključi S0. Prva mreža uključuje H1 između donje i gornje granice, druga uključuje H2 na gornjoj granici i iznad nje. Ispitaj 2,4, 2,5, 7,4 i 7,5 V te spremi slijed. Pomakni samo donju granicu na 5 V tako da u prvoj mreži zamijeniš kontakt %I1.2 kontaktom %I1.0. Prenesi program, ponovi mjerenje i zabilježi obje lampice neposredno ispod, na i iznad svake nove granice.</li>
+          <li><b>73–85 min · Obrazloži granice.</b> U zaključku E-13 napiši uvjete za H1 i H2 kao nejednakosti. Poveži 5,0 i 7,5 V s pripadnim cjelobrojnim očitanjima. Objasni zašto ispitivanje samo na 0 i 10 V ne može pokazati pogrešno postavljenu donju granicu. Spremi završni E-13.</li>
+          <li><b>85–90 min · Predaj.</b> Predaj tri završna rada, po jednu datoteku za E-11, E-12 i E-13. Svaka treba sadržavati predviđanje, mjerenja prije i nakon izmjene te zaključak.</li>
+        </ol>
+        <details><summary>Nastavnički ključ i bodovanje (10 bodova)</summary>
+          <ul><li><b>E-11 · 3 boda.</b> U osnovnom pokusu H1 pri 4,9 / 5,0 / 5,1 V daje 0 / 1 / 1 (1). Završna usporedba uključuje H1 od 7,5 V (1). Mjerenja potvrđuju prijelaz s 20 460 na 20 736 pri 7,4 i 7,5 V (1).</li>
+          <li><b>E-12 · 3 boda.</b> Za P2 = 6,0 V osnovni izlaz pri 5,9 / 6,0 / 6,1 V daje 0 / 1 / 1 (1). U završnom radu daje 1 / 0 / 0 (1). Učenik objašnjava zašto je i pri 0 V na oba ulaza završna H1 ugašena uz napajanu granu (1).</li>
+          <li><b>E-13 · 3 boda.</b> Završna H1 svijetli za 5,0 ≤ P1 &lt; 7,5 V (1). H2 svijetli za P1 ≥ 7,5 V (1). Očitanja s obje strane granica i na njima potvrđuju uvjete obiju mreža (1).</li>
+          <li><b>Tumačenje · 1 bod.</b> Učenik povezuje obje granice s 13 824 i 20 736 i na primjeru pokazuje zašto samo krajnje vrijednosti nisu dovoljne.</li></ul>
+          <button type="button" data-r5-solution>Preuzmi referentni projekt odabranog pokusa</button>
+        </details>
+      </details>
+      <details id="r5Series" hidden><summary>Mjerni slijed za odabrani pokus</summary>
+        <p>Slijed koristi kopiju trenutačnog programa i njegovih vodiča. Počinje od početnog stanja s uključenom radnom granom. Vrijeme u tablici mjeri se od početka slijeda.</p>
+        <button type="button" id="r5SeriesRun">Pokreni mjerni slijed</button>
+        <div class="r5-series-scroll" tabindex="0" role="region" aria-label="Tablica mjernog slijeda" hidden><table id="r5SeriesTable"></table></div>
+        <button type="button" id="r5SeriesSave" hidden>Spremi slijed u rad</button>
+        <output id="r5SeriesStatus" aria-live="polite"></output>
+      </details>
+      <details id="r5Notebook"><summary>Moje predviđanje i mjerenje</summary>
         <label>Prije pokusa <textarea id="r5Prediction" maxlength="4000" rows="2"></textarea></label>
         <label>Očitanje i objašnjenje <textarea id="r5Conclusion" maxlength="4000" rows="2"></textarea></label>
       </details>
       <div class="r5-controls"><button id="r5CaptureWork">Zabilježi očitanje</button><button id="r5Submit">Spremi rad za predaju</button></div><output id="r5Captured"></output>
       <details id="r5Review"><summary>Skupna provjera R5 projekata</summary>
-      <p>Odaberi učeničke projekte. Program i ožičenje ispituju se istim slijedom tipkala, senzora i analognih ulaza kao u referentnom projektu. Za zadatak s izmijenjenom logikom učitaj svoje rješenje.</p>
+      <p>Odaberi skup referenci i učeničke datoteke. Provjera uspoređuje izlaze i trošila pri istim pobudama. Očitanja, predviđanja i zaključke pregledaj prema ključu za bodovanje. Učitaš li vlastiti referentni projekt, on vrijedi za sve odabrane datoteke.</p>
+      <label>Usporedi s <select id="r5ReviewMode"><option value="original">Osnovnim pokusima</option><option value="course">Završnim zadacima dvosata 2 i 3</option></select></label>
       <label>Referentni projekt (izborno) <input id="r5Reference" type="file" accept=".json"></label>
       <label>Učenički projekti <input id="r5Batch" type="file" multiple accept=".json"></label>
       <button id="r5ReviewRun">Provjeri odabrane radove</button><div id="r5ReviewResults" aria-live="polite"></div></details>
@@ -2825,7 +2887,7 @@ var JSZip=function(){"use strict";var commonjsGlobal=typeof globalThis!=="undefi
 const WINDOWS_HOST = false; /* host-switch */
 const WINDOWS_EDITION=document.documentElement.dataset.edition==='windows';
 const CLASSROOM_ONLY = false;
-const PANEL_VERSION='0.53';
+const PANEL_VERSION='0.54';
 const V14_STANDARD = true;
 document.querySelector('[data-release]').textContent=PANEL_VERSION;
 const allTia=document.getElementById('tiaAll');
@@ -10423,7 +10485,12 @@ const TransferEvidence=(()=>{
       setText(el('r5Question'),question);
       setText(el('r5Action'),guide?guide[1]:'Promijeni jedan spojeni ulaz. Usporedi naredbu PLC-a i stanje trošila s mrežom koju si učitao.');
       setText(el('r5Answer'),guide?guide[2]:'Prati stvarne uvjete svoje mreže i usporedi njihov rezultat s izlazom. Otvoren povratni vodič može prekinuti struju kroz trošilo uz aktivnu naredbu.');
-      el('r5FirstLesson').hidden=!['e01','e06'].includes(origin);
+      const course=courseNumber(origin);
+      for(let i=1;i<courseIds.length;i++)el(courseIds[i]).hidden=course!==i;
+      el('r5Series').hidden=course<2;
+      el('r5CourseJump').hidden=!course || course!==selectedCourse;
+      for(const button of courseButtons)button.disabled=el('r5Example').disabled;
+      if(measured && (measured.block!==block || measured.wireVersion!==wireVersion))clearSeries();
       const lock=el('r5Lock');lock.hidden=!el('r5Example').disabled;
       setText(lock,remote!=='local'?'Za promjenu pokusa odspoji PLCSIM.':'Za promjenu pokusa postavi S0 na 0.');
       for(const [i,dial] of dialCards.entries()){
@@ -11133,22 +11200,148 @@ const TransferEvidence=(()=>{
       return {open,model,remember,bundle,verifyBundle};
     })();
 
-        function assess(bundle){
-      const program=R5Program.compile(bundle.program).block, timer=LadPanel.newClock();
+    // All times are offsets from a fresh scan. Include both sides of each decisive edge.
+    const timerSeries={
+      e04:{source:'B1',pin:7,steps:[[0,0],[100,1],[600,0],[700,1],[1699,1],[1700,1],[2699,1],[2700,1],[2800,0]]},
+      e05:{source:'LS',pin:6,steps:[[0,0],[100,1],[200,0],[2199,0],[2200,1],[2400,0],[5399,0],[5400,0]]},
+      e08:{source:'START',pin:0,steps:[[0,0],[100,1],[200,0],[400,1],[450,0],[899,0],[900,0],[1599,0],[1600,0],[1800,1],[2599,1],[2600,1],[3299,1],[3300,1],[3400,0],[3500,1]]}
+    };
+    // Each dial value is expressed in tenths of a volt, like the panel controls.
+    const analogSeries={
+      e11:[[0,0],[49,0],[50,0],[51,0],[74,0],[75,0],[76,0],[100,0]],
+      e12:[[59,60],[60,60],[61,60],[60,61],[60,59],[0,0],[100,100]],
+      e13:[[0,0],[24,0],[25,0],[26,0],[49,0],[50,0],[51,0],[74,0],[75,0],[76,0],[100,0]]
+    };
+    function courseNumber(key){
+      if(['e01','e06'].includes(key))return 1;
+      if(Object.hasOwn(timerSeries,key))return 2;
+      if(Object.hasOwn(analogSeries,key))return 3;
+      return 0;
+    }
+    const courseIds=['','r5FirstLesson','r5TimerLesson','r5AnalogLesson'];
+    const courseButtons=Array.from(el('r5Courses').querySelectorAll('[data-course-start]'));
+    let selectedCourse=0;
+    function openCourse(number,focus=false){
+      selectedCourse=number;
+      const guide=el(courseIds[number]);guide.open=true;el('r5CourseJump').hidden=false;
+      if(focus){guide.querySelector('summary').focus({preventScroll:true});guide.scrollIntoView({block:'start'});}
+    }
+    for(const button of courseButtons){
+      button.onclick=()=>{
+        if(physical.s0||remote!=='local')return;
+        const key=button.dataset.courseStart;
+        setExample(key);el('r5Courses').open=false;openCourse(courseNumber(key),true);
+      };
+    }
+    el('r5CourseJump').onclick=()=>openCourse(courseNumber(sourceLesson()),true);
+
+    function courseReference(key){
+      const lesson=lessonByKey.get(key);
+      if(courseNumber(key)<2)throw Error('Za odabrani pokus nema završnog zadatka u ovim dvosatima.');
+      const project=R5Program.copy(lesson.project),net=project.networks[0];
+      switch(key){
+        case 'e04': net.fn.value=1000;break;
+        case 'e08': net.fn.value=1500;break;
+        case 'e11': net.expr=R5Program.bit('%I1.3');net.title='P1 ≥ 7,5 V uključuje H1';break;
+        case 'e12': net.expr=R5Program.gate('not',net.expr);net.title='P1 ispod cilja uključuje H1';break;
+        case 'e13': net.expr.args[0]=R5Program.bit('%I1.0');break;
+      }
+      return studio.bundle(project,'LAD',lesson.wires,key,key);
+    }
+    for(const button of station.querySelectorAll('[data-r5-solution]')){
+      button.onclick=()=>{
+        const key=sourceLesson(),pkg=courseReference(key);
+        saveText('Rjesenje_'+key.toUpperCase()+'.plcprog.json',JSON.stringify(pkg,null,2),'application/json');
+      };
+    }
+
+    // The local PLC and both grading paths use the same circuit solver and LAD engine.
+    function testBench(program,wiring){
+      const clock=LadPanel.newClock();
       let commands={},image=emptyImage(),tripped=false;
-      const trace=[];
+      return function sample(time,action,p1=0,p2=0,detail=false){
+        clock.now=time;
+        const solve=()=>tripped?emptyImage():solveCircuit(wiring,k=>k===action,commands,image,action==='B1',()=>{tripped=true;});
+        image=solve();
+        const raw=p=>tripped?0:Math.round(p*27648/100);
+        const sampledInputs=image.inputs;
+        const inputs=Object.fromEntries(pins.map((p,i)=>[p,sampledInputs[i]]));
+        Object.assign(inputs,comparisonBits(raw(p1),raw(p2),!tripped));
+        const frames=detail?[]:null;
+        commands=LadPanel.scan(program,inputs,commands,frames,clock);image=solve();
+        const outputs=coils.map(p=>Number(!!commands[p])).join(''),loads=image.loads.map(Number).join('');
+        return {sampledInputs,outputs,loads,raw0:raw(p1),raw1:raw(p2),signature:outputs+'/'+loads+'/'+Number(tripped),frames};
+      };
+    }
+    function lessonMeasurements(key,program,wiring){
+      const sample=testBench(program,wiring),timer=timerSeries[key],rows=[];
+      if(timer){
+        let lastTime=0,lastAction='';
+        for(const [time,on] of timer.steps){
+          for(let t=lastTime+50;t<time;t+=50)sample(t,lastAction);
+          const action=on?timer.source:'',v=sample(time,action,0,0,true);
+          const stimulus=timer.source==='B1'?(on?'metal blizu B1':'meta udaljena'):(timer.source+(on?' pritisnut':' otpušten'));
+          const signal='%I0.'+timer.pin+'='+Number(v.sampledInputs[timer.pin]);
+          const counts=v.frames.flatMap((f,i)=>{
+            const config=program.networks[i].timer;
+            return f.timer?[config.kind.toUpperCase()+' '+f.timer.elapsed+'/'+config.pt]:[];
+          }).join(' · ')||'—';
+          rows.push({time,stimulus,signal,counts,outputs:v.outputs,loads:v.loads,signature:v.signature});
+          lastTime=time;lastAction=action;
+        }
+      }else{
+        for(const [index,[a,b]] of analogSeries[key].entries()){
+          const time=index*50,v=sample(time,'',a,b),stimulus='P1 '+voltage(a)+(key==='e12'?' · P2 '+voltage(b):'');
+          rows.push({time,stimulus,signal:String(v.raw0),counts:String(v.raw1),outputs:v.outputs,loads:v.loads,signature:v.signature});
+        }
+      }
+      return rows;
+    }
+    function lampPair(bits){return bits[0]+'/'+bits[1];}
+    let measured=null;
+    function clearSeries(){
+      measured=null;el('r5SeriesTable').replaceChildren();el('r5SeriesTable').parentElement.hidden=true;
+      el('r5SeriesSave').hidden=true;el('r5SeriesStatus').textContent='';
+    }
+    function showSeries(){
+      const key=sourceLesson(),timed=Object.hasOwn(timerSeries,key),table=el('r5SeriesTable');
+      const rows=lessonMeasurements(key,block,wires);
+      const headings=[timed?'t (ms)':'Korak','Pobuda',timed?'Ulaz PLC-a':'AI0 (INT)',timed?'ET/PT (ms)':'AI1 (INT)','Q0.0/Q0.1','H1/H2'];
+      table.replaceChildren();
+      const header=table.createTHead().insertRow();
+      for(const heading of headings){const th=document.createElement('th');th.scope='col';th.textContent=heading;header.append(th);}
+      const body=table.createTBody(),notes=[];
+      const label='E-'+key.slice(1)+' · '+(example==='student'?'učenički program':'osnovni program');
+      for(const [i,row] of rows.entries()){
+        const cells=[timed?row.time:i+1,row.stimulus,row.signal,row.counts,lampPair(row.outputs),lampPair(row.loads)];
+        const tr=body.insertRow();for(const cell of cells)tr.insertCell().textContent=cell;
+        notes.push(label+' · '+(timed?'t='+row.time+' ms':'korak '+(i+1))+' · '+row.stimulus+' · '+
+          (timed?row.signal+' · ET/PT='+row.counts+' ms':'AI0='+row.signal+' · AI1='+row.counts)+' · Q0.0/Q0.1='+cells[4]+' · H1/H2='+cells[5]);
+      }
+      measured={block,wireVersion,notes};
+      table.parentElement.hidden=false;el('r5SeriesSave').hidden=false;el('r5SeriesSave').disabled=false;
+      el('r5SeriesStatus').textContent='Očitano '+rows.length+' stanja.';
+    }
+    el('r5SeriesRun').onclick=showSeries;
+    el('r5SeriesSave').onclick=()=>{
+      if(!measured)return;
+      readings=[...readings,...measured.notes].slice(-60);persistWork();
+      el('r5Captured').textContent=readings.at(-1);el('r5SeriesSave').disabled=true;
+      el('r5SeriesStatus').textContent='Mjerni slijed spremljen u rad ('+measured.notes.length+' očitanja).';
+    };
+
+    function assess(bundle,key){
+      const program=R5Program.compile(bundle.program).block,sample=testBench(program,bundle.wiring);
+      const conditions=courseNumber(key)>=2?lessonMeasurements(key,program,bundle.wiring):[];
+      const trace=conditions.map(row=>[row.stimulus,row.time,row.signature]);
       const actions=['','START','','STOP','S1','S2','SW1','SW2','LS','B1','','B1','','B1','S1'];
       const levels=[0,24,25,49,50,51,60,74,75,100];
+      let time=0;
       for(const [index,action] of actions.entries()){
-        const pressed=k=>k===action, metal=action==='B1';
-        const a=Math.round((levels[index%levels.length]/100)*27648), b=13824;
-        const solve=()=>tripped?emptyImage():solveCircuit(bundle.wiring,pressed,commands,image,metal,()=>{tripped=true;});
         for(let tick=0;tick<65;tick++){
-          timer.now+=50;image=solve();
-          const inputs=Object.fromEntries(pins.map((p,i)=>[p,image.inputs[i]]));
-          Object.assign(inputs,comparisonBits(tripped?0:a,tripped?0:b,!tripped));
-          commands=LadPanel.scan(program,inputs,commands,[],timer);image=solve();
-          trace.push([action||'otpušteno',timer.now,coils.map(p=>Number(!!commands[p])).join('')+'/'+image.loads.map(Number).join('')+'/'+Number(tripped)]);
+          time+=50;
+          const state=sample(time,action,levels[index%levels.length],50);
+          trace.push([action||'otpušteno',time,state.signature]);
         }
       }
       return trace;
@@ -11160,24 +11353,30 @@ const TransferEvidence=(()=>{
         if(f.size>384*1024)throw Error('Projekt je veći od 384 kB.');
         return studio.verifyBundle(JSON.parse((await f.text()).replace(/^\uFEFF/,'')));
       }
-      const cache=new Map();el('r5ReviewRun').disabled=true;
+      const cache=new Map(),mode=el('r5ReviewMode').value;el('r5ReviewRun').disabled=true;
       try{
-        const reference=ref?assess(await loadFile(ref)):null;
+        const reference=ref?await loadFile(ref):null;
         for(const file of files){
           const row=document.createElement('details'),title=document.createElement('summary'),detail=document.createElement('pre');
           row.append(title,detail);results.append(row);
           try{
             const pkg=await loadFile(file),key=pkg.origin;
-            if(!reference&&!cache.has(key)){
-              if(!blocks[key]||!data[key]?.wires)throw Error('Za ovaj projekt odaberi referentno rješenje.');
-              cache.set(key,assess({program:studio.model(blocks[key]),wiring:data[key].wires}));
+            const scenario=reference?.origin||key;
+            if(!cache.has(scenario)){
+              let expected=reference;
+              if(!expected && mode==='course')expected=courseReference(key);
+              if(!expected){
+                if(!blocks[key]||!data[key]?.wires)throw Error('Za ovaj projekt odaberi referentno rješenje.');
+                expected={program:studio.model(blocks[key]),wiring:data[key].wires};
+              }
+              cache.set(scenario,assess(expected,scenario));
             }
-            const expected=reference||cache.get(key),trace=assess(pkg);
+            const expected=cache.get(scenario),trace=assess(pkg,scenario);
             const first=trace.findIndex((v,i)=>v[2]!==expected[i][2]);
             title.textContent=file.name+' · '+(first<0?'Odziv se podudara':'Odstupanje pri '+trace[first][1]+' ms');
             const diff=first<0?'':('Pobuda '+trace[first][0]+' · Q / trošila / F3: očekivano '+expected[first][2]+', očitano '+trace[first][2]+'\n');
             const h1Evidence=first<0||key!=='e06'?'':('Pri prvom odstupanju: %Q0.0 = '+trace[first][2][0]+', H1 = '+trace[first][2].split('/')[1][0]+'. '+(trace[first][2][0]==='1'&&trace[first][2].split('/')[1][0]==='0'?'Pregledaj strujni krug H1.':'Usporedi ulaze i prvu LAD mrežu.')+'\n');
-            detail.textContent=diff+h1Evidence+'Referenca: '+(ref?.name||key)+'\nPredviđanje: '+pkg.work.prediction+'\nOčitanja:\n'+pkg.work.readings.join('\n')+'\nZaključak: '+pkg.work.conclusion;
+            detail.textContent=diff+h1Evidence+'Referenca: '+(ref?.name||(mode==='course'?'završni zadatak ':'osnovni pokus ')+key.toUpperCase())+'\nPredviđanje: '+pkg.work.prediction+'\nOčitanja:\n'+pkg.work.readings.join('\n')+'\nZaključak: '+pkg.work.conclusion;
           }catch(error){title.textContent=file.name+' · '+error.message;}
           await new Promise(done=>setTimeout(done,0));
         }
@@ -11189,7 +11388,10 @@ const TransferEvidence=(()=>{
       try{
         const pkg=studio.bundle(studio.model(block),example==='student'?student.lang:monitorLang,wires,currentTemplate,sourceLesson());
         pkg.work=work();if(pkg.work.readings.at(-1)!==reading())pkg.work.readings=[...readings.slice(-59),reading()];
-        saveText(safeName(pkg.program.name)+(caseKeys.includes(example)||example==='student'&&pkg.origin==='e06'?'_'+(example==='student'||JSON.stringify(wires)!==JSON.stringify(data[example].wires)?'izmjena':'pocetno'):'')+'.plcprog.json',JSON.stringify(pkg,null,2),'application/json');
+        const isCase=caseKeys.includes(example),custom=example==='student';
+        const modifiedCase=isCase && JSON.stringify(wires)!==JSON.stringify(data[example].wires);
+        const suffix=isCase?(modifiedCase?'_izmjena':'_pocetno'):custom && (pkg.origin==='e06'||courseNumber(pkg.origin)>=2)?'_izmjena':'';
+        saveText(safeName(pkg.program.name)+suffix+'.plcprog.json',JSON.stringify(pkg,null,2),'application/json');
       }catch(error){say(error.message);}
     };
     for(const entry of lessons)studio.remember(blocks[entry.key],entry.project);
@@ -11412,7 +11614,8 @@ const TransferEvidence=(()=>{
       if(key==='radovi'){openRoad('works');return;}
       activate(true);
       if(key==='e10')setExample('sensors');else if(Object.hasOwn(blocks,key))setExample(key);
-      if(query.get('dvosat')==='1' && ['e01','e06','h1a','h1b'].includes(key))el('r5FirstLesson').open=true;
+      const course=courseNumber(sourceLesson());
+      if(course && query.get('dvosat')===String(course))openCourse(course);
       const lang=query.get('uredi')?.toUpperCase();
       const setupMode=query.get('upute');
       if(['LAD','FBD'].includes(lang))studio.open(lang);
