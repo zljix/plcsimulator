@@ -142,23 +142,24 @@ def test_analog(page):
         lamp(page, "H2", False)
 
 
-def test_projects(page):
+def test_projects(page, url=URL, windows=False):
     for lesson in ("e11", "e12", "e13"):
-        page.goto(URL + f"?pokus={lesson}&uredi=lad")
+        page.goto(url + f"?pokus={lesson}&uredi=lad")
         if lesson == "e11":
             page.locator("#r5EdAddr").select_option("%I1.3")
             page.locator("#r5EdSet").click()
         name, raw = download(page, "#r5EdSave")
         bundle = json.loads(raw.decode("utf-8-sig"))
         assert bundle["origin"] == bundle["template"] == lesson
-        assert [(s["address"], s["type"]) for s in bundle["tia"]["signals"][:2]] == [("%IW64", "Int"), ("%IW66", "Int")]
+        if windows:
+            assert [(s["address"], s["type"]) for s in bundle["tia"]["signals"][:2]] == [("%IW64", "Int"), ("%IW66", "Int")]
         page.locator("#r5EdApply").click()
         for stage in ("transferred", "reopened", "legacy"):
             if stage != "transferred":
-                page.goto(URL + "?pokus=e01&uredi=fbd")
+                page.goto(url + "?pokus=e01&uredi=fbd")
                 if stage == "legacy":
                     bundle.pop("origin")
-                    bundle.pop("tia")
+                    bundle.pop("tia", None)
                     raw = json.dumps(bundle).encode()
                 page.locator("#r5EdFile").set_input_files({"name": name, "mimeType": "application/json", "buffer": raw})
                 expect(page.locator("#r5EdMsg")).to_contain_text("Otvoreno")
@@ -166,11 +167,15 @@ def test_projects(page):
             expect(page.locator("#r5Example")).to_have_value("student")
             page.locator("#r5Files summary").click()
             expect(page.locator("#r5AnalogGuide")).to_be_visible()
-            file, scl = download(page, "#r5Scl")
-            assert file == f"FB_{lesson.upper()}.scl"
-            assert scl.decode("utf-8-sig") == (ROOT / "TIA/Analog" / file).read_text(encoding="utf-8-sig")
-            _, csv = download(page, "#r5Tags")
-            assert b"%IW64" in csv and b"%IW66" in csv
+            if windows:
+                file, scl = download(page, "#r5Scl")
+                assert file == f"FB_{lesson.upper()}.scl"
+                assert scl.decode("utf-8-sig") == (ROOT / "TIA/Analog" / file).read_text(encoding="utf-8-sig")
+                _, csv = download(page, "#r5Tags")
+                assert b"%IW64" in csv and b"%IW66" in csv
+            else:
+                expect(page.locator("#r5Scl")).to_be_hidden()
+                assert "tia" not in bundle
             if lesson == "e11":
                 page.locator("#r5Power").click()
                 page.locator("#r5Branch").click()
@@ -178,9 +183,56 @@ def test_projects(page):
                 lamp(page, "H1", False)
                 set_dial(page, 0, 75)
                 lamp(page, "H1", True)
-    page.goto(URL + "?pokus=e01")
+    page.goto(url + "?pokus=e01")
     page.locator("#r5Files summary").click()
     expect(page.locator("#r5Scl")).to_be_hidden()
+
+
+def test_classroom_work(page):
+    page.goto(URL + "?pokus=e11")
+    page.locator("#r5Files summary").click()
+    for selector in ("#r5TiaPackage", "#v14Manual", "#r5Scl"):
+        expect(page.locator(selector)).to_be_hidden()
+    assert page.get_by_role("link", name="Windows izdanja").count() == 1
+    page.locator("#r5Power").click()
+    page.locator("#r5Branch").click()
+    set_dial(page, 0, 50)
+    page.locator("#r5LadOpen").click()
+    expect(page.locator("#r5CompareLive")).to_contain_text("13824 ≥ 13 824 → 1")
+    page.keyboard.press("Escape")
+    page.locator("#r5NoteJump").click()
+    page.locator("#r5Prediction").fill("Na pragu očekujem H1.")
+    page.locator("#r5Conclusion").fill("Izmjereno 5 V.")
+    page.locator("#r5CaptureWork").click()
+    name, raw = download(page, "#r5Submit")
+    bundle = json.loads(raw.decode("utf-8-sig"))
+    assert "AI0=13824" in bundle["work"]["readings"][0]
+    page.reload()
+    expect(page.locator("#r5Conclusion")).to_have_value("Izmjereno 5 V.")
+    page.locator("#r5Review summary").click()
+    bundle["wiring"] = []
+    files = [{"name": n, "mimeType": "application/json", "buffer": data}
+             for n, data in [(name, raw), ("otvoren.plcprog.json", json.dumps(bundle).encode()), ("greska.json", b"{}")]]
+    page.locator("#r5Batch").set_input_files(files)
+    page.locator("#r5ReviewRun").click()
+    results = page.locator("#r5ReviewResults summary")
+    expect(results.nth(0)).to_contain_text("Odziv se podudara")
+    expect(results.nth(1)).to_contain_text("Odstupanje")
+    expect(results.nth(2)).to_contain_text("Odaberi projekt")
+    page.goto(URL + "?pokus=e01&uredi=fbd")
+    page.locator("#r5EdFile").set_input_files(files[0])
+    expect(page.locator("#r5EdMsg")).to_contain_text("Otvoreno")
+    page.locator("#r5EdApply").click()
+    expect(page.locator("#r5Conclusion")).to_have_value("Izmjereno 5 V.")
+    page.set_viewport_size({"width":390,"height":844})
+    page.locator("#stationChoiceMobile").select_option("manualStation")
+    page.locator('#mainRefLinks [data-reference="wire"]').click()
+    page.locator("#mountFit").click()
+    assert page.locator(".mount-scroll").evaluate("e => e.scrollWidth <= e.clientWidth+1")
+    expect(page.locator('#mountBoard [data-cpu-layout="front-open"]')).to_have_count(1)
+    page.goto(URL + "?upute=dva")
+    page.wait_for_url("**/windows-izdanja/index.html")
+    expect(page.get_by_role("heading", name="Windows izdanja")).to_be_visible()
 
 
 def test_packages(page, folder):
@@ -201,9 +253,11 @@ def test_packages(page, folder):
     with ZipFile(io.BytesIO(expected)) as package:
         for i in ("11", "12", "13"):
             f = "FB_E" + i + ".scl"
-            assert package.read("analog/" + f) == (ROOT / "TIA/Analog" / f).read_bytes()
+            assert package.read("analog/" + f).decode("utf-8").splitlines() == (ROOT / "TIA/Analog" / f).read_text(encoding="utf-8").splitlines()
         assert "PLC700_R5/FB_E06.scl" in package.namelist()
-    for url in (URL, (folder / prefix / "Panel.html").as_uri()):
+    portable_url = (folder / prefix / "Panel.html").as_uri()
+    test_projects(page, portable_url, windows=True)
+    for url in (portable_url,):
         page.goto(url)
         page.locator("#r5Files summary").click()
         assert download(page, "#r5TiaPackage") == (name, expected)
@@ -388,7 +442,7 @@ def main():
         launch = {"executable_path": exe} if exe else {"channel": "msedge"} if os.name == "nt" else {}
         with driver.chromium.launch(**launch) as browser:
             errors = []
-            for check in (test_digital, test_switches_and_sensors, test_analog, test_projects, test_layout, test_packages, test_stations, test_physical_cpu_wiring):
+            for check in (test_digital, test_switches_and_sensors, test_analog, test_projects, test_layout, test_classroom_work, test_packages, test_stations, test_physical_cpu_wiring):
                 with browser.new_context(viewport={"width": 1366, "height": 768}, accept_downloads=True) as context:
                     page = context.new_page()
                     page.set_default_timeout(4500)
