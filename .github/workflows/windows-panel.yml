@@ -4,6 +4,9 @@ on:
     paths:
       - 'downloads/*_Windows_x64.zip'
       - 'tests/windows-panel-*'
+      - 'tests/v14_school.py'
+      - 'downloads/PLC700_R5_Provjera_V14_E06_E11.zip'
+      - 'tools/build_v14_check.py'
       - '.github/workflows/windows-panel.yml'
 permissions:
   contents: read
@@ -14,7 +17,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python -m pip install playwright==1.62.0
-      - name: Build current package
-        run: python tools/build_release.py
+      - name: Use the shipped Windows ZIP or build the candidate if it has no package yet
+        shell: pwsh
+        run: |
+          $match = [regex]::Match((Get-Content index.html -Raw), "const PANEL_VERSION='([\d.]+)'")
+          if (!$match.Success) { throw 'Missing panel version' }
+          $archive = "downloads/PLC_panel_S7-1200_1214C_v$($match.Groups[1].Value)_Windows_x64.zip"
+          if (!(Test-Path -LiteralPath $archive)) { python tools/build_release.py }
       - name: Check panel view after restarting the Windows host
         run: python tests/windows-panel-view.py

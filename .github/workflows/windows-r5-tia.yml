@@ -21,6 +21,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Verify the shipped R5 ZIP including its manual V14 interface
+        run: python WindowsV2/checks/run.py
       - name: Install build dependencies
         run: python -m pip install resvg-py==0.2.6 Pillow==11.3.0
       - name: Build from the original R5 plate and test the rebuilt EXE
