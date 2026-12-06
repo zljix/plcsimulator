@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="hr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Školska provjera E-06 i E-11 · PLC-700 R5</title>
+  <style>
+    *{box-sizing:border-box}
+    :root{font:16px/1.5 "Segoe UI",Arial,sans-serif;color:#173b39;background:#f1f5f2}
+    body{margin:0}main{max-width:71rem;margin:2.5rem auto;padding:0 1.25rem 3rem}
+    header{border-top:5px solid #16625c;padding:1.2rem 0 .4rem}
+    header p{margin:0 0 .6rem}h1{font-size:clamp(1.9rem,5vw,3rem);line-height:1.12;letter-spacing:-.035em;margin:.4rem 0 .75rem}
+    h2,summary{font-size:1.18rem;line-height:1.35;font-weight:650}h2{margin:0 0 .5rem}
+    section,details{margin:.85rem 0;background:#fff;border:1px solid #becfc6;border-radius:.45rem;padding:1rem 1.15rem}
+    p,ol{margin:.5rem 0}li{margin:.35rem 0}ol{padding-left:1.5em}summary{cursor:pointer}code{font: .92em Consolas,monospace}
+    .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,14rem),1fr));gap:.65rem 1rem}
+    label{display:grid;gap:.22rem;font-size:.94rem;font-weight:600}
+    input,select,textarea,button,.file{font:inherit;color:inherit;border:1px solid #8da49a;border-radius:.3rem;background:white;padding:.36rem .45rem}
+    .fields input,.fields select,textarea{width:100%}textarea{resize:vertical;min-height:3.5rem}
+    .runtime{grid-template-columns:minmax(0,1fr);max-width:28rem;margin:.75rem 0}.runtime select{width:100%;min-width:0}input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible,.file:focus-within{outline:3px solid #ac741b;outline-offset:2px}
+    .table-scroll{overflow:auto;max-width:100%}table{width:100%;border-collapse:collapse;text-align:left;font-variant-numeric:tabular-nums}
+    th,td{padding:.44rem .5rem;vertical-align:middle;border-bottom:1px solid #d5e0d9}
+    thead th{background:#e8f1eb;color:#22453d;font-size:.87rem}th[scope=row]{font-weight:400;min-width:12rem}
+    th[scope=row] strong{display:block;font-size:.86rem}td input{width:6.7em}td select{min-width:4.5em}td.output{min-width:7rem;font-size:.89rem}
+    [data-state=match]{color:#145836}[data-state=mismatch]{color:#952e1e;font-weight:600}
+    .status{font-weight:650}.actions{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap;margin:.8rem 0}
+    button,.file{cursor:pointer;font-weight:600}.primary{background:#145e57;color:white;border-color:#145e57}
+    .file{position:relative;display:inline-flex}.file input{position:absolute;width:1px;height:1px;opacity:0}
+    .print-value{display:none}a{color:#165d58}small{color:#405e55}
+    @media(max-width:680px){
+      main{margin:.8rem auto;padding:0 .7rem 2rem}section,details{padding:.75rem}
+      .measure thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+      .measure table,.measure tbody,.measure tr,.measure th[scope=row],.measure td{display:block}
+      .measure tr{padding:.4rem 0;border-bottom:1px solid #b1c6b8}.measure th[scope=row]{padding:.35rem 0;border:0}
+      .measure td{display:flex;align-items:center;justify-content:space-between;gap:.65rem;border:0;padding:.24rem 0}
+      .measure td::before{content:attr(data-label);font-size:.87rem;font-weight:600}
+      .measure select,.measure input{min-height:42px}
+    }
+    @page{size:A4 landscape;margin:12mm}
+    @media print{
+      :root{background:white;color:black;font:10pt/1.28 Arial,sans-serif}
+      main{max-width:none;padding:0;margin:0}header{padding:.2rem 0;border:0}h1{font-size:18pt}
+      section{padding:.35rem 0;margin:.35rem 0;border:0}details,.actions,.file,#ioMessage,.screen-tip{display:none!important}
+      #e11{break-before:page}tr,label,.summary{break-inside:avoid}
+      textarea,input,select{display:none!important}.print-value{display:inline;white-space:pre-wrap;overflow-wrap:anywhere;min-height:1em;font-weight:400}
+      table{font-size:9pt}thead{display:table-header-group}.table-scroll{overflow:visible}
+      th,td{padding:.21rem .34rem}.output{min-width:5rem}th[scope=row] strong{display:inline;margin-right:.35rem}
+      .fields{grid-template-columns:repeat(3,1fr)}.runtime{margin:.3rem 0}
+    }
+  </style>
+</head>
+<body><main>
+<header>
+  <p>Tehnička škola Požega · PLC-700 R5</p>
+  <h1>Školska provjera E-06 i E-11</h1>
+  <p>Pokreni blok u standardnom S7-PLCSIM-u V14. Za svaki korak zabilježi što očitavaš na panelu i u SIM tablici. Za svako Windows izdanje spremi zaseban zapisnik.</p>
+</header>
+<details open>
+  <summary>Priprema u STEP 7 Basic V14</summary>
+  <ol>
+    <li>Raspakiraj cijeli ZIP. Za E-06 koristi <code>FB_E06.scl</code>, za E-11 <code>FB_E11.scl</code>. U TIA Portalu otvori novi projekt i u katalogu odaberi <b>CPU 1214C AC/DC/RLY, 6ES7214-1BG40-0XB0, FW V4.2</b>. U konfiguraciji provjeri početne adrese DI 0, DQ 0 i AI 64. U zapisnik upiši verzije koje zaista vidiš.</li>
+    <li>U mapi <i>External source files</i> dodaj izvor pokusa i odaberi <i>Generate blocks from source</i>. U <i>Main [OB1]</i> pozovi njegov FB s vlastitim instancijskim DB-om. Parametre poveži prema tablici. Za drugi pokus koristi zaseban projekt ili zamijeni poziv u OB1. Oba FB-a upisuju isti izlaz %Q0.0.</li>
+    <li>Prevedi hardver i softver, odaberi <i>Start simulation</i>, učitaj konfiguraciju i program u virtualnu CPU te provjeri RUN u PLCSIM-u. U prikazu projekta otvori SIM tablicu i dodaj adrese pokusa. Bitove prikaži kao Bool, ulazne riječi kao predznačene decimalne brojeve. U SIM tablici mijenjaj ulaze i očitavaj izlaze nakon svakog koraka.</li>
+    <li>U <b>samostalnom R5 v2.1</b> uključi panel i označi „CPU u RUN-u (ručna potvrda)” kad to vidiš u PLCSIM-u. Koristi početno ožičenje. U <b>punom simulatoru 0.55</b> odaberi E-06 ili E-11 uz S0 na 0, otvori „Lokalne datoteke i adrese signala” i uključi ručnu razmjenu sa standardnim PLCSIM-om. Potom uključi napajanje.</li>
+    <li>Snimi ulaze dok držiš tražena tipkala i zatim ih prepiši u SIM tablicu. Na jednom računalu snimka čuva ulaze dok mijenjaš prozore. Pri povratku na panel ponovno zadaj kombinaciju sljedećeg retka. Očitani Q vrati u odgovarajuće ručno polje panela pa provjeri H1. S0 na 0 prekida napajanje radne grane. Dok je S0 na 0 prepiši i nule iz panela u SIM tablicu.</li>
+  </ol>
+  <div class="table-scroll"><table aria-label="Povezivanje parametara poziva u OB1">
+    <thead><tr><th>Pokus</th><th>Ulazi FB-a u OB1</th><th>Izlazi FB-a u OB1</th></tr></thead>
+    <tbody><tr><th scope="row">E-06 · samodržanje</th><td><code>StartPB ← %I0.0</code> (Bool), <code>StopOK ← %I0.1</code> (Bool)</td><td><code>Rad → %Q0.0</code> (Bool)</td></tr>
+      <tr><th scope="row">E-11 · prag 5,0 V</th><td><code>AI0_Raw ← %IW64</code> (Int), <code>AI1_Raw ← %IW66</code> (Int), <code>AI_Enable ← %I1.4</code> (Bool)</td><td><code>H1 → %Q0.0</code> (Bool), <code>H2 → %Q0.1</code> (Bool)</td></tr></tbody>
+  </table></div>
+  <p><small>Siemensove upute za SIM tablicu nalaze se u priručniku na str. 94. <a href="https://cache.industry.siemens.com/dl/files/755/109741755/att_897166/v1/S7-PLCSIMenUS_en-US.pdf#page=94">S7-PLCSIM V14, 09/2016</a></small></p>
+</details>
+<section><h2>Instalacija korištena za probu</h2>
+  <div class="fields">
+    <label>Windows izdanje panela <input id="panel" list="panel-versions" maxlength="80"><datalist id="panel-versions"><option value="Samostalni R5 v2.1"></option><option value="Puni nastavni simulator 0.55"></option></datalist></label>
+    <label>STEP 7 Basic · verzija i SP <input id="step7" maxlength="80"></label>
+    <label>Standardni S7-PLCSIM · verzija i SP <input id="plcsim" maxlength="80"></label>
+    <label>Kataloški broj konfigurirane CPU <input id="cpu" maxlength="80"></label>
+    <label>Firmware odabran u katalogu <input id="firmware" maxlength="40"></label>
+    <label>Datum probe <input id="date" type="date"></label>
+  </div>
+</section>
+<section id="e06" class="measure"><h2>E-06 · Samodržanje i ponovni START</h2>
+  <p>A drži START, S drži STOP. Na panelu su prva dva bita slijeva %I0.0 (START) i %I0.1 (STOP_OK). Napajani i otpušteni STOP daje 1. Izvedi korake istim redoslijedom i ostavi barem jedan ciklus CPU-a između promjena.</p>
+</section>
+<section id="e11" class="measure"><h2>E-11 · Uključenje H1 na 5,0 V</h2>
+  <p>Postavi P2 na 0 V i provjeri da je %IW66 = 0. U samostalnom R5 fino namjesti P1 kotačićem miša, a u punom simulatoru tipkama + i − po 0,1 V. Prenesi očitani %IW64 i dozvolu u SIM tablicu. U stupac Q upiši bitove redom %Q0.0 / %Q0.1. Na panelu potom očitaj zelenu H1.</p>
+</section>
+<section class="summary"><h2>Zapisnik</h2>
+  <p class="status" id="status" aria-live="polite"></p><p id="counts"></p>
+  <label>Napomena ili doslovna poruka pri prevođenju i učitavanju<textarea id="notes" rows="2" maxlength="4000"></textarea></label>
+  <p class="screen-tip">Spremiti možeš i djelomičan rezultat. JSON možeš ponovno otvoriti ili poslati na pregled. Za papir ili PDF odaberi ispis.</p>
+  <div class="actions">
+    <button id="save" class="primary" type="button">Spremi zapisnik (.json)</button>
+    <label class="file">Otvori zapisnik <input id="load" type="file" accept=".json,application/json"></label>
+    <button id="print" type="button">Ispiši zapisnik</button>
+    <button id="clear" type="button">Novi zapisnik</button>
+  </div>
+  <p id="ioMessage" role="status"></p>
+</section>
+<script>
+'use strict';
+const byId=id=>document.getElementById(id);
+const pair=['0/0','0/1','1/0','1/1'], bit=['0','1'];
+const phases=[
+  ['', 'Još nije izvedeno'],
+  ['run','Blok preveden i učitan, CPU u RUN-u'],
+  ['compile_error','Zapreka pri odabiru CPU-a, generiranju ili prevođenju'],
+  ['load_error','Zapreka pri učitavanju ili prelasku u RUN']
+];
+const lessons=[
+  {id:'e06', fields:[['inputs','START / STOP_OK na panelu',pair],['q','Q0.0 u SIM-u',bit],['h1','H1 na panelu',bit]],
+   steps:[
+     ['D1','Postavi S0 na 0. Otpusti START i STOP.',['0/0','0','0']],
+     ['D2','Uključi S0. Tipkala su otpuštena.',['0/1','0','0']],
+     ['D3','Pritisni START.',['1/1','1','1']],
+     ['D4','Otpusti START.',['0/1','1','1']],
+     ['D5','Pritisni STOP i drži ga.',['0/0','0','0']],
+     ['D6','Uz pritisnut STOP pritisni i drži START.',['1/0','0','0']],
+     ['D7','Otpusti samo STOP. START ostaje pritisnut.',['1/1','0','0']],
+     ['D8','Otpusti START.',['0/1','0','0']],
+     ['D9','Ponovno pritisni START. Nakon očitanja otpusti ga i isključi S0.',['1/1','1','1']]
+   ]},
+  {id:'e11', fields:[['raw','%IW64 s panela (Int)',null],['enable','%I1.4 u SIM-u',bit],['q','Q0.0 / Q0.1 u SIM-u',pair],['h1','H1 na panelu',bit]],
+   steps:[
+     ['A1','Uključi S0 i postavi P1 na 4,9 V.',['13548','1','0/0','0']],
+     ['A2','Povećaj P1 na točno 5,0 V.',['13824','1','1/0','1']],
+     ['A3','Povećaj P1 na 5,1 V.',['14100','1','1/0','1']],
+     ['A4','Zadrži P1 na 5,1 V i S0 na 1. Samo u SIM tablici postavi dozvolu %I1.4 na 0.',['14100','0','0/0','0']],
+     ['A5','Uz isti napon vrati dozvolu u SIM tablici na 1.',['14100','1','1/0','1']],
+     ['A6','Spusti P1 na 4,9 V.',['13548','1','0/0','0']],
+     ['A7','Isključi S0. Prenesi ulaze ugašene grane u SIM tablicu.',['0','0','0/0','0']]
+   ]}
+];
+const meta=['panel','step7','plcsim','cpu','firmware','date','notes'];
+const format='PLC700-R5-V14-skolska-provjera';
+const sessionKey=format+'-1';
+function node(tag,text){const n=document.createElement(tag);if(text!==undefined)n.textContent=text;return n;}
+function select(choices){
+  const n=node('select');
+  for(const [value,label] of choices)n.add(new Option(label,value));
+  return n;
+}
+for(const lesson of lessons){
+  const section=byId(lesson.id),runtime=node('label','Stanje pokusa u Siemensovu okruženju');
+  runtime.className='runtime';const phase=select(phases);phase.id=lesson.id+'-phase';runtime.append(phase);section.append(runtime);
+  const scroll=node('div'),table=node('table');scroll.className='table-scroll';
+  table.setAttribute('aria-label','Očitanja '+lesson.id.toUpperCase());
+  const head=table.createTHead().insertRow();
+  for(const text of ['Korak i radnja',...lesson.fields.map(f=>f[1]),'Usporedba']){
+    const th=node('th',text);th.scope='col';head.append(th);
+  }
+  const body=table.createTBody();
+  for(const [id,action] of lesson.steps){
+    const row=body.insertRow(),title=node('th');title.scope='row';title.append(node('strong',id),action);row.append(title);
+    for(const [key,label,options] of lesson.fields){
+      const td=row.insertCell();td.dataset.label=label;
+      const field=options?select([['','—'],...options.map(v=>[v,v])]):node('input');
+      if(!options){field.inputMode='numeric';field.maxLength=8;}
+      field.id=id+'-'+key;field.setAttribute('aria-label',id+' · '+label);td.append(field);
+    }
+    const result=row.insertCell();result.className='output';result.id=id+'-status';result.dataset.label='Usporedba';
+  }
+  scroll.append(table);section.append(scroll);
+}
+const controls=Array.from(document.querySelectorAll('input:not([type=file]),select,textarea'));
+for(const field of controls){
+  const mirror=node('span');mirror.className='print-value';mirror.id=field.id+'-print';field.after(mirror);
+}
+function otherProfile(installation){
+  const part=installation.cpu.toUpperCase().replace(/[-\s]/g,'');
+  const v14=/\bV?14\b/i;
+  const differences=[];
+  if(!part.includes('6ES72141BG400XB0'))differences.push('kataloški broj CPU-a');
+  if(!/\bV?4[.,]2\b/i.test(installation.firmware))differences.push('firmware');
+  if(!v14.test(installation.step7))differences.push('STEP 7');
+  if(!v14.test(installation.plcsim))differences.push('PLCSIM');
+  return differences;
+}
+function rowState(values,expected){
+  if(values.some((v,i)=>v!==''&&v!==expected[i]))return 'mismatch';
+  if(values.every(v=>v!==''))return 'match';
+  return values.some(v=>v!=='')?'partial':'empty';
+}
+const stateText={mismatch:'Odstupanje',match:'Podudara se',partial:'Djelomičan unos',empty:'Bez očitanja'};
+function record(paint=false){
+  const installation=Object.fromEntries(meta.filter(k=>k!=='notes').map(k=>[k,byId(k).value.trim()]));
+  const experiments={},totals={mismatch:0,match:0,partial:0,empty:0};
+  for(const lesson of lessons){
+    const steps=lesson.steps.map(([id,,expected])=>{
+      const observed=Object.fromEntries(lesson.fields.map(([key])=>[key,byId(id+'-'+key).value.trim()]));
+      const values=lesson.fields.map(([key])=>{
+        const v=observed[key];
+        if(key==='raw' && (/^[+-]?\d+$/.test(v)||/^[+-]?\d{1,3}(?:[. \u00a0\u202f]\d{3})+$/.test(v)))return String(Number(v.replace(/[. \u00a0\u202f]/g,'')));
+        return v;
+      });
+      const state=rowState(values,expected);totals[state]++;
+      if(paint){
+        const td=byId(id+'-status');td.dataset.state=state;
+        const wrong=lesson.fields.flatMap((f,i)=>values[i]!==''&&values[i]!==expected[i]?[f[1]+' očekivano '+expected[i]]:[]);
+        td.textContent=[stateText[state],...wrong].join(' · ');
+      }
+      return {id,observed,state};
+    });
+    experiments[lesson.id]={phase:byId(lesson.id+'-phase').value,steps};
+  }
+  if(paint){
+    const started=Object.values(experiments).some(e=>e.phase!=='');
+    const blocked=Object.values(experiments).some(e=>e.phase.endsWith('_error'));
+    const bothRun=Object.values(experiments).every(e=>e.phase==='run');
+    let message='Čeka školska očitanja.';
+    if(blocked)message='Zabilježena je zapreka u Siemensovu okruženju.';
+    else if(totals.mismatch)message='Jedno ili više očitanja odstupa od očekivanog.';
+    else if(totals.empty+totals.partial===0){
+      if(!bothRun||!Object.values(installation).every(Boolean))message='Očitanja se podudaraju. Dopuni podatke o instalaciji i stanje pokusa u Siemensovu okruženju.';
+      else{
+        const different=otherProfile(installation);
+        message=different.length?'Očitanja se podudaraju za drugi profil. Razlika u odnosu na planiranu probu: '+different.join(', ')+'.':'Sva unesena očitanja podudaraju se za zabilježenu instalaciju.';
+      }
+    }else if(started||totals.partial||totals.match)message='Školska provjera je u tijeku.';
+    byId('status').textContent=message;
+    byId('counts').textContent=lessons.map(l=>'E-'+l.id.slice(1)+' · '+experiments[l.id].steps.filter(s=>s.state==='match').length+'/'+l.steps.length+' podudaranja').join('   /   ')+'   /   Odstupanja: '+totals.mismatch;
+    for(const field of controls){
+      const display=field.tagName==='SELECT' && field.value?field.selectedOptions[0].text:field.value;
+      byId(field.id+'-print').textContent=display||'________';
+    }
+  }
+  return {format,version:1,installation,experiments,notes:byId('notes').value};
+}
+function refresh(){
+  const data=record(true);
+  try{sessionStorage.setItem(sessionKey,JSON.stringify(data));}catch{}
+}
+function restore(data){
+  if(data?.format!==format||data.version!==1)throw Error('Odaberi JSON zapisnik ove školske provjere.');
+  const fields={...data.installation,notes:data.notes};
+  for(const lesson of lessons){
+    const exp=data.experiments?.[lesson.id];
+    if(!Array.isArray(exp?.steps)||exp.steps.length!==lesson.steps.length)throw Error('Nedostaju koraci pokusa.');
+    fields[lesson.id+'-phase']=exp.phase;
+    for(const [id] of lesson.steps){
+      const step=exp.steps.find(s=>s.id===id);
+      for(const [key] of lesson.fields)fields[id+'-'+key]=step?.observed?.[key];
+    }
+  }
+  for(const control of controls){
+    const v=fields[control.id];
+    if(typeof v!=='string'||(control.maxLength>=0&&v.length>control.maxLength)||
+       (control.tagName==='SELECT'&&!Array.from(control.options).some(o=>o.value===v))||
+       (control.type==='date' && v && !/^\d{4}-\d{2}-\d{2}$/.test(v)))throw Error('Neispravan unos u polju '+control.id+'.');
+  }
+  for(const control of controls)control.value=fields[control.id];
+  refresh();
+}
+document.addEventListener('input',e=>{if(controls.includes(e.target))refresh();});
+byId('save').onclick=()=>{
+  const data=record(),blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob),link=node('a');
+  link.href=url;link.download='Zapisnik_V14_E06_E11'+(data.installation.date?'_'+data.installation.date:'')+'.json';
+  document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),2000);
+};
+byId('load').onchange=async e=>{
+  const file=e.target.files[0];e.target.value='';if(!file)return;
+  try{
+    if(file.size>128*1024)throw Error('Datoteka je veća od 128 kB.');
+    restore(JSON.parse((await file.text()).replace(/^\uFEFF/,'')));byId('ioMessage').textContent='Otvoren zapisnik '+file.name+'.';
+  }catch(err){byId('ioMessage').textContent='Zapisnik nije učitan. '+err.message;}
+};
+byId('clear').onclick=()=>{
+  if(controls.some(c=>c.value)&&!confirm('Otvoriti prazan zapisnik? Za zadržavanje sadašnjih očitanja najprije ih spremi u datoteku.'))return;
+  for(const field of controls)field.value='';
+  byId('ioMessage').textContent='Otvoren je prazan zapisnik.';refresh();
+};
+byId('print').onclick=()=>{record(true);window.print();};
+try{const saved=sessionStorage.getItem(sessionKey);if(saved)restore(JSON.parse(saved));}catch{}
+record(true);
+</script>
+</main></body>
+</html>

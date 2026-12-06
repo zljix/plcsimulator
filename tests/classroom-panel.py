@@ -84,6 +84,27 @@ def test_digital(page):
     lamp(page, "H3", False)
 
 
+def test_r5_shortcut_release(page):
+    power(page, "e01")
+    branch = page.locator("#r5Branch")
+    branch.focus()
+    page.keyboard.down("a")
+    lamp(page, "H1", True)
+    page.locator("#r5NoteJump").click()
+    expect(page.locator("#r5Prediction")).to_be_focused()
+    page.keyboard.up("a")
+    lamp(page, "H1", False)
+    page.keyboard.type("as")
+    expect(page.locator("#r5Prediction")).to_have_value("as")
+    lamp(page, "H1", False)
+    branch.focus()
+    page.keyboard.down("a")
+    page.keyboard.down("Control")
+    page.keyboard.up("a")
+    lamp(page, "H1", False)
+    page.keyboard.up("Control")
+
+
 def test_switches_and_sensors(page):
     # Each record distinguishes the held contact from the state after release.
     for lesson, key, label, after_release in [
@@ -652,7 +673,7 @@ def main():
         launch = {"executable_path": exe} if exe else {"channel": "msedge"} if os.name == "nt" else {}
         with driver.chromium.launch(**launch) as browser:
             errors = []
-            for check in (test_digital, test_switches_and_sensors, test_analog, test_projects, test_layout, test_classroom_work, test_first_double_lesson, test_timer_analog_courses, test_packages, test_stations, test_physical_cpu_wiring):
+            for check in (test_digital, test_r5_shortcut_release, test_switches_and_sensors, test_analog, test_projects, test_layout, test_classroom_work, test_first_double_lesson, test_timer_analog_courses, test_packages, test_stations, test_physical_cpu_wiring):
                 with browser.new_context(viewport={"width": 1366, "height": 768}, accept_downloads=True) as context:
                     page = context.new_page()
                     page.set_default_timeout(4500)

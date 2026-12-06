@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Drawing;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using System.Threading;
 using System.Windows.Forms;
@@ -19,11 +20,11 @@ internal static class PanelChecks
         while(!done()&&clock.ElapsedMilliseconds<6000){Application.DoEvents();Thread.Sleep(10);}
         Check(done(),reason);
     }
-    static void Mouse(PanelView view,string method,float x,float y)
+    static void Mouse(PanelView view,string method,float x,float y,int wheel=0)
     {
         float s=Math.Max(.01f,Math.Min((view.ClientSize.Width-16)/700f,(view.ClientSize.Height-12)/500f));
         int px=(int)Math.Round((view.ClientSize.Width-700*s)/2+s*x),py=(int)Math.Round((view.ClientSize.Height-500*s)/2+s*y);
-        var e=new MouseEventArgs(MouseButtons.Left,1,px,py,0);
+        var e=new MouseEventArgs(wheel==0?MouseButtons.Left:MouseButtons.None,1,px,py,wheel);
         typeof(PanelView).GetMethod(method,Private).Invoke(view,new object[]{e});
     }
     static void Press(PanelView v,float x,float y){Mouse(v,"OnMouseDown",x,y);Mouse(v,"OnMouseUp",x,y);}
@@ -54,6 +55,68 @@ internal static class PanelChecks
         m.ChangeWire("L12","R1-11");m.ChangeWire("R1-14","I7");m.Keys.Remove("LS");m.S0=true;m.Resolve();
         Check(m.Relays==1 && (m.Inputs&64)!=0,"auxiliary relay");
     }
+    static void ManualWindow()
+    {
+        using(var form=new PanelWindow())
+        {
+            form.Show();Application.DoEvents();
+            var model=Field<Circuit>(form,"model");
+            var view=Field<PanelView>(form,"face");
+            var run=Field<CheckBox>(form,"manualRun");
+            var q=Field<CheckBox[]>(form,"manualQ")[0];
+            var snapshot=Field<TextBox>(form,"snapshot");
+            var capture=Field<FlowLayoutPanel>(form,"rail").Controls.OfType<Button>()
+                .Single(b=>b.Text=="Snimi ulaze za SIM tablicu");
+            Action<bool> supply=on=>{if(model.S0!=on)Press(view,612,82);Check(model.S0==on,"manual S0");};
+            Action<bool> returnQ=on=>{
+                if(model.Branch)q.Checked=on;
+                else Check(!q.Enabled && !q.Checked,"manual output cleared with S0 off");
+                Check(((model.Commands & 1)!=0)==on && ((model.Loads & 1)!=0)==on,"manual Q / physical H1");
+            };
+            Field<Button>(form,"power").PerformClick();
+            Press(view,612,82);
+            Check(!model.S0 && !run.Checked,"manual RUN must be confirmed before S0");
+            run.Checked=true;
+            Action<bool,bool,bool,bool> digital=(on,start,stop,command)=>{
+                supply(on);view.Keyboard("START",start);view.Keyboard("STOP",stop);
+                capture.PerformClick();
+                string bits=(on&&start?"1":"0")+(on&&!stop?"1":"0")+"000000";
+                Check(snapshot.Text.Contains("%I0.0–7 = "+bits),"manual snapshot of START/STOP: "+bits);
+                returnQ(command);
+            };
+            digital(false,false,false,false);  // D1, no working supply
+            digital(true,false,false,false);
+            Check(!q.Checked,"no local digital program");
+            digital(true,true,false,true);
+            digital(true,false,false,true);     // D4, hold
+            digital(true,false,true,false);
+            digital(true,true,true,false);
+            digital(true,true,false,false);     // D7, STOP released with START held
+            digital(true,false,false,false);
+            digital(true,true,false,true);
+            view.Keyboard("START",false);
+            Check(snapshot.Text.Contains("%I0.0–7 = 11000000") && model.Inputs==2,"captured pulse survives button release");
+            supply(false);returnQ(false);supply(true);
+            Press(view,578,155);
+            Action<int,int,bool> analog=(percent,word,command)=>{
+                int steps=percent-model.Pots[0];
+                for(int i=0;i<Math.Abs(steps);i++)Mouse(view,"OnMouseWheel",578,155,Math.Sign(steps)*120);
+                capture.PerformClick();
+                Check(snapshot.Text.Contains("%IW64 = "+word+"\r\n"),"manual analog word: "+word);
+                Check(snapshot.Text.Contains("%IW66 = 0") && snapshot.Text.EndsWith("%I1.4 = "+(model.Branch?"1":"0")),
+                    "manual second channel and S0 enable");
+                returnQ(command);
+            };
+            analog(49,13548,false);analog(50,13824,true);analog(51,14100,true);
+            // The operator enters the Q obtained with enable=0 in the SIM table, while S0 remains on.
+            analog(51,14100,false);analog(51,14100,true);analog(49,13548,false);
+            supply(false);analog(49,0,false);
+            supply(true);returnQ(true);run.Checked=false;
+            Check(!model.S0 && !q.Checked && model.Loads==0,"withdrawn manual RUN releases outputs");
+            form.Close();
+        }
+    }
+
     static void Window(bool withAnalog)
     {
         dynamic cpu;var runtime=NewStation(out cpu);
@@ -121,6 +184,7 @@ internal static class PanelChecks
         {
             Application.EnableVisualStyles();Application.SetCompatibleTextRenderingDefault(false);
             Electrical();
+            ManualWindow();
             dynamic cpu;var runtime=NewStation(out cpu);
             using(var probe=Plc.Open(runtime,"PLC_1",false))
                 Check(probe.Exchange("00000000").outputBits=="000000","direct I/Q adapter access");
@@ -131,7 +195,7 @@ internal static class PanelChecks
                 Until(()=>Field<PanelSession>(form,"session")==null,"unavailable SDK");
                 Check(Field<Label>(form,"note").Text.Contains("API"),"actionable SDK error");form.Close();
             }
-            Console.WriteLine(checks+" assertions passed; native UI, R5 circuits and a test double of the Siemens API.");return 0;
+            Console.WriteLine(checks+" assertions passed; native manual V14 panel, R5 circuits and a test double of the Siemens API.");return 0;
         }
         catch(Exception e){Console.Error.WriteLine(e);return 1;}
     }

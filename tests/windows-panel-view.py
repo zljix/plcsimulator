@@ -10,6 +10,8 @@ from zipfile import ZipFile
 
 from playwright.sync_api import expect, sync_playwright
 
+from v14_school import check_panel, check_record
+
 
 ROOT = Path(__file__).resolve().parents[1]
 HOST = Path(__file__).with_name("windows-panel-host.ps1")
@@ -193,6 +195,7 @@ def check_restart(browser, executable, folder, run, expanded, change):
             if run == 3:
                 check_potentiometers(page)
                 check_v14_manual(page)
+                check_panel(page)
                 check_roadworks(page)
     finally:
         Path(str(endpoint) + ".stop").touch()
@@ -214,6 +217,7 @@ def main():
         exe = folder / "PLC_panel_1212C" / "PLCpanel.exe"
         subprocess.run(['powershell.exe', '-NoProfile', '-File', str(Path(__file__).with_name('windows-analog-encoding.ps1')), str(exe)], check=True)
         with driver.chromium.launch(channel="msedge") as browser:
+            check_record(browser, folder / "skolska-provjera")
             check_restart(browser, exe, folder, 1, expanded=False, change=True)
             check_restart(browser, exe, folder, 2, expanded=True, change=True)
             check_restart(browser, exe, folder, 3, expanded=False, change=False)

@@ -1,8 +1,8 @@
-name: Build and verify 0.54 classroom release
+name: Build and verify 0.55 classroom release
 on:
   push:
     branches:
-      - dvosati-054
+      - skolska-provjera-v14
     paths:
       - index.html
       - tests/**
@@ -21,7 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: dvosati-054
+          ref: skolska-provjera-v14
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -33,16 +33,16 @@ jobs:
       - run: python tests/windows-panel-view.py
       - uses: actions/upload-artifact@v4
         with:
-          name: PLC-classroom-0.54
+          name: PLC-classroom-0.55
           path: |
             index.html
-            downloads/*0.54*.zip
+            downloads/*0.55*.zip
       - name: Save tested release files on the candidate branch
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
           if ((git rev-parse HEAD).Trim() -ne $env:GITHUB_SHA) { throw 'Release branch changed during checkout' }
-          $paths = @('index.html', 'downloads/PLC_panel_S7-1200_1214C_v0.54_Windows_x64.zip', 'downloads/PLC_TIA_PLCSIM_0.54.zip')
+          $paths = @('index.html', 'downloads/PLC_panel_S7-1200_1214C_v0.55_Windows_x64.zip', 'downloads/PLC_TIA_PLCSIM_0.55.zip')
           foreach ($path in $paths) {
             if (!(Test-Path -LiteralPath $path -PathType Leaf)) { throw "Missing $path" }
           }
@@ -52,7 +52,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'git add failed' }
           git diff --cached --quiet
           if ($LASTEXITCODE -eq 0) { throw 'Expected generated release files' }
-          git commit -m "Package verified PLC 0.54 classroom lessons"
+          git commit -m "Package verified PLC 0.55 keyboard release and school checks"
           if ($LASTEXITCODE -ne 0) { throw 'git commit failed' }
-          git push origin HEAD:refs/heads/dvosati-054
+          git push origin HEAD:refs/heads/skolska-provjera-v14
           if ($LASTEXITCODE -ne 0) { throw 'git push failed' }
