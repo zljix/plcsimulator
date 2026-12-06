@@ -1,8 +1,8 @@
-name: Build and verify 0.53 classroom release
+name: Build and verify 0.54 classroom release
 on:
   push:
     branches:
-      - dvosat-053
+      - dvosati-054
     paths:
       - index.html
       - tests/**
@@ -21,7 +21,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: dvosat-053
+          ref: dvosati-054
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
@@ -33,16 +33,16 @@ jobs:
       - run: python tests/windows-panel-view.py
       - uses: actions/upload-artifact@v4
         with:
-          name: PLC-physical-CPU-0.53
+          name: PLC-classroom-0.54
           path: |
             index.html
-            downloads/*0.53*.zip
+            downloads/*0.54*.zip
       - name: Save tested release files on the candidate branch
         shell: pwsh
         run: |
           $ErrorActionPreference = 'Stop'
           if ((git rev-parse HEAD).Trim() -ne $env:GITHUB_SHA) { throw 'Release branch changed during checkout' }
-          $paths = @('index.html', 'downloads/PLC_panel_S7-1200_1214C_v0.53_Windows_x64.zip', 'downloads/PLC_TIA_PLCSIM_0.53.zip')
+          $paths = @('index.html', 'downloads/PLC_panel_S7-1200_1214C_v0.54_Windows_x64.zip', 'downloads/PLC_TIA_PLCSIM_0.54.zip')
           foreach ($path in $paths) {
             if (!(Test-Path -LiteralPath $path -PathType Leaf)) { throw "Missing $path" }
           }
@@ -52,7 +52,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { throw 'git add failed' }
           git diff --cached --quiet
           if ($LASTEXITCODE -eq 0) { throw 'Expected generated release files' }
-          git commit -m "Package verified PLC 0.53 diagrams; R5 v2.1 unchanged"
+          git commit -m "Package verified PLC 0.54 classroom lessons"
           if ($LASTEXITCODE -ne 0) { throw 'git commit failed' }
-          git push origin HEAD:refs/heads/dvosat-053
+          git push origin HEAD:refs/heads/dvosati-054
           if ($LASTEXITCODE -ne 0) { throw 'git push failed' }

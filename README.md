@@ -1,10 +1,10 @@
-# PLC simulator 0.53 · nastavni panel
+# PLC simulator 0.54 · nastavni panel
 
 [Oba Windows izdanja za preuzimanje](https://zljix.github.io/plcsimulator/windows-izdanja/)
 
-**Windows v2.1** otvara samo prednju ploču PLC-700 R5 u samostalnom prozoru. Program izrađuješ u TIA Portalu V14 i učitavaš u virtualnu CPU. Digitalne i analogne ulaze prepisuješ iz panela u SIM tablicu standardnog S7-PLCSIM V14; očitane Q izlaze unosiš u panel. Nema automatskog API mosta. Puni nastavni simulator dostupan je kao izdanje 0.53. [Windows v2.1 x64](downloads/PLC700_R5_TIA_V14_v2.1_Windows_x64.zip) · [Upute za R5 i TIA](WindowsV2/Upute.txt)
+**Windows v2.1** otvara samo prednju ploču PLC-700 R5 u samostalnom prozoru. Program izrađuješ u TIA Portalu V14 i učitavaš u virtualnu CPU. Digitalne i analogne ulaze prepisuješ iz panela u SIM tablicu standardnog S7-PLCSIM V14; očitane Q izlaze unosiš u panel. Nema automatskog API mosta. Puni nastavni simulator dostupan je kao izdanje 0.54. [Windows v2.1 x64](downloads/PLC700_R5_TIA_V14_v2.1_Windows_x64.zip) · [Upute za R5 i TIA](WindowsV2/Upute.txt)
 
-[Otvori simulator](https://zljix.github.io/plcsimulator/) · [Pokreni E-01 u LAD-u](https://zljix.github.io/plcsimulator/?pokus=e01&uredi=lad) · [Otvori brojilo u FBD-u](https://zljix.github.io/plcsimulator/?pokus=e07&uredi=fbd) · [Windows x64](downloads/PLC_panel_S7-1200_1214C_v0.53_Windows_x64.zip)
+[Otvori simulator](https://zljix.github.io/plcsimulator/) · [Pokreni E-01 u LAD-u](https://zljix.github.io/plcsimulator/?pokus=e01&uredi=lad) · [Otvori brojilo u FBD-u](https://zljix.github.io/plcsimulator/?pokus=e07&uredi=fbd) · [Windows x64](downloads/PLC_panel_S7-1200_1214C_v0.54_Windows_x64.zip)
 
 Početna postaja je PLC-700 R5 s CPU-om S7-1200 CPU 1214C AC/DC/RLY, zaslonom KTP700 Basic PN i 76 priključnica. Postavi S0 na 0 za izbor pokusa i prespajanje vodiča. Otvori **Programiraj · LAD / FBD** za izradu ili uređivanje mreža. Klikom na **Prenesi u lokalni PLC** program se izvršava u lokalnom simulatoru. Uključi napajanje i S0. Pod **Prati sve mreže** možeš pratiti istu logiku u oba jezika.
 
@@ -22,7 +22,7 @@ U pokusu **Radovi na cesti** svaki kraj suženja ima svoj PLC i semafor. PLC A p
 
 Dva PLC-a i njihov bežični most izvršavaju se u lokalnom simulatoru. U standardnom PLCSIM V14 program svakog PLC-a provjerava se zasebno, uz ručno zadavanje komunikacijskih signala.
 
-U izborniku su dostupni i ručni panel, transportna traka, razvrstavanje, prometni pokusi i pametna kuća. U punom Windows izdanju za R5 je dostupna ručna razmjena I/Q sa SIM tablicom V14. [LAD programi i upute za TIA Portal i PLCSIM](downloads/PLC_TIA_PLCSIM_0.53.zip)
+U izborniku su dostupni i ručni panel, transportna traka, razvrstavanje, prometni pokusi i pametna kuća. U punom Windows izdanju za R5 je dostupna ručna razmjena I/Q sa SIM tablicom V14. [LAD programi i upute za TIA Portal i PLCSIM](downloads/PLC_TIA_PLCSIM_0.54.zip)
 
 U polju **Analogni ulazi** potenciometar P1 podešava AI0, a P2 podešava AI1. Svaka skala ide od 0 do 10 V. Sklopka S0 nalazi se u sredini polja **Radna grana**, iznad potenciometara. Na KTP700 Basic PN u prikazu Ulazi i izlazi očitava se 0–27648. S0 uključuje napajanje potenciometara.
 
@@ -42,8 +42,10 @@ CPU 1214C AC/DC/RLY (6ES7214-1BG40-0XB0), firmware V4.2 uz odgovarajući servisn
 
 U prikazu Shema spajanja i ožičenje ručnog panela, transportne trake, razvrstavanja, pješačkog semafora, pametne kuće i svih triju prometnih pokusa CPU 1214C prikazuje svih 35 stezaljki (X10:20, X11:3, X12:12). Korišteni priključci povezani su s uređajima, nekorišteni priključci ostaju vidljivi u istom simbolu CPU-a. U pokusu Radovi na cesti prikazane su dvije CPU jedinice, svaka s vlastitih 35 stezaljki. U načinu Spoji sam boja označava prisutnost signalnog vodiča, ne stanje bita. [Raspored i legenda](TIA/PLC700_R5/CPU1214C_stezaljke.md) · [CSV](TIA/PLC700_R5/CPU1214C_stezaljke.csv).
 
-PLC-700 R5 i njegove postojeće prednje priključnice ostaju nepromijenjeni. Samostalni Windows v2.1 ostaje postojeće izdanje; verzija 0.53 odnosi se na web i puni Windows simulator.
+PLC-700 R5 i njegove postojeće prednje priključnice ostaju nepromijenjeni. Samostalni Windows v2.1 ostaje postojeće izdanje; verzija 0.54 odnosi se na web i puni Windows simulator.
 
 Od 0.52 učenik na R5 može bilježiti očitanja i spremiti rad za predaju. Bilješke po pokusu preživljavaju osvježavanje kartice. Nastavnik na R5 odabire više projekata i uspoređuje stanja izlaza i trošila s referentnim projektom. Analogni monitor prikazuje vrijednosti i rezultat usporedbe. Ostale postaje prikazuju prednji raspored X10/X11 i X12, uz uklapanje cijele sheme.
 
 [Prvi dvosat E-01 i E-06](https://zljix.github.io/plcsimulator/?pokus=e01&dvosat=1) uključuje dva dijagnostička slučaja, popravak, predaju i nastavnički ključ za 10 bodova. Oba slučaja automatski se uspoređuju s ispravnim E-06.
+
+[Drugi dvosat o vremenskim funkcijama](https://zljix.github.io/plcsimulator/?pokus=e04&dvosat=2) povezuje E-04 (TON), E-05 (TOF) i E-08 (TP). [Treći dvosat o analognim ulazima](https://zljix.github.io/plcsimulator/?pokus=e11&dvosat=3) povezuje E-11, E-12 i E-13. Svaki dvosat traje 90 minuta i ima ključ za 10 bodova. Mjerni slijed reproducira zadane pobude na učenikovu programu i ožičenju. Učenik sprema očitanja u rad i predaje tri završna projekta po dvosatu. Nastavnik u skupnoj provjeri odabire završne zadatke pa može provjeriti svih šest datoteka odjednom. Predviđanja i zaključke boduje prema ključu u dvosatu.

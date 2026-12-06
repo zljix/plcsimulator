@@ -298,6 +298,151 @@ def test_first_double_lesson(page):
         expect(rows.nth(i).locator("pre")).to_contain_text(f"%Q0.0 = {q}, H1 = 0")
 
 
+def test_timer_analog_courses(page, url=URL):
+    submissions, originals, references = {}, {}, {}
+    samples = {
+        # A lamp pair gives the physical H1/H2 state. Each row is an independently expected sequence.
+        "e04": ("00 00 00 00 00 00 00 01 00", "00 00 00 00 00 01 01 01 00"),
+        "e05": ("00 10 10 10 10 10 10 00", "00 10 10 10 10 10 10 00"),
+        "e08": ("00 01 01 01 01 01 00 00 00 01 01 00 00 00 00 01", "00 01 01 01 01 01 01 01 00 01 01 01 01 00 00 01"),
+        "e11": ("00 00 10 10 10 10 10 10", "00 00 00 00 00 10 10 10"),
+        "e12": ("00 10 10 00 10 10 10", "10 00 00 10 00 00 00"),
+        "e13": ("00 00 10 10 10 10 10 10 01 01 01", "00 00 00 00 00 10 10 10 01 01 01")
+    }
+    raw = {
+        "e11": [0, 13548, 13824, 14100, 20460, 20736, 21012, 27648],
+        "e12": [16312, 16589, 16865, 16589, 16589, 0, 27648],
+        "e13": [0, 6636, 6912, 7188, 13548, 13824, 14100, 20460, 20736, 21012, 27648]
+    }
+
+    def project_file(selector):
+        name, buffer = download(page, selector)
+        return {"name": name, "mimeType": "application/json", "buffer": buffer}
+
+    def measure(key, final=False):
+        page.locator("#r5SeriesRun").click()
+        rows = page.locator("#r5SeriesTable tbody tr").evaluate_all("(rows) => rows.map(row => [...row.cells].map(c => c.textContent))")
+        expected = ["/".join(pair) for pair in samples[key][int(final)].split()]
+        assert [row[5] for row in rows] == expected, (key, final, rows)
+        assert [row[4] for row in rows] == expected
+        if key in raw:
+            assert [int(row[2]) for row in rows] == raw[key]
+            if key == "e12":
+                assert [int(row[3]) for row in rows] == [16589, 16589, 16589, 16865, 16312, 0, 27648]
+        else:
+            by_time = {int(row[0]): row[3] for row in rows}
+            if key == "e04":
+                pt = 1000 if final else 2000
+                assert by_time[600] == f"TON 0/{pt}" and by_time[1699] == f"TON 999/{pt}"
+            elif key == "e05":
+                assert by_time[2200] == "TOF 0/3000" and by_time[5399] == "TOF 2999/3000"
+            else:
+                assert by_time[899] == ("TP 799/1500" if final else "TP 799/800")
+        page.locator("#r5SeriesSave").click()
+        expect(page.locator("#r5SeriesStatus")).to_contain_text("spremljen")
+        return len(rows)
+
+    def review(files, good):
+        page.locator("#r5Batch").set_input_files(files)
+        page.locator("#r5ReviewRun").click()
+        rows = page.locator("#r5ReviewResults details")
+        for i, matches in enumerate(good):
+            expect(rows.nth(i).locator("summary")).to_contain_text("Odziv se podudara" if matches else "Odstupanje")
+        expect(rows).to_have_count(len(good))
+        return rows
+
+    page.goto(url)
+    page.locator("#r5Courses > summary").click()
+    page.locator('[data-course-start="e04"]').click()
+    expect(page.locator("#r5Example")).to_have_value("e04")
+    expect(page.locator("#r5TimerLesson > ol")).to_be_visible()
+    page.locator("#r5TimerLesson > summary").click()
+    page.locator("#r5CourseJump").click()
+    expect(page.locator("#r5TimerLesson > summary")).to_be_focused()
+
+    for key in samples:
+        timed = key in ("e04", "e05", "e08")
+        number, guide = (2, "#r5TimerLesson") if timed else (3, "#r5AnalogLesson")
+        page.goto(url + f"?pokus={key}&dvosat={number}")
+        expect(page.locator(guide + " > ol")).to_be_visible()
+        expect(page.locator(guide + " > ol > li")).to_have_count(6)
+        page.locator(guide + " details > summary").click()
+        references[key] = project_file(guide + " [data-r5-solution]")
+        page.locator("#r5NoteJump").click()
+        page.locator("#r5Prediction").fill("Predviđanje " + key)
+        page.locator("#r5Series > summary").click()
+        n = measure(key)
+        originals[key] = project_file("#r5Submit")
+        if key != "e05":
+            page.locator("#r5EditOpen").click()
+            if key in ("e04", "e08"):
+                page.locator("#r5EdNode").select_option("block")
+                page.locator("#r5EdParam").fill("1000" if key == "e04" else "1500")
+                page.locator("#r5EdParam").press("Tab")
+            elif key == "e12":
+                page.locator("#r5EdFbd").click()
+                page.locator("#r5EdNode").select_option("")
+                page.locator("#r5EdNot").click()
+            else:
+                page.locator("#r5EdNode").select_option("0" if key == "e13" else "")
+                page.locator("#r5EdAddr").select_option("%I1.0" if key == "e13" else "%I1.3")
+                page.locator("#r5EdSet").click()
+            page.locator("#r5EdApply").click()
+            expect(page.locator("#r5Example")).to_have_value("student")
+            expect(page.locator("#r5SeriesSave")).to_be_hidden()
+            measure(key, final=True)
+        page.locator("#r5NoteJump").click()
+        expect(page.locator("#r5Prediction")).to_have_value("Predviđanje " + key)
+        page.locator("#r5Conclusion").fill("Zaključak " + key)
+        submissions[key] = project_file("#r5Submit")
+        pkg = json.loads(submissions[key]["buffer"].decode("utf-8-sig"))
+        assert pkg["origin"] == key and pkg["work"]["conclusion"] == "Zaključak " + key
+        notes = pkg["work"]["readings"]
+        assert sum(" · osnovni program · " in r for r in notes) == n
+        assert sum(" · učenički program · " in r for r in notes) == (0 if key == "e05" else n)
+
+    page.locator("#r5Review > summary").click()
+    page.locator("#r5ReviewMode").select_option("course")
+    rows = review(list(submissions.values()) + list(originals.values()), [True]*6 + [k == "e05" for k in samples])
+    rows.nth(1).locator("summary").click()
+    expect(rows.nth(1).locator("pre")).to_contain_text("TOF 2999/3000")
+    expect(rows.nth(1).locator("pre")).to_contain_text("Zaključak e05")
+    review(list(references.values()), [True]*6)
+    close_times = []
+    for pt in (2999, 3001):
+        pkg = json.loads(submissions["e05"]["buffer"].decode("utf-8-sig"))
+        pkg["program"]["networks"][0]["fn"]["value"] = pt
+        close_times.append({"name": f"TOF-{pt}.json", "mimeType": "application/json", "buffer": json.dumps(pkg).encode()})
+    rows = review(close_times, [False,False])
+    for i, t in enumerate((5399, 5400)):
+        expect(rows.nth(i).locator("summary")).to_contain_text(f"Odstupanje pri {t} ms")
+    page.locator("#r5ReviewMode").select_option("original")
+    review([originals["e11"],submissions["e11"]], [True,False])
+    page.locator("#r5Reference").set_input_files(references["e11"])
+    review([originals["e11"],submissions["e11"]], [False,True])
+
+    # The same voltages with an open lamp return produce a different physical result.
+    page.set_viewport_size({"width":390,"height":844})
+    page.goto(url + "?pokus=e12&uredi=fbd")
+    page.locator("#r5EdFile").set_input_files(submissions["e12"])
+    expect(page.locator("#r5EdMsg")).to_contain_text("Otvoreno")
+    page.locator("#r5EdApply").click()
+    expect(page.locator("#r5Conclusion")).to_have_value("Zaključak e12")
+    page.locator("#r5Wiring > summary").click()
+    wire = page.locator("#r5WireList li").filter(has_text="H1-")
+    wire.get_by_role("button").click()
+    page.locator("#r5Series > summary").click()
+    page.locator("#r5SeriesRun").click()
+    first = page.locator("#r5SeriesTable tbody tr").first.locator("td")
+    expect(first.nth(4)).to_have_text("1/0")
+    expect(first.nth(5)).to_have_text("0/0")
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    broken = project_file("#r5Submit")
+    page.locator("#r5Review > summary").click()
+    page.locator("#r5ReviewMode").select_option("course")
+    review([broken], [False])
+
+
 def test_packages(page, folder):
     import re
     version = re.search(r"^const PANEL_VERSION='([\d.]+)'", HTML.read_text(encoding="utf-8"), re.M)[1]
@@ -319,6 +464,8 @@ def test_packages(page, folder):
             assert package.read("analog/" + f).decode("utf-8").splitlines() == (ROOT / "TIA/Analog" / f).read_text(encoding="utf-8").splitlines()
         assert "PLC700_R5/FB_E06.scl" in package.namelist()
     portable_url = (folder / prefix / "Panel.html").as_uri()
+    test_timer_analog_courses(page, portable_url)
+    page.set_viewport_size({"width":1366,"height":768})
     test_projects(page, portable_url, windows=True)
     for url in (portable_url,):
         page.goto(url)
@@ -505,7 +652,7 @@ def main():
         launch = {"executable_path": exe} if exe else {"channel": "msedge"} if os.name == "nt" else {}
         with driver.chromium.launch(**launch) as browser:
             errors = []
-            for check in (test_digital, test_switches_and_sensors, test_analog, test_projects, test_layout, test_classroom_work, test_first_double_lesson, test_packages, test_stations, test_physical_cpu_wiring):
+            for check in (test_digital, test_switches_and_sensors, test_analog, test_projects, test_layout, test_classroom_work, test_first_double_lesson, test_timer_analog_courses, test_packages, test_stations, test_physical_cpu_wiring):
                 with browser.new_context(viewport={"width": 1366, "height": 768}, accept_downloads=True) as context:
                     page = context.new_page()
                     page.set_default_timeout(4500)
