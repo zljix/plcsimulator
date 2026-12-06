@@ -1,0 +1,33 @@
+name: Reproduce and verify approved R5 Word materials
+on:
+  push:
+    branches:
+      - docs-055-r5
+    paths:
+      - tools/worksheet-transfer/**
+      - .github/workflows/prepare-word-055.yml
+permissions:
+  contents: write
+jobs:
+  worksheets:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: sudo apt-get update -qq && sudo apt-get install -y fonts-dejavu-core
+      - run: python -m pip install python-docx==1.2.0 Pillow==12.3.0 lxml==6.1.1
+      - run: python tools/worksheet-transfer/prepare.py
+      - name: Save verified documents on the candidate branch
+        run: |
+          set -e
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add TIA/PLC700_R5/PLC700_R5_V14_ucenicka_vjezba.docx TIA/PLC700_R5/PLC700_R5_V14_nastavnicka_vjezba.docx downloads/PLC700_R5_Vjezbe_0.55.zip
+          git rm -r tools/worksheet-transfer
+          git rm .github/workflows/prepare-word-055.yml
+          git commit -m "Publish verified R5 Word materials for PLC simulator 0.55"
+          git push origin HEAD:refs/heads/docs-055-r5

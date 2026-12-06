@@ -36,9 +36,17 @@ Na [stranici Windows izdanja](https://zljix.github.io/plcsimulator/windows-izdan
 
 U izdanju 0.55 otpuštanje tipke START ili STOP ažurira ulaz i kada je fokus u međuvremenu prešao na polje za ručni povrat Q ili u bilježnicu.
 
-Za školsku probu ciljni je CPU 1214C AC/DC/RLY (6ES7214-1BG40-0XB0), FW V4.2. Starije Word vježbe u mapi PLC700_R5 opisuju varijantu DC/DC/RLY.
+Za školsku probu ciljni je CPU 1214C AC/DC/RLY (6ES7214-1BG40-0XB0), FW V4.2. Word vježbe za aktualni profil usklađene su s izdanjem 0.55 i samostalnim R5 v2.1.
 
 Za obnovu ovog paketa nakon promjene izvora ili zapisnika pokreni `python tools/build_v14_check.py`.
+
+## Word laboratorijska vježba · 90 minuta
+
+Učenički i nastavnički materijal za E-01, E-06 i E-11–E-13 (20 bodova) predviđa dva alternativna načina rada: lokalno programiranje u LAD-u/FBD-u u punom simulatoru 0.55 ili ručnu razmjenu I/Q i AI sa standardnim S7-PLCSIM V14 u Windows izdanjima. Uključuje svih 35 fizičkih stezaljki CPU 1214C AC/DC/RLY, prednje spojeve R5, analogne pragove i provjeru ponovnog START-a. Ne predstavlja potvrdu stvarne Siemensove integracije. Zasebna Word vježba ne mijenja bodovanje triju ugrađenih dvosata.
+
+[Učenička vježba (Word)](TIA/PLC700_R5/PLC700_R5_V14_ucenicka_vjezba.docx) · [Nastavnička vježba (Word)](TIA/PLC700_R5/PLC700_R5_V14_nastavnicka_vjezba.docx) · [Oba dokumenta (ZIP)](downloads/PLC700_R5_Vjezbe_0.55.zip)
+
+Materijali se preuzimaju zasebno; izvršne datoteke simulatora 0.55 i samostalnog R5 v2.1 nisu promijenjene.
 
 ## Profil TIA Portal V14
 
