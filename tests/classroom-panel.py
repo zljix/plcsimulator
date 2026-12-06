@@ -235,6 +235,69 @@ def test_classroom_work(page):
     expect(page.get_by_role("heading", name="Windows izdanja")).to_be_visible()
 
 
+def test_first_double_lesson(page):
+    submissions = []
+
+    def submit():
+        name, raw = download(page, "#r5Submit")
+        project = json.loads(raw.decode("utf-8-sig"))
+        assert project["origin"] in ("e01", "e06") and project["work"]["readings"]
+        submissions.append({"name": name, "mimeType": "application/json", "buffer": raw})
+
+    def observe(q, h1, held=False):
+        if held:
+            page.keyboard.down("a")
+        expect(page.locator('#r5Loads [data-lamp="H1"]')).to_contain_text("%Q0.0 = " + str(q))
+        lamp(page, "H1", h1)
+        page.locator("#r5CaptureWork").click()
+        if held:
+            page.keyboard.up("a")
+
+    for lesson in ("e01", "e06", "h1a", "h1b"):
+        page.goto(URL + "?pokus=" + lesson + "&dvosat=1")
+        expect(page.locator("#r5FirstLesson > ol > li")).to_have_count(7)
+        expect(page.locator("#r5FirstLesson > ol")).to_be_visible()
+        page.locator("#r5Power").click()
+        page.locator("#r5Branch").click()
+        observe(int(lesson != "h1a"), lesson in ("e01", "e06"), held=True)
+        observe(int(lesson in ("e06", "h1b")), lesson == "e06")
+        page.locator("#r5NoteJump").click()
+        page.locator("#r5Conclusion").fill("Mjerenje " + lesson)
+        submit()
+        if lesson not in ("h1a", "h1b"):
+            continue
+        page.locator("#r5Branch").click()
+        if lesson == "h1a":
+            page.locator("#r5EditOpen").click()
+            page.locator("#r5EdNode").select_option(label="  ↳ %I0.2")
+            page.locator("#r5EdAddr").select_option("%I0.0")
+            page.locator("#r5EdSet").click()
+            page.locator("#r5EdApply").click()
+        else:
+            page.locator("#r5Wiring summary").click()
+            page.locator("#r5WireA").select_option("H1-")
+            page.locator("#r5WireB").select_option("M7")
+            page.locator("#r5ConnectWire").click()
+        page.locator("#r5Branch").click()
+        page.keyboard.press("a")
+        observe(1, True)
+        page.keyboard.press("s")
+        observe(0, False)
+        submit()
+
+    assert len({f["name"] for f in submissions}) == 6
+    page.locator("#r5Review summary").click()
+    page.locator("#r5Batch").set_input_files(submissions)
+    page.locator("#r5ReviewRun").click()
+    rows = page.locator("#r5ReviewResults details")
+    for i in (0, 1, 3, 5):
+        expect(rows.nth(i).locator("summary")).to_contain_text("Odziv se podudara")
+    for i, q in ((2, 0), (4, 1)):
+        expect(rows.nth(i).locator("summary")).to_contain_text("Odstupanje")
+        rows.nth(i).locator("summary").click()
+        expect(rows.nth(i).locator("pre")).to_contain_text(f"%Q0.0 = {q}, H1 = 0")
+
+
 def test_packages(page, folder):
     import re
     version = re.search(r"^const PANEL_VERSION='([\d.]+)'", HTML.read_text(encoding="utf-8"), re.M)[1]
@@ -442,7 +505,7 @@ def main():
         launch = {"executable_path": exe} if exe else {"channel": "msedge"} if os.name == "nt" else {}
         with driver.chromium.launch(**launch) as browser:
             errors = []
-            for check in (test_digital, test_switches_and_sensors, test_analog, test_projects, test_layout, test_classroom_work, test_packages, test_stations, test_physical_cpu_wiring):
+            for check in (test_digital, test_switches_and_sensors, test_analog, test_projects, test_layout, test_classroom_work, test_first_double_lesson, test_packages, test_stations, test_physical_cpu_wiring):
                 with browser.new_context(viewport={"width": 1366, "height": 768}, accept_downloads=True) as context:
                     page = context.new_page()
                     page.set_default_timeout(4500)
