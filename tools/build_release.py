@@ -16,9 +16,13 @@ DOWNLOADS = ROOT / "downloads"
 BASE = "0.48"  # Immutable classroom assets and the digital lessons from the previous release.
 
 
-def classroom_html(web_html):
-    # The relative download chooser lives on Pages, outside the portable 0.49 package.
-    return re.sub(rb' <a data-online-editions href="windows-izdanja/">[^<]*</a>', b'', web_html)
+def classroom_html(web_html, payload=None):
+    text = web_html.decode("utf-8")
+    version = re.search(r"^const PANEL_VERSION='([\d.]+)'", text, re.M)[1]
+    if payload is None:
+        payload = (DOWNLOADS / f"PLC_TIA_PLCSIM_{version}.zip").read_bytes()
+    text = web_panel(text, payload).replace('data-edition="web">', 'data-edition="windows">', 1)
+    return re.sub(r'<p class="web-only editions-link">.*?</p>', '', text).encode("utf-8")
 
 
 def put(archive, name, data):
@@ -112,12 +116,12 @@ def main():
     tia_name = f"PLC_TIA_PLCSIM_{version}.zip"
     win_name = f"PLC_panel_S7-1200_1214C_v{version}_Windows_x64.zip"
     payload = tia_package(version)
-    html = web_panel(source, payload).encode("utf-8")
+    html = source.encode("utf-8")
     # Build all requested outputs before replacing existing release files.
     with tempfile.TemporaryDirectory(dir=DOWNLOADS) as tmp:
         if not args.web_only:
             path = Path(tmp) / win_name
-            windows_package(version, classroom_html(html), tia_name, payload, path)
+            windows_package(version, classroom_html(html, payload), tia_name, payload, path)
             path.replace(DOWNLOADS / win_name)
         index.write_bytes(html)
         (DOWNLOADS / tia_name).write_bytes(payload)
